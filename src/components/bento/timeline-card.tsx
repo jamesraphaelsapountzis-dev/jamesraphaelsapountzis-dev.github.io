@@ -18,28 +18,28 @@ export function TimelineCard({
       {/* Centred in the space under the title, like the Let's talk button. */}
       <div className="flex flex-1 flex-col justify-center py-4">
         <ol className="list-none p-0">
-          {items.map((it) => (
-            <li
-              key={`${it.from}-${it.title}-${it.org}`}
-              className="grid grid-cols-[6.25rem_1fr] gap-4 border-t py-[0.65rem] first:border-t-0 first:pt-0 last:pb-0"
-            >
-              <span className="text-[0.875rem] font-medium leading-7 text-muted-foreground tabular-nums">
-                {it.from}
-                {it.to ? ` — ${it.to}` : ""}
-              </span>
-              <div>
-                <div className="flex items-center gap-2 text-[1.3rem] font-medium leading-tight tracking-[-0.02em]">
-                  {it.title}
+          {/* Rows like an iPhone list: the role, one grey line under it, and the years
+              on the right as the row's value. */}
+          {items.map((it) => {
+            const sub = [it.org, it.detail].filter(Boolean).join(" · ");
+            return (
+              <li
+                key={`${it.from}-${it.title}-${it.org}`}
+                className="flex items-baseline justify-between gap-4 border-t border-border/60 py-[0.85rem] first:border-t-0 first:pt-0 last:pb-0"
+              >
+                <div className="min-w-0">
+                  <div className="text-[1.3rem] font-medium leading-tight tracking-[-0.02em]">{it.title}</div>
+                  {sub ? (
+                    <div className="mt-1 text-[0.9375rem] leading-snug text-muted-foreground">{sub}</div>
+                  ) : null}
                 </div>
-                {it.org ? (
-                  <div className="text-[1.0625rem] leading-snug text-muted-foreground">{it.org}</div>
-                ) : null}
-                {it.detail ? (
-                  <div className="mt-0.5 text-[0.875rem] leading-snug text-muted-foreground">{it.detail}</div>
-                ) : null}
-              </div>
-            </li>
-          ))}
+                <span className="shrink-0 text-[0.9375rem] text-muted-foreground tabular-nums">
+                  {it.from}
+                  {it.to ? `–${it.to}` : ""}
+                </span>
+              </li>
+            );
+          })}
         </ol>
       </div>
     </TileDiv>

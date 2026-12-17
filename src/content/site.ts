@@ -31,11 +31,11 @@ export type TimelineItem = {
   to?: string;
   title: string;
   org?: string;
-  /** One line on what the work was, under the organisation. */
+  /** What the work was. Shares one grey line with the organisation: "Freelance · Web apps and dashboards". */
   detail?: string;
 };
 
-// TODO: the `detail` lines are drafts. Say what you did in each role in about 30 characters, so it fits on one line.
+// TODO: the `detail` lines are drafts. Say what you did in each role in about 25 characters, so it shares one line with the organisation.
 export const experience: { items: TimelineItem[] } = {
   items: [
     {
@@ -50,14 +50,14 @@ export const experience: { items: TimelineItem[] } = {
       to: "2024",
       title: "Front-end Developer",
       org: "AI Media Group",
-      detail: "Front-end for its web products",
+      detail: "Web products",
     },
     {
       from: "2020",
       to: "2023",
       title: "Web Developer",
       org: "Freelance",
-      detail: "Websites for small businesses",
+      detail: "Small-business sites",
     },
   ],
 };
@@ -65,8 +65,15 @@ export const experience: { items: TimelineItem[] } = {
 // The About card: `lead` in full colour, then `rest` in grey.
 export const about = {
   lead: "Front-end developer based in London.",
-  rest: "I've freelanced since 2020, with a spell at AI Media Group, and some of my code is on GitHub. I'm finishing a BSc in Accounting & Information Systems, so numbers and the people who rely on them feel familiar. Say hello on LinkedIn.",
+  rest: "Freelancing since 2020, with a spell at AI Media Group. I'm finishing a BSc in Accounting & Information Systems, so numbers feel familiar.",
 };
+
+// Text links under the About text; they open in a new tab.
+// TODO: point these at your own profiles.
+export const elsewhere = [
+  { label: "GitHub", href: "https://github.com" },
+  { label: "LinkedIn", href: "https://www.linkedin.com" },
+];
 
 export type MockKind = "dash" | "phone" | "brand" | "web";
 

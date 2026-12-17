@@ -215,6 +215,54 @@ html.pre .tile > *,
   text-wrap: pretty;
 }
 
+/* Plain text links under the About text, like Apple's "Learn more" */
+.elsewhere {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  margin: 1rem 0 0;
+}
+.elsewhere a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  min-height: 2rem;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--foreground);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  transition: text-decoration-color 0.2s ease;
+}
+.elsewhere a:hover {
+  text-decoration-color: color-mix(in oklab, var(--foreground) 45%, transparent);
+}
+.elsewhere svg {
+  width: 1em;
+  height: 1em;
+  color: var(--muted-foreground);
+  transition:
+    transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+    color 0.2s ease;
+}
+.elsewhere a:hover svg {
+  color: var(--foreground);
+  transform: translate(0.1em, -0.1em);
+}
+.elsewhere a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 0.25rem;
+}
+@media (pointer: coarse) {
+  .elsewhere a {
+    min-height: 44px;
+  }
+}
+
 .wd {
   display: inline-block;
   overflow: hidden;
