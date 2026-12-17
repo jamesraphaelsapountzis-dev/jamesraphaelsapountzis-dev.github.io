@@ -358,12 +358,11 @@ html.pre .tile > * {
   --glow-k: 64%;
   --glow-l: 0.5;
 }
-/* Selected work: the current project's colour lights the card from its lower edges, like the
-   preview's light spilling into it. A heavily blurred shape in the project colour, with a
-   blurred shape in the card's own colour over its middle, leaves a smooth band of light along
-   the sides and bottom (a plain gradient would show its edge). The two breathe against each
-   other, so the band slowly swells and settles. --glow is registered so it can fade from one
-   project to the next. */
+/* Selected work: the current project's colour fills the bottom of the card, behind the preview,
+   and fades out into the card just above it. A heavily blurred shape that runs past the card's
+   sides and bottom stays full to those edges, and its blurred top edge gives the smooth fade
+   (a plain gradient would show where it starts). It breathes slowly, the fade rising and
+   settling, and --glow is registered so it can fade from one project to the next. */
 @property --glow {
   syntax: "<color>";
   inherits: true;
@@ -391,29 +390,21 @@ html.pre .tile > * {
     --glow-c: oklch(from var(--glow) max(l, var(--glow-l)) c h);
   }
 }
-.wt-glow::before,
-.wt-glow::after {
+/* The light. Its top edge sits just above the preview, whose top (--wk-t) is measured in
+   work-card.tsx; the fallback roughly matches it until then. */
+.wt-glow::before {
   content: "";
   position: absolute;
-  will-change: transform, opacity;
-  animation: wt-breathe 8s ease-in-out infinite alternate;
-}
-/* the light */
-.wt-glow::before {
-  inset: 34% -12% -14%;
+  top: calc(var(--wk-t, 55%) - 1.5rem);
+  left: -5rem;
+  right: -5rem;
+  bottom: -5rem;
   border-radius: 4rem;
   background: color-mix(in oklab, var(--glow-c) var(--glow-k), transparent);
-  filter: blur(3.25rem);
-  transform-origin: 50% 100%;
-}
-/* the calm middle, in the card's colour */
-.wt-glow::after {
-  inset: 40% 11% 10%;
-  border-radius: 3rem;
-  background: var(--background);
   filter: blur(2.5rem);
-  transform-origin: 50% 70%;
-  animation-name: wt-still;
+  transform-origin: 50% 100%;
+  will-change: transform, opacity;
+  animation: wt-breathe 8s ease-in-out infinite alternate;
 }
 @keyframes wt-breathe {
   from {
@@ -423,14 +414,6 @@ html.pre .tile > * {
   to {
     opacity: 1;
     transform: scale(1.04);
-  }
-}
-@keyframes wt-still {
-  from {
-    transform: scale(1.03);
-  }
-  to {
-    transform: scale(0.93);
   }
 }
 .stage,
@@ -1623,8 +1606,7 @@ textarea.in {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wt-glow::before,
-  .wt-glow::after {
+  .wt-glow::before {
     animation: none;
   }
 }

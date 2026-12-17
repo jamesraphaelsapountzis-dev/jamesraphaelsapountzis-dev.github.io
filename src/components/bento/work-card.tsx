@@ -41,6 +41,7 @@ export function WorkCard({ mode = "home", open = 0 }: { mode?: "home" | "project
   const rcylRef = useRef<HTMLDivElement>(null);
   const openRef = useRef<HTMLAnchorElement>(null);
   const glowRef = useRef<HTMLDivElement>(null);
+  const wkRef = useRef<HTMLDivElement>(null);
   // The project open beside the wheel, and one the wheel asked for that hasn't arrived yet.
   const openIdx = useRef(open);
   const asked = useRef(-1);
@@ -269,6 +270,18 @@ export function WorkCard({ mode = "home", open = 0 }: { mode?: "home" | "project
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // The glow fades out just above the preview: tell it where the preview starts.
+  useEffect(() => {
+    const glow = glowRef.current!;
+    const wk = wkRef.current!;
+    const place = () => glow.style.setProperty("--wk-t", `${wk.offsetTop}px`);
+    const ro = new ResizeObserver(place);
+    ro.observe(wk);
+    ro.observe(glow);
+    place();
+    return () => ro.disconnect();
+  }, []);
+
   // A project opened some other way (Next project, a link): turn the wheel to it.
   useEffect(() => {
     openIdx.current = open;
@@ -282,7 +295,7 @@ export function WorkCard({ mode = "home", open = 0 }: { mode?: "home" | "project
 
   return (
     <Tile id="wt" className="row-span-2 max-[900px]:row-span-1">
-      {/* The current project's colour rises from the preview, like its light spilling into the card. */}
+      {/* The current project's colour fills the bottom of the card and fades out above the preview. */}
       <div
         ref={glowRef}
         className="wt-glow"
@@ -333,7 +346,7 @@ export function WorkCard({ mode = "home", open = 0 }: { mode?: "home" | "project
       </div>
 
       {/* Preview with a glass caption, like the Next project card on project pages. */}
-      <div className="wk">
+      <div ref={wkRef} className="wk">
         <div ref={reelRef} id="reel" className="reel" aria-hidden="true">
           <div ref={rcylRef} className="cyl">
             {work.map((p) => (
