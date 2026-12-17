@@ -374,7 +374,8 @@ html.pre .tile > * {
   /* Above the other cards while it slides between home and the split view */
   z-index: 1;
 }
-.wt-glow {
+.wt-glow,
+.ci-glow {
   --glow-c: var(--glow);
   position: absolute;
   inset: 0;
@@ -386,7 +387,8 @@ html.pre .tile > * {
 /* In dark mode a very dark project colour would only darken the card, so lift its lightness
    (--glow-l is 0 in light mode, which leaves the colour as it is). */
 @supports (color: oklch(from red max(l, 0.5) c h)) {
-  .wt-glow {
+  .wt-glow,
+  .ci-glow {
     --glow-c: oklch(from var(--glow) max(l, var(--glow-l)) c h);
   }
 }
@@ -414,6 +416,49 @@ html.pre .tile > * {
   to {
     opacity: 1;
     transform: scale(1.04);
+  }
+}
+/* Contact: the quoted project's colour lights all four edges of the card and fades in toward
+   the middle, like Siri's edge glow. The colour fills the card; a blurred shape in the card's
+   own colour over the middle leaves the soft band (a gradient would show where it starts). The
+   middle breathes, so the band slowly swells and settles. */
+#contact-intro {
+  position: relative;
+  isolation: isolate;
+}
+.ci-glow::before,
+.ci-glow::after {
+  content: "";
+  position: absolute;
+  will-change: transform, opacity;
+  animation: 8s ease-in-out infinite alternate;
+}
+.ci-glow::before {
+  inset: 0;
+  background: color-mix(in oklab, var(--glow-c) var(--glow-k), transparent);
+  animation-name: ci-light;
+}
+.ci-glow::after {
+  inset: 1.5rem;
+  border-radius: 2.25rem;
+  background: var(--background);
+  filter: blur(1.35rem);
+  animation-name: ci-calm;
+}
+@keyframes ci-light {
+  from {
+    opacity: 0.75;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes ci-calm {
+  from {
+    transform: scale(1.015);
+  }
+  to {
+    transform: scale(0.975);
   }
 }
 .stage,
@@ -1011,21 +1056,23 @@ html.pre .tile > * {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
-/* The quotes, the headline and the status sit together at the bottom of the card. */
-.intro-foot {
+/* The way back and the headline at the top of the card; the quotes at the bottom. */
+.ci-top {
   display: flex;
   flex-direction: column;
-  gap: 2.5rem;
-  /* on phones the card is only as tall as this block, so keep it off the back link */
-  padding-top: 2.25rem;
+  gap: 1.75rem;
 }
 /* Client quotes, one at a time: quiet and grey, so the headline leads.
    They share one cell, so the card doesn't jump between them. */
 .quotes {
+  /* a little darker than the usual grey: the start of each line sits on the card's glow */
+  --q-ink: color-mix(in oklab, var(--foreground) 68%, var(--background));
   display: flex;
   flex-direction: column;
   gap: 0.9rem;
   max-width: 26rem;
+  /* the least room between the headline and the quotes, when the card is only as tall as both */
+  margin-top: 2.5rem;
 }
 .q-stack {
   display: grid;
@@ -1055,7 +1102,7 @@ html.pre .tile > * {
   font-weight: 500;
   line-height: 1.38;
   letter-spacing: -0.015em;
-  color: var(--muted-foreground);
+  color: var(--q-ink);
   text-wrap: pretty;
 }
 .q figcaption {
@@ -1070,7 +1117,13 @@ html.pre .tile > * {
   font-weight: 500;
 }
 .q figcaption span {
-  color: var(--muted-foreground);
+  color: var(--q-ink);
+}
+/* The page dots, then the play/pause button. */
+.q-ctrl {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
 }
 /* Page dots, as on iPhone. The current one stretches into a short pill. */
 .q-dots {
@@ -1087,6 +1140,10 @@ html.pre .tile > * {
   border: 0;
   background: none;
   cursor: pointer;
+}
+.q-dots button::before,
+.q-bar {
+  grid-area: 1 / 1;
 }
 .q-dots button::before {
   content: "";
@@ -1105,15 +1162,71 @@ html.pre .tile > * {
   width: 1.1rem;
   background: var(--foreground);
 }
+/* While the quotes play, the current pill is a track that fills, as on apple.com; when it's
+   full the next quote shows (client-quotes.tsx runs the fill). */
+.q-dots[data-playing] button[aria-current="true"]::before {
+  background: color-mix(in oklab, var(--foreground) 22%, transparent);
+}
+.q-bar {
+  width: 1.1rem;
+  height: 0.45rem;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.q-bar i {
+  display: block;
+  height: 100%;
+  background: var(--foreground);
+  transform: translateX(-100%);
+}
 .q-dots button:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: -2px;
   border-radius: 999px;
 }
+.q-play {
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--tray);
+  color: var(--foreground);
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    transform 0.2s var(--ease);
+}
+.q-play svg {
+  width: 0.6rem;
+  height: 0.6rem;
+}
+.q-play:hover {
+  background: color-mix(in oklab, var(--tray), var(--foreground) 7%);
+}
+.q-play:active {
+  transform: scale(0.92);
+}
+.q-play:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
 @media (pointer: coarse) {
   .q-dots button {
     width: 28px;
     height: 44px;
+  }
+  /* a 44px target around the small button */
+  .q-play {
+    position: relative;
+    margin-left: 0.5rem;
+  }
+  .q-play::after {
+    content: "";
+    position: absolute;
+    inset: calc((1.6rem - 44px) / 2);
   }
 }
 /* Availability, with a green dot (wrapped lines align past it). */
