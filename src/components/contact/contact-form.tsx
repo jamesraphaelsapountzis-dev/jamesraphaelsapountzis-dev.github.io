@@ -259,7 +259,7 @@ export function ContactForm() {
           <Choices label="What do you need?" hint="Pick any" name="needs" options={enquiry.needs} many />
           <Choices label="Budget" hint="Optional" name="budget" options={enquiry.budgets} />
           <Choices label="Timeline" hint="Optional" name="timeline" options={enquiry.timelines} />
-          <div className="grid gap-x-8 min-[901px]:grid-cols-2">
+          <div className="grid gap-[0.9rem] min-[901px]:grid-cols-2">
             <label>
               <span className="sr-only">Name</span>
               <Input className="in" name="name" autoComplete="name" placeholder="Your name" required aria-invalid={invalid["msg.name"] || undefined} />
@@ -336,7 +336,7 @@ export function ContactForm() {
             <span className="sr-only">What should we cover? Optional</span>
             <Input className="in" name="topic" placeholder="What should we cover? (optional)" />
           </label>
-          <div className="flex items-end gap-5">
+          <div className="flex items-center gap-3">
             <label className="flex-1">
               <span className="sr-only">Your email</span>
               <Input className="in" name="email" type="email" autoComplete="email" placeholder="Email address" required aria-invalid={invalid["book.email"] || undefined} />

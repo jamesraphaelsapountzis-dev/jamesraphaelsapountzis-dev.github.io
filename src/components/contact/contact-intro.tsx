@@ -11,7 +11,7 @@ import { ClientQuotes, type QuotedProject } from "./client-quotes";
 const HEADLINE = ["Let's", "build", "something."];
 const QUOTED = work.filter((p): p is QuotedProject => Boolean(p.quote));
 
-/** Left card on /contact: a way back, what clients said, then the invitation and availability. */
+/** Left card on /contact: a way back, then one block at the bottom: what clients said, the invitation and availability. */
 export function ContactIntro() {
   return (
     <Tile id="contact-intro" className="justify-between">
@@ -22,23 +22,25 @@ export function ContactIntro() {
         </BentoLink>
       </div>
 
-      {QUOTED.length > 0 && <ClientQuotes projects={QUOTED} />}
+      <div className="intro-foot">
+        {QUOTED.length > 0 && <ClientQuotes projects={QUOTED} />}
 
-      <div>
-        <h1 className="say say-xl" aria-label={HEADLINE.join(" ")}>
-          {HEADLINE.map((w, i) => (
-            <span key={w} aria-hidden="true">
-              <span className="wd">
-                <span>{w}</span>
+        <div>
+          <h1 className="say say-xl" aria-label={HEADLINE.join(" ")}>
+            {HEADLINE.map((w, i) => (
+              <span key={w} aria-hidden="true">
+                <span className="wd">
+                  <span>{w}</span>
+                </span>
+                {i < HEADLINE.length - 1 ? " " : null}
               </span>
-              {i < HEADLINE.length - 1 ? " " : null}
-            </span>
-          ))}
-        </h1>
-        <p className="status">
-          <i aria-hidden="true" />
-          {contact.status}
-        </p>
+            ))}
+          </h1>
+          <p className="status">
+            <i aria-hidden="true" />
+            {contact.status}
+          </p>
+        </div>
       </div>
     </Tile>
   );
