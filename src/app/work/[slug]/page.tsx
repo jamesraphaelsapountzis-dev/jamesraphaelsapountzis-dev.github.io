@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { JsonLd } from "@/components/json-ld";
 import { ProjectView } from "@/components/work/project-view";
 import { profile, work } from "@/content/site";
+import { projectData } from "@/lib/structured-data";
 
 export function generateStaticParams() {
   return work.map((p) => ({ slug: p.slug }));
@@ -16,6 +18,7 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">): P
   return {
     title: `${p.title} — ${profile.name}`,
     description: `${p.title}, ${p.kind.toLowerCase()} (${p.year}). ${p.summary}`,
+    alternates: { canonical: `/work/${p.slug}` },
   };
 }
 
@@ -33,5 +36,10 @@ async function Project({ params }: Pick<PageProps<"/work/[slug]">, "params">) {
   const { slug } = await params;
   const index = work.findIndex((p) => p.slug === slug);
   if (index < 0) notFound();
-  return <ProjectView index={index} />;
+  return (
+    <>
+      <JsonLd data={projectData(work[index])} />
+      <ProjectView index={index} />
+    </>
+  );
 }

@@ -19,7 +19,7 @@ To open the dev server from a phone or laptop on the same network, use this comp
 
 ## Deploy
 
-Push the repository to GitHub and import it in Vercel. It needs no settings or environment variables.
+Push the repository to GitHub and import it in Vercel. It needs no settings or environment variables. Set `profile.url` in `site.ts` to your domain first: the sitemap, robots file, canonical links and structured data are all built from it. After the first deploy, submit `/sitemap.xml` in Google Search Console, and check the structured data with the [Schema Markup Validator](https://validator.schema.org).
 
 ## Where things live
 
@@ -31,6 +31,9 @@ Push the repository to GitHub and import it in Vercel. It needs no settings or e
 | `src/app/work/[slug]/page.tsx` | Project pages, one per entry in `work`, prerendered at build time. |
 | `src/app/contact/page.tsx` | The contact page: intro card and the Message / Book a call form. |
 | `src/app/not-found.tsx`, `error.tsx`, `global-error.tsx` | The 404 page, the page shown when a page fails to render (Try again renders it again), and the same for a failure in the root layout. All three use `LostPage` in `src/components/bento/lost-page.tsx`: what happened on the left, every project on the right. |
+| `src/app/sitemap.ts`, `robots.ts` | The sitemap (home, every project, contact) and the robots file that points crawlers at it. Both are built from `site.ts`, so new projects are listed with no change here. |
+| `src/app/icon.svg`, `apple-icon.png` | The tab icon, the bento's shape: dark on light tabs, light on dark tabs. The home-screen icon is the same mark, white on near-black. |
+| `src/lib/structured-data.ts`, `src/components/json-ld.tsx` | Structured data (schema.org JSON-LD) for search engines and AI tools: on the home page, you as a `Person` (role, city, stack, profiles) on a `ProfilePage`; on each project page, the project as a `CreativeWork` made by you. |
 | `src/proxy.ts` | Sends an unknown `/work/...` address to the 404 page with a real 404 status. The project page can't: it finds out after its shell has gone out with a 200. Reads the slugs from `work`, so new projects need no change here. |
 | `src/app/globals.css` | Design tokens (shadcn naming, neutral palette), the shared pieces listed under **Design system** below, and card styles. |
 | `src/components/bento/` | The home cards, `BentoGrid` (enter animation), `BentoLink` (bubble exit, then `router.push`), `ViewLink` / `goTo` (moves between home and the split view) and `bento-motion.ts` (every page transition). |

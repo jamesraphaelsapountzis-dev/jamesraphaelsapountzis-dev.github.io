@@ -9,6 +9,7 @@ import { profile } from "@/content/site";
 export const metadata: Metadata = {
   title: `Contact — ${profile.name}`,
   description: `Send ${profile.name} a message or book a 30-minute intro call.`,
+  alternates: { canonical: "/contact" },
 };
 
 export default function ContactPage() {

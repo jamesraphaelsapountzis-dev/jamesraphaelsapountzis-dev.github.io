@@ -7,6 +7,8 @@ import { profile } from "@/content/site";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  // Lets canonical links and the icons resolve to full addresses on your domain.
+  metadataBase: new URL(profile.url),
   title: `${profile.name} — ${profile.role}`,
   description: `${profile.name}, ${profile.role.toLowerCase()}. ${profile.headline}`,
 };
