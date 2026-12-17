@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, ChevronLeft, Pencil } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -17,8 +17,27 @@ type Mode = "msg" | "book";
 type View = Mode | "done";
 type Done = { title: string; text: string; href: string; details: string };
 
+/** The questions, one per step. The last step of each holds the fields and the send button. */
+const STEPS = {
+  msg: ["needs", "budget", "timeline", "you"],
+  book: ["day", "time", "you"],
+} as const;
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const { email: EMAIL, timeZone: TZ, city } = contact;
+/** How long a picked answer shows before the next question slides in. */
+const SHOW_PICK_MS = 260;
+
+const EMPTY = {
+  needs: [] as string[],
+  budget: null as string | null,
+  timeline: null as string | null,
+  via: null as string | null,
+  name: "",
+  email: "",
+  msg: "",
+  topic: "",
+};
 
 /** Checks required fields; marks invalid ones (keyed by form scope) and focuses the first. */
 function validate(form: HTMLFormElement, setInvalid: (s: Record<string, boolean>) => void) {
@@ -35,35 +54,105 @@ function validate(form: HTMLFormElement, setInvalid: (s: Record<string, boolean>
   return failed.length === 0;
 }
 
-/** A row of optional choices, drawn as pills. Radios pick one, checkboxes any. */
+/** The progress segments and "2 of 4", above each step. */
+function StepBar({ at, count }: { at: number; count: number }) {
+  return (
+    <div className="sbar">
+      <div className="prog" aria-hidden="true">
+        {Array.from({ length: count }, (_, i) => (
+          <i key={i} className={i <= at ? "on" : undefined} />
+        ))}
+      </div>
+      <span className="scount" aria-hidden="true">
+        {at + 1} of {count}
+      </span>
+    </div>
+  );
+}
+
+/** Back to the previous step, at the left of the footer. */
+function BackButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button type="button" className="sback" onClick={onClick}>
+      <ChevronLeft strokeWidth={2} aria-hidden="true" />
+      Back
+    </button>
+  );
+}
+
+/** A step's question. Focus moves here when the step changes, so screen readers read it out. */
+function Question({ id, at, count, title, hint }: { id: string; at: number; count: number; title: string; hint?: string }) {
+  return (
+    <div>
+      <h2 id={id} className="sq" tabIndex={-1}>
+        <span className="sr-only">
+          Step {at + 1} of {count}:{" "}
+        </span>
+        {title}
+      </h2>
+      {hint ? <p className="sh">{hint}</p> : null}
+    </div>
+  );
+}
+
+/** A question's answers as large tiles that fill in when picked. */
+function Options({
+  labelledBy,
+  options,
+  isOn,
+  onPick,
+}: {
+  labelledBy: string;
+  options: readonly string[];
+  isOn: (o: string) => boolean;
+  onPick: (o: string) => void;
+}) {
+  return (
+    <div className="opts" role="group" aria-labelledby={labelledBy}>
+      {options.map((o) => (
+        <button key={o} type="button" className="opt" aria-pressed={isOn(o)} onClick={() => onPick(o)}>
+          <span>{o}</span>
+          <Check className="tick" strokeWidth={2.25} aria-hidden="true" />
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** A small optional choice, drawn as pills. Tapping the picked one again clears it. */
 function Choices({
   label,
   hint,
-  name,
   options,
-  many,
-  className,
+  value,
+  onChange,
 }: {
   label: string;
   hint: string;
-  name: string;
-  options: string[];
-  many?: boolean;
-  className?: string;
+  options: readonly string[];
+  value: string | null;
+  onChange: (v: string | null) => void;
 }) {
-  const id = `${name}-label`;
   return (
-    <div role={many ? "group" : "radiogroup"} aria-labelledby={id} className={cn("choices", className)}>
-      <div className="lbl">
-        <span id={id}>{label}</span>
+    <div role="group" aria-label={`${label}, ${hint.toLowerCase()}`} className="choices">
+      <div className="lbl" aria-hidden="true">
+        <span>{label}</span>
         <span>{hint}</span>
       </div>
       <div className="chips">
         {options.map((o) => (
-          <label key={o} className="chip">
-            <input type={many ? "checkbox" : "radio"} name={name} value={o} onChange={() => cue("pick")} />
-            <span>{o}</span>
-          </label>
+          <button
+            key={o}
+            type="button"
+            className="chip"
+            aria-pressed={value === o}
+            onClick={() => {
+              cue("pick");
+              onChange(value === o ? null : o);
+            }}
+          >
+            {o}
+          </button>
         ))}
       </div>
     </div>
@@ -71,15 +160,19 @@ function Choices({
 }
 
 /**
- * Message / Book a call, as hairline forms under text tabs. Submitting prepares an
- * email in the visitor's mail app (the site has no backend yet).
+ * Message / Book a call, one question at a time. Picking an answer moves on by itself; the
+ * last step holds the fields. Submitting prepares an email in the visitor's mail app (the
+ * site has no backend yet).
  */
 export function ContactForm() {
   const [view, setView] = useState<View>("msg");
   const [mode, setMode] = useState<Mode>("msg");
+  const [at, setAt] = useState<Record<Mode, number>>({ msg: 0, book: 0 });
+  // Which way the last step change went (1 forward, -1 back), for the slide; 0 before the first.
+  const [dir, setDir] = useState<-1 | 0 | 1>(0);
+  const [ans, setAns] = useState(EMPTY);
   const [days, setDays] = useState<Date[]>([]);
-  const [pick, setPick] = useState<{ d: number; t: string | null }>({ d: 0, t: null });
-  const [needSlot, setNeedSlot] = useState(false);
+  const [pick, setPick] = useState<{ d: number | null; t: string | null }>({ d: null, t: null });
   const [invalid, setInvalid] = useState<Record<string, boolean>>({});
   const [done, setDone] = useState<Done | null>(null);
   const [ul, setUl] = useState({ w: 0, x: 0 });
@@ -88,19 +181,46 @@ export function ContactForm() {
   const bookForm = useRef<HTMLFormElement>(null);
   const trigMsg = useRef<HTMLButtonElement>(null);
   const trigBook = useRef<HTMLButtonElement>(null);
-  const slotsRef = useRef<HTMLDivElement>(null);
   const mailRef = useRef<HTMLAnchorElement>(null);
   const cbarRef = useRef<HTMLDivElement>(null);
+  const timer = useRef(0);
+  const moved = useRef(false);
 
   const formOpen = view !== "done";
+  const set = (patch: Partial<typeof EMPTY>) => setAns((a) => ({ ...a, ...patch }));
 
   // A slot in the visitor's own time, when it differs from the call's time zone. Days exist only in the browser.
   const yourTime = (t: string) => {
-    const day = days[pick.d];
+    const day = days[pick.d ?? 0];
     if (!day) return null;
     const local = zonedSlot(day, t, TZ).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
     return local === t ? null : local;
   };
+
+  /** Moves a flow to another step; `delay` lets a picked answer show first. */
+  const go = (m: Mode, to: number, delay = 0) => {
+    clearTimeout(timer.current);
+    const move = () => {
+      setDir(to > at[m] ? 1 : -1);
+      moved.current = true;
+      setAt((s) => ({ ...s, [m]: to }));
+    };
+    if (delay) timer.current = window.setTimeout(move, delay);
+    else move();
+  };
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  // After a step change, focus the new question: the clicked answer is gone, and screen
+  // readers should hear where they are. Scroll it into view if a phone has it off screen.
+  useLayoutEffect(() => {
+    if (!moved.current) return;
+    moved.current = false;
+    const q = (mode === "msg" ? msgForm : bookForm).current?.querySelector<HTMLElement>(".sq");
+    if (!q) return;
+    q.focus({ preventScroll: true });
+    const r = q.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > innerHeight) q.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [at, mode]);
 
   // Slide the tab underline under the active tab.
   const placeUnderline = useCallback(() => {
@@ -136,6 +256,7 @@ export function ContactForm() {
   const open = (m: Mode) => {
     // Dates depend on "now", so they are computed in the browser, when booking opens.
     if (m === "book" && days.length === 0) setDays(nextWeekdays(5));
+    clearTimeout(timer.current);
     cue("pick");
     setMode(m);
     setView(m);
@@ -155,59 +276,52 @@ export function ContactForm() {
 
   const sendMessage = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const f = e.currentTarget;
-    if (!validate(f, setInvalid)) return;
-    const data = new FormData(f);
-    const name = String(data.get("name")).trim();
-    const email = String(data.get("email")).trim();
-    const msg = String(data.get("msg")).trim();
-    const needs = data.getAll("needs").join(", ");
-    const budget = data.get("budget");
-    const timeline = data.get("timeline");
-    const extra = [needs && `Needs: ${needs}`, budget && `Budget: ${budget}`, timeline && `Timeline: ${timeline}`]
+    if (!validate(e.currentTarget, setInvalid)) return;
+    const name = ans.name.trim();
+    const extra = [
+      ans.needs.length && `Needs: ${ans.needs.join(", ")}`,
+      ans.budget && `Budget: ${ans.budget}`,
+      ans.timeline && `Timeline: ${ans.timeline}`,
+    ]
       .filter(Boolean)
       .join("\n");
     finish({
       title: `Thanks, ${name.split(" ")[0]}.`,
       text: "Your message is ready. Send it from your email app to reach me.",
       subject: `Project enquiry from ${name}`,
-      details: `${msg}\n\n${extra ? `${extra}\n\n` : ""}— ${name} (${email})`,
+      details: `${ans.msg.trim()}\n\n${extra ? `${extra}\n\n` : ""}— ${name} (${ans.email.trim()})`,
     });
   };
 
   const requestCall = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const f = e.currentTarget;
-    if (!pick.t) {
-      setNeedSlot(true);
-      cue("error");
-      slotsRef.current?.querySelector<HTMLElement>("button")?.focus();
+    if (pick.d === null || !pick.t) {
+      go("book", pick.d === null ? 0 : 1);
       return;
     }
-    if (!validate(f, setInvalid)) return;
+    if (!validate(e.currentTarget, setInvalid)) return;
     const day = days[pick.d];
     const when = zonedSlot(day, pick.t, TZ);
     const label = day.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
     const localZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     const local = when.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
     const yours = localZone === TZ ? "" : ` (${local} your time)`;
-    const data = new FormData(f);
-    const email = String(data.get("email")).trim();
-    const topic = String(data.get("topic") ?? "").trim();
-    const via = data.get("via");
-    const extra = [via && `Call on: ${via}`, topic && `I'd like to talk about: ${topic}`].filter(Boolean).join("\n");
+    const topic = ans.topic.trim();
+    const extra = [ans.via && `Call on: ${ans.via}`, topic && `I'd like to talk about: ${topic}`].filter(Boolean).join("\n");
     finish({
       title: `${day.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}, ${pick.t}`,
       text: `${label}, ${city} time${yours}. Send the request from your email app and I'll reply with an invite.`,
       subject: `Intro call request: ${label}, ${pick.t} ${city}`,
-      details: `Hi Dimitris,\n\nI'd like to book a 30-minute intro call on ${label} at ${pick.t} ${city} time${yours}.${extra ? `\n\n${extra}` : ""}\n\n— ${email}`,
+      details: `Hi Dimitris,\n\nI'd like to book a 30-minute intro call on ${label} at ${pick.t} ${city} time${yours}.${extra ? `\n\n${extra}` : ""}\n\n— ${ans.email.trim()}`,
     });
   };
 
   const reset = () => {
-    msgForm.current?.reset();
-    bookForm.current?.reset();
-    setPick((p) => ({ ...p, t: null }));
+    clearTimeout(timer.current);
+    setAns(EMPTY);
+    setPick({ d: null, t: null });
+    setAt({ msg: 0, book: 0 });
+    setDir(0);
     setInvalid({});
     setView(mode);
   };
@@ -231,6 +345,28 @@ export function ContactForm() {
       return next;
     });
   };
+
+  /* ─── Message ─── */
+  const m = at.msg;
+  const msgStep = STEPS.msg[m];
+  const msgCount = STEPS.msg.length;
+  const pickOne = (key: "budget" | "timeline", o: string, to: number) => {
+    cue("pick");
+    set({ [key]: o });
+    go("msg", to, SHOW_PICK_MS);
+  };
+  const msgRecap: [string, number][] = [
+    [ans.needs.join(", "), 0],
+    [ans.budget ?? "", 1],
+    [ans.timeline ?? "", 2],
+  ];
+
+  /* ─── Booking ─── */
+  const b = at.book;
+  const bookStep = STEPS.book[b];
+  const bookCount = STEPS.book.length;
+  const day = pick.d === null ? null : days[pick.d];
+  const showsYourTime = contact.slots.some((t) => yourTime(t));
 
   return (
     <Tabs value={mode} onValueChange={(v) => open(v as Mode)} className="panes">
@@ -256,28 +392,87 @@ export function ContactForm() {
           onSubmit={sendMessage}
           onInput={clearInvalid}
         >
-          <Choices label="What do you need?" hint="Pick any" name="needs" options={enquiry.needs} many />
-          <Choices label="Budget" hint="Optional" name="budget" options={enquiry.budgets} />
-          <Choices label="Timeline" hint="Optional" name="timeline" options={enquiry.timelines} />
-          <div className="grid gap-[0.9rem] min-[601px]:grid-cols-2">
-            <label>
-              <span className="sr-only">Name</span>
-              <Input className="in" name="name" autoComplete="name" placeholder="Your name" required aria-invalid={invalid["msg.name"] || undefined} />
-            </label>
-            <label>
-              <span className="sr-only">Email</span>
-              <Input className="in" name="email" type="email" autoComplete="email" placeholder="Email address" required aria-invalid={invalid["msg.email"] || undefined} />
-            </label>
+          <StepBar at={m} count={msgCount} />
+
+          <div key={msgStep} className={cn("step", msgStep === "you" && "fill")} data-dir={dir || undefined}>
+            {msgStep === "needs" && (
+              <>
+                <Question id="q-needs" at={m} count={msgCount} title="What do you need?" hint="Pick any that fit." />
+                <Options
+                  labelledBy="q-needs"
+                  options={enquiry.needs}
+                  isOn={(o) => ans.needs.includes(o)}
+                  onPick={(o) => {
+                    cue("pick");
+                    set({ needs: ans.needs.includes(o) ? ans.needs.filter((x) => x !== o) : [...ans.needs, o] });
+                  }}
+                />
+              </>
+            )}
+            {msgStep === "budget" && (
+              <>
+                <Question id="q-budget" at={m} count={msgCount} title="What's your budget?" hint="A rough range is fine." />
+                <Options labelledBy="q-budget" options={enquiry.budgets} isOn={(o) => ans.budget === o} onPick={(o) => pickOne("budget", o, 2)} />
+              </>
+            )}
+            {msgStep === "timeline" && (
+              <>
+                <Question id="q-timeline" at={m} count={msgCount} title="When would you like to start?" hint="Pick the closest." />
+                <Options labelledBy="q-timeline" options={enquiry.timelines} isOn={(o) => ans.timeline === o} onPick={(o) => pickOne("timeline", o, 3)} />
+              </>
+            )}
+            {msgStep === "you" && (
+              <>
+                <Question id="q-you" at={m} count={msgCount} title="How can I reach you?" />
+                {msgRecap.some(([v]) => v) && (
+                  <div className="recap">
+                    {msgRecap.map(([v, step]) =>
+                      v ? (
+                        <button key={step} type="button" onClick={() => go("msg", step)} aria-label={`Change: ${v}`}>
+                          {v}
+                          <Pencil strokeWidth={2} aria-hidden="true" />
+                        </button>
+                      ) : null,
+                    )}
+                  </div>
+                )}
+                <div className="grid gap-[0.9rem] min-[601px]:grid-cols-2">
+                  <label>
+                    <span className="sr-only">Name</span>
+                    <Input className="in" name="name" autoComplete="name" placeholder="Your name" required value={ans.name} onChange={(e) => set({ name: e.target.value })} aria-invalid={invalid["msg.name"] || undefined} />
+                  </label>
+                  <label>
+                    <span className="sr-only">Email</span>
+                    <Input className="in" name="email" type="email" autoComplete="email" placeholder="Email address" required value={ans.email} onChange={(e) => set({ email: e.target.value })} aria-invalid={invalid["msg.email"] || undefined} />
+                  </label>
+                </div>
+                <label className="flex flex-1 flex-col">
+                  <span className="sr-only">Message</span>
+                  <Textarea className="in" name="msg" placeholder="What are you building?" required value={ans.msg} onChange={(e) => set({ msg: e.target.value })} aria-invalid={invalid["msg.msg"] || undefined} />
+                </label>
+              </>
+            )}
           </div>
-          <label className="flex flex-1 flex-col">
-            <span className="sr-only">Message</span>
-            <Textarea className="in" name="msg" placeholder="What are you building?" required aria-invalid={invalid["msg.msg"] || undefined} />
-          </label>
-          <div className="foot">
-            <button type="submit" className="pill">
-              Send message
-              <ArrowRight strokeWidth={2} aria-hidden="true" />
-            </button>
+
+          <div className="sfoot">
+            {m > 0 && <BackButton onClick={() => go("msg", m - 1)} />}
+            {/* Keyed, so React never turns a clicked Continue into the submit button mid-click. */}
+            {msgStep === "you" ? (
+              <button key="send" type="submit" className="pill">
+                Send message
+                <ArrowRight strokeWidth={2} aria-hidden="true" />
+              </button>
+            ) : (msgStep === "needs" ? ans.needs.length : ans[msgStep]) ? (
+              <button key="next" type="button" className="pill" onClick={() => go("msg", m + 1)}>
+                Continue
+                <ArrowRight strokeWidth={2} aria-hidden="true" />
+              </button>
+            ) : (
+              // Nothing picked: the questions are optional. From the first, skip straight to the message.
+              <button key="skip" type="button" className="pill ghost" onClick={() => go("msg", msgStep === "needs" ? 3 : m + 1)}>
+                {msgStep === "needs" ? "Skip to message" : "Skip"}
+              </button>
+            )}
           </div>
         </form>
       </TabsContent>
@@ -292,59 +487,97 @@ export function ContactForm() {
           onSubmit={requestCall}
           onInput={clearInvalid}
         >
-          <div className="lbl">
-            <span>Pick a day</span>
-            <span>Times in {city}</span>
+          <StepBar at={b} count={bookCount} />
+
+          <div key={bookStep} className={cn("step", bookStep === "you" && "fill")} data-dir={dir || undefined}>
+            {bookStep === "day" && (
+              <>
+                <Question id="q-day" at={b} count={bookCount} title="Which day suits you?" hint="The next five weekdays." />
+                <div className="days" role="group" aria-labelledby="q-day">
+                  {days.map((d, i) => (
+                    <button
+                      key={d.toDateString()}
+                      type="button"
+                      aria-pressed={i === pick.d}
+                      aria-label={d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}
+                      onClick={() => {
+                        cue("pick");
+                        setPick((p) => ({ d: i, t: p.d === i ? p.t : null }));
+                        go("book", 1, SHOW_PICK_MS);
+                      }}
+                    >
+                      <small>{d.toLocaleDateString("en-GB", { weekday: "short" })}</small>
+                      <b>{d.getDate()}</b>
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+            {bookStep === "time" && (
+              <>
+                <Question
+                  id="q-time"
+                  at={b}
+                  count={bookCount}
+                  title={`What time on ${day?.toLocaleDateString("en-GB", { weekday: "long" }) ?? "that day"}?`}
+                  hint={`Times are in ${city}${showsYourTime ? ", with yours underneath" : ""}.`}
+                />
+                <div className="slots" role="group" aria-labelledby="q-time">
+                  {contact.slots.map((t) => (
+                    <button
+                      key={t}
+                      type="button"
+                      aria-pressed={t === pick.t}
+                      onClick={() => {
+                        cue("pick");
+                        setPick((p) => ({ ...p, t }));
+                        go("book", 2, SHOW_PICK_MS);
+                      }}
+                    >
+                      {t}
+                      {yourTime(t) && <small>{yourTime(t)} your time</small>}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+            {bookStep === "you" && (
+              <>
+                <Question id="q-book-you" at={b} count={bookCount} title="Where should I send the invite?" />
+                {day && pick.t && (
+                  <div className="recap">
+                    <button type="button" onClick={() => go("book", 0)} aria-label={`Change the time: ${day.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}, ${pick.t}`}>
+                      {day.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}, {pick.t} {city}
+                      <Pencil strokeWidth={2} aria-hidden="true" />
+                    </button>
+                  </div>
+                )}
+                <label>
+                  <span className="sr-only">Your email</span>
+                  <Input className="in" name="email" type="email" autoComplete="email" placeholder="Email address" required value={ans.email} onChange={(e) => set({ email: e.target.value })} aria-invalid={invalid["book.email"] || undefined} />
+                </label>
+                <label>
+                  <span className="sr-only">What should we cover? Optional</span>
+                  <Input className="in" name="topic" placeholder="What should we cover? (optional)" value={ans.topic} onChange={(e) => set({ topic: e.target.value })} />
+                </label>
+                <Choices label="Call on" hint="Optional" options={enquiry.callOn} value={ans.via} onChange={(via) => set({ via })} />
+              </>
+            )}
           </div>
-          <div className="days" role="group" aria-label="Day">
-            {days.map((d, i) => (
-              <button
-                key={d.toDateString()}
-                type="button"
-                aria-pressed={i === pick.d}
-                onClick={(e) => {
-                  setPick((p) => ({ ...p, d: i }));
-                  cue("pick");
-                  e.currentTarget.focus();
-                }}
-              >
-                <small>{d.toLocaleDateString("en-GB", { weekday: "short" })}</small>
-                <b>{d.getDate()}</b>
+
+          <div className="sfoot">
+            {b > 0 && <BackButton onClick={() => go("book", b - 1)} />}
+            {bookStep === "you" ? (
+              <button key="send" type="submit" className="pill">
+                Request call
+                <ArrowRight strokeWidth={2} aria-hidden="true" />
               </button>
-            ))}
-          </div>
-          <div ref={slotsRef} className={cn("slots", needSlot && "need")} role="group" aria-label="Time">
-            {contact.slots.map((t) => (
-              <button
-                key={t}
-                type="button"
-                aria-pressed={t === pick.t}
-                onClick={() => {
-                  setPick((p) => ({ ...p, t }));
-                  setNeedSlot(false);
-                  cue("pick");
-                }}
-              >
-                {t}
-                {yourTime(t) && <small>{yourTime(t)} your time</small>}
+            ) : (bookStep === "day" ? pick.d !== null : pick.t) ? (
+              <button key="next" type="button" className="pill" onClick={() => go("book", b + 1)}>
+                Continue
+                <ArrowRight strokeWidth={2} aria-hidden="true" />
               </button>
-            ))}
-          </div>
-          {/* When at the top, the details at the bottom. */}
-          <Choices label="Call on" hint="Optional" name="via" options={enquiry.callOn} className="mt-auto" />
-          <label>
-            <span className="sr-only">What should we cover? Optional</span>
-            <Input className="in" name="topic" placeholder="What should we cover? (optional)" />
-          </label>
-          <div className="flex items-center gap-3">
-            <label className="flex-1">
-              <span className="sr-only">Your email</span>
-              <Input className="in" name="email" type="email" autoComplete="email" placeholder="Email address" required aria-invalid={invalid["book.email"] || undefined} />
-            </label>
-            <button type="submit" className="pill">
-              Request call
-              <ArrowRight strokeWidth={2} aria-hidden="true" />
-            </button>
+            ) : null}
           </div>
         </form>
       </TabsContent>

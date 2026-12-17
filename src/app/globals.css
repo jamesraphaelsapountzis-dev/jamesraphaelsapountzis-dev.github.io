@@ -1563,6 +1563,8 @@ textarea.in {
 /* Choices are grey pills that fill in black (white in dark mode) when picked. */
 .chip {
   position: relative;
+  border: 0;
+  font: inherit;
   display: inline-flex;
   align-items: center;
   height: max(2.5rem, 36px);
@@ -1580,33 +1582,235 @@ textarea.in {
     background-color 0.2s,
     transform 0.15s;
 }
-.chip input {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  margin: 0;
-  cursor: pointer;
-}
 .chip:hover {
   background: color-mix(in oklab, var(--tray), var(--foreground) 7%);
 }
 .chip:active {
   transform: scale(0.97);
 }
-.chip:has(input:checked) {
+.chip[aria-pressed="true"] {
   background: var(--foreground);
   color: var(--background);
 }
-.chip:has(input:focus-visible) {
+.chip:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
-.foot {
+
+/* ─── Contact form: one question at a time ──────────────────────────────── */
+/* Progress segments and "2 of 4" sit in one row above each question. */
+.sbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  height: 2rem;
+}
+/* Back sits at the left of the footer, opposite Continue. */
+.sback {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  height: max(2.75rem, 44px);
+  margin-left: -0.5rem;
+  padding: 0 0.85rem 0 0.4rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font: inherit;
+  font-size: max(0.95rem, 14px);
+  font-weight: 500;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    background-color 0.2s,
+    opacity 0.25s;
+}
+.sback svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+.sback:hover {
+  color: var(--foreground);
+  background: var(--tray);
+}
+.sback:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.prog {
+  display: flex;
+  gap: 0.3rem;
+}
+.prog i {
+  flex: 1;
+  height: 0.25rem;
+  border-radius: 999px;
+  background: var(--tray);
+  transition: background-color 0.4s var(--ease);
+}
+.prog i.on {
+  background: var(--foreground);
+}
+.scount {
+  font-size: max(0.8125rem, 12px);
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+/* Each question slides in from the side it was reached from. */
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  padding-top: 0.6rem;
+}
+.step.fill {
+  flex: 1;
+  min-height: 0;
+}
+.step[data-dir="1"] {
+  animation: step-in-next 0.5s var(--ease) both;
+}
+.step[data-dir="-1"] {
+  animation: step-in-back 0.5s var(--ease) both;
+}
+@keyframes step-in-next {
+  from {
+    opacity: 0;
+    transform: translateX(1.75rem);
+  }
+}
+@keyframes step-in-back {
+  from {
+    opacity: 0;
+    transform: translateX(-1.75rem);
+  }
+}
+.sq {
+  margin: 0;
+  font-size: 2.25rem;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  outline: none;
+  text-wrap: balance;
+}
+.sh {
+  margin: 0.45rem 0 0;
+  font-size: max(1rem, 14px);
+  color: var(--muted-foreground);
+}
+/* Answers are a list of large grey tiles that fill in, with a tick, when picked. */
+.opts {
+  display: grid;
+  gap: 0.5rem;
+}
+.opt {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
   gap: 1rem;
+  min-height: max(4rem, 52px);
+  padding: 0 1.25rem 0 1.4rem;
+  border: 0;
+  border-radius: 1.15rem;
+  background: var(--tray);
+  font: inherit;
+  font-size: max(1.125rem, 16px);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--foreground);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    background-color 0.2s,
+    transform 0.15s;
+}
+.opt .tick {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity 0.2s,
+    transform 0.35s var(--ease);
+}
+.opt:hover {
+  background: color-mix(in oklab, var(--tray), var(--foreground) 7%);
+}
+.opt:active {
+  transform: scale(0.98);
+}
+.opt[aria-pressed="true"] {
+  background: var(--foreground);
+  color: var(--background);
+}
+.opt[aria-pressed="true"] .tick {
+  opacity: 1;
+  transform: none;
+}
+.opt:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+/* The answers so far, above the last step's fields; tapping one goes back to it. */
+.recap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.recap button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: max(2.25rem, 32px);
+  padding: 0 0.85rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--tray);
+  font: inherit;
+  font-size: max(0.875rem, 13px);
+  color: var(--muted-foreground);
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    background-color 0.2s;
+}
+.recap button svg {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+.recap button:hover {
+  color: var(--foreground);
+  background: color-mix(in oklab, var(--tray), var(--foreground) 7%);
+}
+.recap button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.sfoot {
+  display: flex;
+  align-items: center;
+  margin-top: auto;
   padding-top: 0.4rem;
+}
+.sfoot .pill {
+  margin-left: auto;
+}
+.sfoot:empty {
+  display: none;
+}
+.pill.ghost {
+  background: var(--tray);
+  color: var(--foreground);
+}
+@media (pointer: coarse) {
+  .recap button {
+    min-height: 44px;
+  }
 }
 .lbl {
   font-size: 0.8125rem;
@@ -1693,9 +1897,6 @@ textarea.in {
 .days button[aria-pressed="true"] small {
   color: color-mix(in oklab, var(--background) 70%, var(--foreground));
 }
-.slots.need button {
-  box-shadow: inset 0 0 0 1.5px var(--signal);
-}
 .done {
   justify-content: flex-end;
   gap: 0.9rem;
@@ -1778,7 +1979,8 @@ textarea.in {
   }
   #contact-form {
     order: 2;
-    min-height: 34rem;
+    /* Tall enough for the longest question, so the card keeps one height from step to step. */
+    min-height: max(44rem, 540px);
   }
   #lost-intro {
     min-height: min(calc(100vw - 1rem), 26rem);
@@ -1961,6 +2163,10 @@ textarea.in {
   main:has(> #contact-intro),
   main:has(> #lost-intro) {
     grid-template-rows: minmax(min-content, 1fr) auto;
+  }
+  /* Keep the page to one screen: the form takes what the quotes card leaves. */
+  #contact-form {
+    min-height: min(max(44rem, 540px), calc(100dvh - 32rem));
   }
 }
 
