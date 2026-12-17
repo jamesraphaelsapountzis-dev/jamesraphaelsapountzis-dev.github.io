@@ -362,7 +362,6 @@ export function WorkCard({ mode = "home", open = 0 }: { mode?: "home" | "project
         <Link
           ref={openRef}
           href={`/work/${work[current].slug}`}
-          prefetch
           className="cap glass"
           data-here={mode === "project" && current === open ? "" : undefined}
           aria-label={

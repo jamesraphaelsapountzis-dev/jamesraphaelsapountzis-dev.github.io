@@ -9,9 +9,10 @@ Three routes: `/` (the bento), `/work/[slug]` (one page per project) and `/conta
 ```bash
 npm install
 npm run dev        # http://localhost:3000
-npm run build      # production build (the page prerenders as static HTML)
-npm start
+npm run build      # static export: the whole site as HTML files in out/
 ```
+
+`next start` doesn't work with a static export. To look at the built site, serve `out/` with any static file server.
 
 Requires Node.js 20.9 or later.
 
@@ -19,7 +20,19 @@ To open the dev server from a phone or laptop on the same network, use this comp
 
 ## Deploy
 
-Push the repository to GitHub and import it in Vercel. It needs no settings or environment variables. Set `profile.url` in `site.ts` to your domain first: the sitemap, robots file, canonical links and structured data are all built from it. After the first deploy, submit `/sitemap.xml` in Google Search Console, and check the structured data with the [Schema Markup Validator](https://validator.schema.org).
+The site is hosted on GitHub Pages at https://jamesraphaelsapountzis-dev.github.io, from the `jamesraphaelsapountzis-dev/jamesraphaelsapountzis-dev.github.io` repository. Every push to `main` runs `.github/workflows/pages.yml`, which builds the static export and publishes `out/`; the repository's Pages source is set to GitHub Actions. A deploy takes a minute or two, and the Actions tab shows each run.
+
+`next.config.ts` sets `output: "export"`, so `next build` writes plain HTML, and the things that need a server are off:
+
+- **No Cache Components, Partial Prefetching or proxy.** Unknown addresses have no file, so Pages answers them with `404.html` and a real 404 status; `dynamicParams = false` on `/work/[slug]` keeps it that way.
+- **`trailingSlash: true`.** Every page is a folder with an `index.html` (`/contact/`), next to the page-data files the router fetches from it. Without it, `/contact` would be both a file and a folder, and Pages sends folders to the address ending in `/`.
+- **Images are served as they are** (`images.unoptimized`), because resizing them needs a server. Keep screenshots under about 300 KB each.
+- **No `prefetch={true}` on links.** In a static export, it asks for the HTML page instead of its page-data file, and the click never finishes. The default prefetch works.
+- **No server code.** Sending messages with Resend needs a form service or a serverless function elsewhere; a Cal.com embed works, because it runs in the browser.
+
+Building on Windows writes some page-data files into nested folders (`__next.contact/__PAGE__.txt` instead of `__next.contact.__PAGE__.txt`), a bug in this Next.js version's export, so the router can't find them in a local copy of `out/`. The GitHub Actions build runs on Linux and writes them correctly.
+
+`profile.url` in `site.ts` is the site's address: the sitemap, robots file, canonical links and structured data are all built from it, so change it if you move to a domain of your own. After the first deploy, submit `/sitemap.xml` in Google Search Console, and check the structured data with the [Schema Markup Validator](https://validator.schema.org).
 
 ## Where things live
 
@@ -34,7 +47,6 @@ Push the repository to GitHub and import it in Vercel. It needs no settings or e
 | `src/app/sitemap.ts`, `robots.ts` | The sitemap (home, every project, contact) and the robots file that points crawlers at it. Both are built from `site.ts`, so new projects are listed with no change here. |
 | `src/app/icon.svg`, `apple-icon.png` | The tab icon, the bento's shape: dark on light tabs, light on dark tabs. The home-screen icon is the same mark, white on near-black. |
 | `src/lib/structured-data.ts`, `src/components/json-ld.tsx` | Structured data (schema.org JSON-LD) for search engines and AI tools: on the home page, you as a `Person` (role, city, stack, profiles) on a `ProfilePage`; on each project page, the project as a `CreativeWork` made by you. |
-| `src/proxy.ts` | Sends an unknown `/work/...` address to the 404 page with a real 404 status. The project page can't: it finds out after its shell has gone out with a 200. Reads the slugs from `work`, so new projects need no change here. |
 | `src/app/globals.css` | Design tokens (shadcn naming, neutral palette), the shared pieces listed under **Design system** below, and card styles. |
 | `src/components/bento/` | The home cards, `BentoGrid` (enter animation), `BentoLink` (bubble exit, then `router.push`), `ViewLink` / `goTo` (moves between home and the split view) and `bento-motion.ts` (every page transition). |
 | `src/components/contact/` | The contact page's intro card and form. |

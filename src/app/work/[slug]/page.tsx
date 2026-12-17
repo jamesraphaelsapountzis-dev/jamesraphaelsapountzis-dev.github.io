@@ -11,6 +11,10 @@ export function generateStaticParams() {
   return work.map((p) => ({ slug: p.slug }));
 }
 
+// Only the projects in `work` get a page. Any other /work/... address has no file, so GitHub
+// Pages answers it with the 404 page and a real 404 status.
+export const dynamicParams = false;
+
 export async function generateMetadata({ params }: PageProps<"/work/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const p = work.find((x) => x.slug === slug);
@@ -22,8 +26,9 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">): P
   };
 }
 
-// The whole bento depends on the slug, so it renders behind Suspense: the route's shared
-// App Shell stays URL-free, and links to it use `prefetch` to load each project ahead of the click.
+// The whole bento depends on the slug, so it renders behind Suspense. Links to it keep the
+// default prefetch: in a static export, `prefetch={true}` asks for the HTML page instead of its
+// page-data file, and the click then never finishes.
 export default function ProjectPage({ params }: PageProps<"/work/[slug]">) {
   return (
     <Suspense>

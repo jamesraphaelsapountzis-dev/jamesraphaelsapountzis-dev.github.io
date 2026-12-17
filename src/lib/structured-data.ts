@@ -47,8 +47,8 @@ export function projectData(p: Project) {
   return {
     "@context": "https://schema.org",
     "@type": "CreativeWork",
-    "@id": `${profile.url}/work/${p.slug}#work`,
-    url: `${profile.url}/work/${p.slug}`,
+    "@id": `${profile.url}/work/${p.slug}/#work`,
+    url: `${profile.url}/work/${p.slug}/`,
     name: p.title,
     description: p.summary,
     genre: p.kind,

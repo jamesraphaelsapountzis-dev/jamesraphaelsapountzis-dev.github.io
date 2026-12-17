@@ -5,9 +5,9 @@ export const profile = {
   role: "Front-end web developer",
   headline: "Developer with a finance edge.",
   avatar: "/avatar.jpg",
-  // TODO: the site's own address, with no slash at the end. The sitemap, canonical links and
-  // structured data are built from it.
-  url: "https://sapountzis.dev",
+  // The site's own address, with no slash at the end. The sitemap, canonical links and structured
+  // data are built from it. Change it here if you move the site to a domain of your own.
+  url: "https://jamesraphaelsapountzis-dev.github.io",
 };
 
 export const contact = {

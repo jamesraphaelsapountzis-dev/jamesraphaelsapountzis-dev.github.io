@@ -9,10 +9,15 @@ const ownAddresses = Object.values(networkInterfaces())
   .map((a) => a!.address);
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // GitHub Pages only serves files, so `next build` writes the whole site as static HTML to out/.
+  // Cache Components, Partial Prefetching, the proxy and image resizing need a server, so they
+  // are off: images are served as they are.
+  output: "export",
+  // Each page is written as a folder with an index.html (/contact/), beside the page-data files
+  // the router fetches from that folder. GitHub Pages serves folders at addresses ending in /.
+  trailingSlash: true,
+  images: { unoptimized: true },
   allowedDevOrigins: ownAddresses,
-  cacheComponents: true,
-  partialPrefetching: true,
   turbopack: {
     rules: {
       "*.css": {

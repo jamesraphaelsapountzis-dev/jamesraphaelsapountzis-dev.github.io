@@ -112,7 +112,6 @@ export function ProjectView({ index }: { index: number }) {
         <ViewLink
           href={`/work/${next.slug}`}
           move="switch"
-          prefetch
           className="nx"
           aria-label={`Next project: ${next.title}`}
         >
