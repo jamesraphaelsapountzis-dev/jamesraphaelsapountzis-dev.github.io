@@ -1,4 +1,4 @@
-import { profile } from "@/content/site";
+import { contact, profile } from "@/content/site";
 import { SoundToggle } from "./sound-toggle";
 import { SquircleAvatar } from "./squircle-avatar";
 import { Tile } from "./tile";
@@ -17,20 +17,26 @@ export function IntroCard() {
         </div>
         <SoundToggle />
       </div>
-      {/* Each word sits in a mask so the intro animation can raise it into place. */}
-      <h1
-        className="max-w-[34rem] text-[3.5rem] font-medium leading-[0.98] tracking-[-0.05em]"
-        aria-label={profile.headline}
-      >
-        {words.map((w, i) => (
-          <span key={i} aria-hidden="true">
-            <span className="wd">
-              <span>{w}</span>
+      <div>
+        {/* Each word sits in a mask so the intro animation can raise it into place. */}
+        <h1
+          className="max-w-[34rem] text-[3.35rem] font-semibold leading-[0.98] tracking-[-0.045em]"
+          aria-label={profile.headline}
+        >
+          {words.map((w, i) => (
+            <span key={i} aria-hidden="true">
+              <span className="wd">
+                <span>{w}</span>
+              </span>
+              {i < words.length - 1 ? " " : null}
             </span>
-            {i < words.length - 1 ? " " : null}
-          </span>
-        ))}
-      </h1>
+          ))}
+        </h1>
+        <p className="status">
+          <i aria-hidden="true" />
+          {contact.status}
+        </p>
+      </div>
     </Tile>
   );
 }

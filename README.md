@@ -29,10 +29,10 @@ Push the repository to GitHub and import it in Vercel. It needs no settings or e
 | `src/app/page.tsx` | The home bento and which cards it holds. |
 | `src/app/work/[slug]/page.tsx` | Project pages, one per entry in `work`, prerendered at build time. |
 | `src/app/contact/page.tsx` | The contact page: intro card and the Message / Book a call form. |
-| `src/app/globals.css` | Design tokens (shadcn naming, neutral palette) and card styles. |
+| `src/app/globals.css` | Design tokens (shadcn naming, neutral palette), the shared pieces listed under **Design system** below, and card styles. |
 | `src/components/bento/` | The home cards, `BentoGrid` (enter animation) and `BentoLink` (exit animation, then `router.push`). |
 | `src/components/contact/` | The contact page's intro card and form. |
-| `src/components/work/` | The project page bento (`ProjectView`) and the preview stage. |
+| `src/components/work/` | The project page bento (`ProjectView`) and the preview stage (`ProjectStage`; pass `light` for the moving shader backdrop). |
 | `src/components/ui/` | shadcn/ui components (Button, Input, Textarea, Tabs, Kbd, Sonner). |
 | `src/hooks/use-squircle.ts` | Apple continuous corners, painted as SVG so every browser shows the same shape. |
 | `src/hooks/use-magnetic.ts` | Magnetic hover: the "Let's talk" button drifts toward the mouse and its arrow follows further. Mouse only. |
@@ -40,6 +40,17 @@ Push the repository to GitHub and import it in Vercel. It needs no settings or e
 | `src/lib/feedback.ts` | Sound and haptic cues (`cue("turn")` and so on) and the visitor's sound setting. Swap a sound here by name. |
 | `src/lib/bencho-sounds.ts` | Bencho's 30 free interface sounds, generated in the browser (MIT, licence in the file). |
 | `public/avatar.jpg` | Profile photo. |
+
+## Design system
+
+Monochrome interface, colour only in the work. One font (Geist Sans), semibold headlines with tight tracking, muted card labels.
+
+- **Project art:** each project's colour (`color` in `site.ts`) tints its preview backdrop through `--c`. In dark mode it mixes toward a lifted black (`--mix`) so very dark colours still read. The big preview on a project page adds a slow Paper Shaders `MeshGradient` over the same colours; it stands still under reduced motion.
+- **`.glass`:** frosted material for anything that floats over the art: the caption under the home wheel, the Next project caption and toasts. It turns solid under `prefers-reduced-transparency` and gets an edge under `prefers-contrast: more`.
+- **`.cap`:** the floating caption (title, type, round arrow) used on both preview cards.
+- **`.pill`:** the one primary button: View live, Send message, Request call, Open email app.
+- **`.back-link`, segmented control, wheel band:** grey trays (`--tray`) with a raised thumb (`--thumb`), like iOS.
+- **`.status`:** the green dot and availability line on the home and contact intro cards.
 
 ## shadcn/ui
 

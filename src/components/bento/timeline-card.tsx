@@ -23,7 +23,7 @@ export function TimelineCard({
               key={`${it.from}-${it.title}-${it.org}`}
               className="grid grid-cols-[6.25rem_1fr] gap-4 border-t py-[0.65rem] first:border-t-0 first:pt-0 last:pb-0"
             >
-              <span className="font-mono text-[0.8125rem] leading-7 text-muted-foreground tabular-nums">
+              <span className="text-[0.875rem] font-medium leading-7 text-muted-foreground tabular-nums">
                 {it.from}
                 {it.to ? ` — ${it.to}` : ""}
               </span>

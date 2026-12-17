@@ -32,7 +32,7 @@ export function ProjectView({ index }: { index: number }) {
         <div>
           {/* Each word sits in a mask so the intro animation can raise it into place. */}
           <h1
-            className="text-[3.5rem] font-medium leading-[0.98] tracking-[-0.05em]"
+            className="text-[3.5rem] font-semibold leading-[0.98] tracking-[-0.045em]"
             aria-label={p.title}
           >
             {words.map((w, i) => (
@@ -46,9 +46,9 @@ export function ProjectView({ index }: { index: number }) {
           </h1>
           <p className="mt-4 max-w-[24rem] text-[1.0625rem] leading-snug text-muted-foreground">{p.summary}</p>
           {p.live ? (
-            <a className="live mt-6" href={p.live} target="_blank" rel="noreferrer">
+            <a className="pill mt-6" href={p.live} target="_blank" rel="noreferrer">
               View live
-              <ArrowUpRight strokeWidth={2} aria-hidden="true" />
+              <ArrowUpRight className="out" strokeWidth={2} aria-hidden="true" />
             </a>
           ) : null}
         </div>
@@ -59,7 +59,7 @@ export function ProjectView({ index }: { index: number }) {
           <b>Preview</b>
         </div>
         <div className="pv">
-          <ProjectStage project={p} />
+          <ProjectStage project={p} light />
           <dl className="stats">
             {p.results.map(([value, label]) => (
               <div key={label}>
@@ -92,7 +92,7 @@ export function ProjectView({ index }: { index: number }) {
                 key={term}
                 className="grid grid-cols-[6.25rem_1fr] gap-4 border-t py-[0.65rem] first:border-t-0 first:pt-0 last:pb-0"
               >
-                <dt className="font-mono text-[0.8125rem] leading-7 text-muted-foreground">{term}</dt>
+                <dt className="text-[0.875rem] font-medium leading-7 text-muted-foreground">{term}</dt>
                 <dd className="m-0 text-[1.3rem] font-medium leading-tight tracking-[-0.02em]">{value}</dd>
               </div>
             ))}
@@ -106,11 +106,13 @@ export function ProjectView({ index }: { index: number }) {
         </div>
         <BentoLink href={`/work/${next.slug}`} prefetch className="nx" aria-label={`Next project: ${next.title}`}>
           <ProjectStage project={next} />
-          <span className="nx-row">
-            <b>{next.title}</b>
-            <span>
-              {next.kind}
-              <ArrowRight strokeWidth={2} aria-hidden="true" />
+          <span className="cap glass">
+            <span className="cap-t">
+              <b>{next.title}</b>
+              <span>{next.kind}</span>
+            </span>
+            <span className="cap-go">
+              <ArrowRight strokeWidth={2.25} aria-hidden="true" />
             </span>
           </span>
         </BentoLink>

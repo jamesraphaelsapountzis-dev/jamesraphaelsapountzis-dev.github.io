@@ -169,7 +169,7 @@ export function BentoGrid({ children, className }: { children: React.ReactNode; 
       ref={ref}
       data-bento=""
       className={cn(
-        "grid h-full grid-cols-3 grid-rows-2 gap-2 p-2 max-[900px]:h-auto max-[900px]:grid-cols-1 max-[900px]:grid-rows-none",
+        "grid h-full grid-cols-3 grid-rows-2 gap-2.5 p-2.5 max-[900px]:h-auto max-[900px]:grid-cols-1 max-[900px]:grid-rows-none",
         className,
       )}
     >

@@ -38,7 +38,10 @@ export function cue(name: Cue, o: { pitch?: number } = {}) {
   last = { name, at };
   const c = CUES[name];
   if (soundOn()) play(c.sound, { pitch: o.pitch });
-  if (matchMedia("(pointer: coarse)").matches) {
+  // Phones refuse to vibrate before the first tap (Chrome logs an error each time), and a
+  // drag on the roller is not a tap, so wait until the page has had one.
+  const tapped = navigator.userActivation?.hasBeenActive ?? true;
+  if (tapped && matchMedia("(pointer: coarse)").matches) {
     haptics ??= new WebHaptics();
     haptics.trigger(c.haptic).catch(() => {});
   }

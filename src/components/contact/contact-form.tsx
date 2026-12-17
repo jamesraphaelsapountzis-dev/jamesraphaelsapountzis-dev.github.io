@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -117,6 +117,21 @@ export function ContactForm() {
     ro.observe(el);
     return () => ro.disconnect();
   }, [placeUnderline]);
+
+  // The tab triggers get focus from code on click, which browsers count as keyboard focus.
+  // Note the last input on <html>, so the segmented control's ring shows for keyboard users only.
+  useEffect(() => {
+    const root = document.documentElement;
+    const onKey = () => root.setAttribute("data-input", "keyboard");
+    const onPointer = () => root.setAttribute("data-input", "pointer");
+    window.addEventListener("keydown", onKey, true);
+    window.addEventListener("pointerdown", onPointer, true);
+    return () => {
+      window.removeEventListener("keydown", onKey, true);
+      window.removeEventListener("pointerdown", onPointer, true);
+      root.removeAttribute("data-input");
+    };
+  }, []);
 
   const open = (m: Mode) => {
     // Dates depend on "now", so they are computed in the browser, when booking opens.
@@ -259,10 +274,10 @@ export function ContactForm() {
             <Textarea className="in" name="msg" placeholder="What are you building?" required aria-invalid={invalid["msg.msg"] || undefined} />
           </label>
           <div className="foot">
-            <Button type="submit" variant="plain" size="none" className="go">
-              Send
-              <ArrowRight strokeWidth={2} />
-            </Button>
+            <button type="submit" className="pill">
+              Send message
+              <ArrowRight strokeWidth={2} aria-hidden="true" />
+            </button>
           </div>
         </form>
       </TabsContent>
@@ -326,10 +341,10 @@ export function ContactForm() {
               <span className="sr-only">Your email</span>
               <Input className="in" name="email" type="email" autoComplete="email" placeholder="Email address" required aria-invalid={invalid["book.email"] || undefined} />
             </label>
-            <Button type="submit" variant="plain" size="none" className="go">
-              Request
-              <ArrowRight strokeWidth={2} />
-            </Button>
+            <button type="submit" className="pill">
+              Request call
+              <ArrowRight strokeWidth={2} aria-hidden="true" />
+            </button>
           </div>
         </form>
       </TabsContent>
@@ -338,17 +353,10 @@ export function ContactForm() {
       <div className={cn("pane done", view === "done" && "on")} inert={view !== "done"} role="status" aria-live="polite">
         <p className="say">{done?.title}</p>
         <p className="m-0 max-w-[28rem] text-[0.95rem] leading-snug text-muted-foreground">{done?.text}</p>
-        <ul className="acts" style={{ marginTop: ".4rem" }}>
-          <li>
-            <a ref={mailRef} className="act" href={done?.href ?? "#"}>
-              <b>Open email app</b>
-              <span>
-                Send
-                <ArrowRight strokeWidth={2} />
-              </span>
-            </a>
-          </li>
-        </ul>
+        <a ref={mailRef} className="pill mt-2 mb-auto self-start" href={done?.href ?? "#"}>
+          Open email app
+          <ArrowUpRight className="out" strokeWidth={2} aria-hidden="true" />
+        </a>
         <div className="flex items-center justify-between border-t pt-3 text-[0.8125rem] text-muted-foreground">
           <span>{EMAIL}</span>
           <span className="flex gap-4">

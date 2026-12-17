@@ -20,8 +20,8 @@ const wrap = (i: number, from: number) => {
 /**
  * Selected work as a 3D roller: titles sit on a drum seen from the front,
  * previews turn on a matching reel underneath, with the project's title and type
- * below it like the Next project card. Scroll, drag, arrow keys or click.
- * Clicking the centred title, the preview or the title row, or pressing Enter, opens the project page.
+ * in a glass caption on it, like the Next project card. Scroll, drag, arrow keys or click.
+ * Clicking the centred title, the preview or the caption, or pressing Enter, opens the project page.
  */
 export function WorkCard() {
   const drumRef = useRef<HTMLDivElement>(null);
@@ -69,7 +69,7 @@ export function WorkCard() {
         setCurrent(cur);
       }
     };
-    // The title row is the link: it plays the exit and navigates. Everything that opens a project clicks it.
+    // The caption is the link: it plays the exit and navigates. Everything that opens a project clicks it.
     const open = () => openRef.current?.click();
 
     const layout = () => {
@@ -243,7 +243,7 @@ export function WorkCard() {
         </div>
       </div>
 
-      {/* Preview and title row, laid out like the Next project card on project pages. */}
+      {/* Preview with a glass caption, like the Next project card on project pages. */}
       <div className="wk">
         <div ref={reelRef} id="reel" className="reel" aria-hidden="true">
           <div ref={rcylRef} className="cyl">
@@ -260,13 +260,15 @@ export function WorkCard() {
           ref={openRef}
           href={`/work/${work[current].slug}`}
           prefetch
-          className="nx-row wk-row"
+          className="cap glass"
           aria-label={`Open ${work[current].title}`}
         >
-          <b>{work[current].title}</b>
-          <span>
-            {work[current].kind}
-            <ArrowRight strokeWidth={2} aria-hidden="true" />
+          <span className="cap-t">
+            <b>{work[current].title}</b>
+            <span>{work[current].kind}</span>
+          </span>
+          <span className="cap-go">
+            <ArrowRight strokeWidth={2.25} aria-hidden="true" />
           </span>
         </BentoLink>
       </div>
