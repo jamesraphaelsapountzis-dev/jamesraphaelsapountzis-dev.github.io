@@ -3,7 +3,8 @@
  * page and the project view each have their own work card; this keeps both wheels on the same
  * project and tells each view where the visitor came from, to pick the right transition.
  */
-export type View = "home" | "project" | "contact";
+/** Which page a bento belongs to; "lost" is the 404 and error pages. */
+export type View = "home" | "project" | "contact" | "lost";
 
 export const nav = {
   /** Where the home page was scrolled (on scrolling layouts), restored when coming back to it. */

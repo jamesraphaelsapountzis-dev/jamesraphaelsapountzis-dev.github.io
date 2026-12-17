@@ -1073,6 +1073,112 @@ html.pre .tile > * {
   flex-direction: column;
   gap: 1.75rem;
 }
+/* ─── 404 and error pages (lost-page.tsx), laid out like /contact ────────── */
+/* The status code, large, fading out toward the headline under it */
+.lost-code {
+  margin: 0 0 1.25rem;
+  font-size: 10rem;
+  font-weight: 600;
+  line-height: 0.82;
+  letter-spacing: -0.065em;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(
+    180deg,
+    var(--foreground) 15%,
+    color-mix(in oklab, var(--foreground) 14%, var(--background))
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.pill svg.again {
+  transition: transform 0.5s var(--ease);
+}
+.pill:hover svg.again {
+  transform: rotate(60deg);
+}
+.lost-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+/* Rows like the wheel's: the project on a grey band when pointed at, its colour as the icon. */
+.lost-list a {
+  display: flex;
+  align-items: center;
+  gap: 1.35rem;
+  /* the band reaches past the card's text edge, so the icons line up with the title above */
+  margin: 0 -1rem;
+  padding: 1rem;
+  border-radius: 1.35rem;
+  color: inherit;
+  text-decoration: none;
+  transition:
+    background-color 0.2s,
+    transform 0.2s var(--ease);
+}
+.lost-list a:active {
+  transform: scale(0.99);
+}
+.lost-list a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+.lost-art {
+  flex: none;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 1.2rem;
+  background: linear-gradient(140deg, color-mix(in oklab, var(--c) 55%, white), var(--c));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 6%, transparent);
+}
+@supports (corner-shape: squircle) {
+  .lost-list a,
+  .lost-art {
+    corner-shape: squircle;
+  }
+  .lost-list a {
+    border-radius: 2rem;
+  }
+  .lost-art {
+    border-radius: 1.9rem;
+  }
+}
+.lost-name {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.lost-name b {
+  font-size: 2.25rem;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+.lost-name span {
+  margin-top: 0.35rem;
+  font-size: 1.0625rem;
+  color: var(--muted-foreground);
+}
+.lost-go {
+  flex: none;
+  width: 1.4rem;
+  height: 1.4rem;
+  color: var(--muted-foreground);
+  transition:
+    transform 0.35s var(--ease),
+    color 0.2s;
+}
+@media (hover: hover) and (pointer: fine) {
+  .lost-list a:hover {
+    background: var(--tray);
+  }
+  .lost-list a:hover .lost-go {
+    color: var(--foreground);
+    transform: translateX(0.2rem);
+  }
+}
 /* Client quotes, one at a time: quiet and grey, so the headline leads.
    They share one cell, so the card doesn't jump between them. */
 .quotes {
@@ -1674,6 +1780,33 @@ textarea.in {
     order: 2;
     min-height: 34rem;
   }
+  #lost-intro {
+    min-height: min(calc(100vw - 1rem), 26rem);
+  }
+  .lost-code {
+    font-size: min(10rem, 30vw);
+  }
+  .lost-list a {
+    gap: 1.1rem;
+    margin: 0 -0.75rem;
+    padding: 0.75rem;
+  }
+  .lost-name b {
+    font-size: 1.4rem;
+  }
+  .lost-name span {
+    font-size: 0.9375rem;
+  }
+  .lost-art {
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 0.9rem;
+  }
+  @supports (corner-shape: squircle) {
+    .lost-art {
+      border-radius: 1.4rem;
+    }
+  }
   .say-xl {
     font-size: clamp(3rem, 13vw, 4.6rem);
   }
@@ -1766,7 +1899,9 @@ textarea.in {
     font-size: clamp(2.4rem, 5.2vw, 3.6rem);
   }
   #contact-intro,
-  #contact-form {
+  #contact-form,
+  #lost-intro,
+  #lost-work {
     grid-column: 1 / -1;
   }
   .pdoc {
@@ -1823,7 +1958,8 @@ textarea.in {
   #contact {
     aspect-ratio: auto;
   }
-  main:has(> #contact-intro) {
+  main:has(> #contact-intro),
+  main:has(> #lost-intro) {
     grid-template-rows: minmax(min-content, 1fr) auto;
   }
 }
