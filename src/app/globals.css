@@ -862,8 +862,10 @@ html.pre .tile > * {
     grid-column: 2 / -1;
     grid-row: 1 / -1;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    /* Rows fit their cards. With auto rows, a grid that is taller than the window keeps each
-       clipped card at its minimum height, cutting its text off. */
+    /* A row of the home grid: the window less the page padding and one gap, halved. */
+    --home-row: calc((100dvh - var(--spacing) * 7.5) / 2);
+    /* Rows fit their cards. The column is taller than the window, so the grid has no free space
+       to grow rows into: a minimum on the row would hold every card at it, cutting text off. */
     grid-auto-rows: max-content;
     align-content: start;
     overflow-y: auto;
@@ -876,20 +878,10 @@ html.pre .tile > * {
   .pdoc::-webkit-scrollbar {
     display: none;
   }
-  #p-intro {
-    min-height: 21rem;
-  }
-  /* Heights in rem, which scale with the window like the columns do (aspect-ratio is ignored
-     when a clipped tile sizes an auto grid row) */
-  #p-preview {
-    height: 32rem;
-  }
-  #p-overview,
-  #p-details {
-    min-height: 22rem;
-  }
-  #p-next {
-    height: 26rem;
+  /* Each card is at least as tall as a home card, so the title card matches one and every two
+     rows fill the window; a card whose content needs more room grows instead. */
+  .pdoc > .tile {
+    min-height: var(--home-row);
   }
 }
 /* compact */
