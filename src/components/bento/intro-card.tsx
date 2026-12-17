@@ -1,4 +1,4 @@
-import { contact, profile } from "@/content/site";
+import { profile } from "@/content/site";
 import { SoundToggle } from "./sound-toggle";
 import { SquircleAvatar } from "./squircle-avatar";
 import { Tile } from "./tile";
@@ -32,10 +32,6 @@ export function IntroCard() {
             </span>
           ))}
         </h1>
-        <p className="status">
-          <i aria-hidden="true" />
-          {contact.status}
-        </p>
       </div>
     </Tile>
   );

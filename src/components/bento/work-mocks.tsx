@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { Project } from "@/content/site";
 
 /** Placeholder bar used throughout the previews. */
@@ -178,7 +179,20 @@ function WebMock({ p }: { p: Project }) {
 }
 
 /** Stand-in preview for a project until real screenshots are added. */
+/** A real screenshot in the same browser window, cropped from the top. */
+function ShotMock({ src }: { src: string }) {
+  return (
+    <div className="win">
+      <WindowBar />
+      <div className="shot">
+        <Image src={src} alt="" fill sizes="(max-width: 900px) 100vw, 60vw" loading="eager" />
+      </div>
+    </div>
+  );
+}
+
 export function ProjectMock({ project }: { project: Project }) {
+  if (project.image) return <ShotMock src={project.image} />;
   switch (project.mock) {
     case "dash":
       return <DashMock p={project} />;

@@ -16,8 +16,6 @@ export const contact = {
   city: "London",
   // Times offered for intro calls, in `timeZone`.
   slots: ["09:30", "11:00", "12:30", "14:00", "15:30", "17:00"],
-  // Shown with a green dot under the contact headline.
-  status: "Open to new projects",
 };
 
 // Optional choices on the contact form. They are added to the email.
@@ -93,6 +91,12 @@ export type Project = {
   year: number;
   color: string;
   mock: MockKind;
+  /**
+   * A screenshot of the live site under /public, such as "/work/northwind.jpg", shown in a browser
+   * window in place of the drawn preview. Take it 1440 wide and about 1800 tall, from the top of
+   * the page: the window fits it to its width and cuts it off at the bottom, like a real browser.
+   */
+  image?: string;
   summary: string;
   /** Figures shown in the dashboard preview. */
   stats?: [string, string, string];

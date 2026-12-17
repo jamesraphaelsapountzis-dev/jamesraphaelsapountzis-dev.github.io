@@ -45,7 +45,6 @@
   --input: var(--border);
   --ring: hsl(0 0% 3.9%);
   --signal: hsl(4 84% 52%);
-  --ok: hsl(142 71% 42%);
   /* Glass: a translucent material that floats over imagery, never over plain surfaces */
   --glass: rgb(255 255 255 / 0.62);
   --glass-edge: rgb(255 255 255 / 0.7);
@@ -305,6 +304,17 @@ html.pre .tile > * {
 }
 
 /* ─── Work card: project previews ────────────────────────────────────────── */
+/* A real screenshot fills the window under its bar, cropped from the top */
+.shot {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: var(--muted);
+}
+.shot img {
+  object-fit: cover;
+  object-position: top center;
+}
 .mk {
   position: absolute;
   inset: 0;
@@ -1369,24 +1379,6 @@ html.pre .tile > * {
     position: absolute;
     inset: calc((1.6rem - 44px) / 2);
   }
-}
-/* Availability, with a green dot (wrapped lines align past it). */
-.status {
-  position: relative;
-  margin: 1.25rem 0 0;
-  padding-left: 1.1rem;
-  font-size: 0.95rem;
-  line-height: 1.4;
-}
-.status i {
-  position: absolute;
-  left: 0;
-  top: 0.45em;
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: var(--ok);
-  box-shadow: 0 0 0 0.22rem color-mix(in oklab, var(--ok) 22%, transparent);
 }
 /* The three panes share one grid cell and cross-fade. On phones the cell, and the card, grow to the tallest. */
 .panes {
