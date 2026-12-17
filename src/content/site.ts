@@ -66,6 +66,11 @@ export const experience: { items: TimelineItem[] } = {
 export const about = {
   lead: "Front-end developer based in London.",
   rest: "Freelancing since 2020, with a spell at AI Media Group. I'm finishing a BSc in Accounting & Information Systems, so numbers feel familiar.",
+  // The grey spec line under the text. Keep it to about five, the tools you'd want to be hired for.
+  stack: ["React", "TypeScript", "Next.js", "React Native", "Figma"],
+  // TODO: add your CV as public/cv.pdf. The link downloads it under `cvName`.
+  cv: "/cv.pdf",
+  cvName: "Dimitris Sapountzis CV.pdf",
 };
 
 // Text links under the About text; they open in a new tab.

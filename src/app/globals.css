@@ -221,12 +221,33 @@ html.pre .tile > * {
   text-wrap: pretty;
 }
 
+/* The stack, as one grey spec line under the About text */
+.spec {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  letter-spacing: -0.008em;
+  color: var(--muted-foreground);
+}
+/* Each name keeps its dot, so a wrapped line never starts with one. */
+.spec li {
+  white-space: nowrap;
+}
+.spec li:not(:last-child)::after {
+  content: "·";
+  margin: 0 0.4em;
+}
+
 /* Plain text links under the About text, like Apple's "Learn more" */
 .elsewhere {
   display: flex;
   flex-wrap: wrap;
   gap: 0 1.5rem;
-  margin: 1rem 0 0;
+  margin: 0.6rem 0 0;
 }
 .elsewhere a {
   display: inline-flex;
@@ -257,6 +278,9 @@ html.pre .tile > * {
 .elsewhere a:hover svg {
   color: var(--foreground);
   transform: translate(0.1em, -0.1em);
+}
+.elsewhere a.dl:hover svg {
+  transform: translateY(0.12em);
 }
 .elsewhere a:focus-visible {
   outline: 2px solid var(--ring);
