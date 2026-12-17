@@ -374,7 +374,7 @@ export function WorkCard({ mode = "home", open = 0 }: { mode?: "home" | "project
             if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
             e.preventDefault();
             if (mode === "project") api.current?.open();
-            else goTo(router, "open", `/work/${work[current].slug}`);
+            else goTo(router, "open", `/work/${work[current].slug}`, { from: e.currentTarget });
           }}
         >
           <span className="cap-t">

@@ -4,7 +4,7 @@
 /* Compact: phones, anything held upright (tablets, monitors turned on their side, tall windows),
    and short screens such as phones held sideways. The cards stack and the page scrolls, in two
    columns from 700px wide. Everything else gets the one-screen bento.
-   Keep in step with COMPACT in bento-motion.ts and the @media rules marked "compact" below. */
+   Keep in step with the @media rules marked "compact" below. */
 @custom-variant compact {
   @media (max-width: 900px), (orientation: portrait), (max-width: 1200px) and (max-height: 500px) {
     @slot;

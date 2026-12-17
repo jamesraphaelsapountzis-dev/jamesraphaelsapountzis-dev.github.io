@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useLayoutEffect, useRef } from "react";
-import { arriveSwitch, dropScripted, enterDocFromHome } from "@/components/bento/bento-motion";
+import { arriveSwitch, dropScripted, enterTiles, refocus } from "@/components/bento/bento-motion";
 import { goTo } from "@/components/bento/view-link";
 import { docArrived, nav, takeDocPending } from "@/lib/work-nav";
 
@@ -17,13 +17,18 @@ export function ProjectDoc({ slug, children }: { slug: string; children: React.R
   useLayoutEffect(() => {
     const doc = ref.current;
     if (!doc) return;
-    // From home, the grid plays the entrance; if this column loaded after the grid did, it plays
-    // its own part now. From another project, it rises in (dropping the fade it left with, if it
-    // was shown before). On first load, the grid's intro covers it.
+    // Arriving from another page, the grid's entrance covers this column; if it loaded after
+    // the grid did, it inflates its own cards now. From another project, it rises in (dropping
+    // the fade it left with, if it was shown before).
+    let entrance: (() => void) | undefined;
     const entering = takeDocPending();
     const switched = docArrived(slug);
-    if (entering) enterDocFromHome(doc);
-    else if (switched) {
+    if (entering) {
+      doc.scrollTop = 0;
+      if ("animate" in Element.prototype) dropScripted(doc);
+      refocus(doc.querySelector<HTMLElement>("h1"));
+      entrance = enterTiles(doc);
+    } else if (switched) {
       nav.busy = false;
       if ("animate" in Element.prototype) dropScripted(doc);
       arriveSwitch(doc);
@@ -32,7 +37,10 @@ export function ProjectDoc({ slug, children }: { slug: string; children: React.R
       if (e.key === "Escape" && !e.defaultPrevented) goTo(router, "home", "/");
     };
     addEventListener("keydown", onKey);
-    return () => removeEventListener("keydown", onKey);
+    return () => {
+      entrance?.();
+      removeEventListener("keydown", onKey);
+    };
   }, [router, slug]);
 
   return (

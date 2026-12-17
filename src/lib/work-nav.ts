@@ -6,7 +6,7 @@
 export type View = "home" | "project" | "contact";
 
 export const nav = {
-  /** Where the home page was scrolled on phones, restored when coming back from a project. */
+  /** Where the home page was scrolled (on scrolling layouts), restored when coming back to it. */
   homeScroll: 0,
   /** A leaving transition is playing; further clicks wait for it. */
   busy: false,

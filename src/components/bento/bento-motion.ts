@@ -4,11 +4,11 @@ import { nav } from "@/lib/work-nav";
 /*
  * Page transitions between the bento views.
  *
- * Home → project (desktop): every card but Selected work deflates, the work card slides from
- * the right column to the left, and the project's cards come in from the right. Back is the
- * same in reverse. Switching project in the split view fades the column out and the new one up.
- * Phones have no split: a project slides in from the right like a pushed page, and back slides
- * it away again. With reduced motion, every change is a short crossfade.
+ * Moving between pages (home, a project, contact): every card on screen deflates into a bubble,
+ * the clicked card last, then the new page's cards inflate from bubbles in reading order, as on
+ * first load. Cards further down a scrolling page inflate as they come into view. Switching
+ * project in the split view only swaps the project column: it fades out and the new one rises in.
+ * With reduced motion, every change is a short crossfade.
  *
  * Leaving functions play and resolve; the caller then navigates. Arriving functions run in the
  * new view's layout effect, before it paints.
@@ -16,10 +16,6 @@ import { nav } from "@/lib/work-nav";
 
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const canAnimate = () => "animate" in Element.prototype;
-/** Phones, anything held upright, and short screens: the stacked, scrolling layout. Keep in step
- *  with the `compact` variant in globals.css. */
-export const COMPACT = "(max-width: 900px), (orientation: portrait), (max-width: 1200px) and (max-height: 500px)";
-export const isPhone = () => matchMedia(COMPACT).matches;
 
 const ease = "cubic-bezier(.55,0,.75,.4)"; // ease-in: leave quickly, out of the way
 
@@ -67,23 +63,26 @@ export function dropScripted(scope: Element) {
 }
 
 /** If focus was left on a view that is now hidden, put it somewhere sensible on the new one. */
-function refocus(el: HTMLElement | null | undefined) {
+export function refocus(el: HTMLElement | null | undefined) {
   const a = document.activeElement as HTMLElement | null;
   if (el && (!a || a === document.body || !a.checkVisibility())) el.focus({ preventScroll: true });
 }
 
+/* ─── Leaving ─────────────────────────────────────────────────────────────── */
+
 /**
- * Deflates every tile back into a bubble (the intro in reverse, faster), then resolves.
- * `last` leaves one tile until the end, so the card that was clicked goes out last;
- * `keep` leaves one tile where it is.
+ * Deflates every tile on screen back into a bubble (the entrance in reverse, faster), then
+ * resolves. `last` (the clicked card) goes out last. Leaving home remembers where it was
+ * scrolled, so coming back returns there.
  */
-export function playBentoExit(last?: HTMLElement | null, keep?: HTMLElement | null): Promise<void> {
+export function playBentoExit(last?: HTMLElement | null): Promise<void> {
   const main = last?.closest<HTMLElement>("main[data-bento]") ?? shownMain();
+  if (main?.querySelector("#intro")) nav.homeScroll = scrollY;
   if (!main || reduced() || !canAnimate()) return Promise.resolve();
 
   const sq = parseFloat(getComputedStyle(document.documentElement).fontSize) * 1.25;
-  const tiles = readingOrder(tilesOf(main)).filter((t) => t !== last && t !== keep && onScreen(t));
-  if (last) tiles.push(last);
+  const tiles = readingOrder(tilesOf(main)).filter((t) => t !== last && onScreen(t));
+  if (last && onScreen(last)) tiles.push(last);
 
   const runs = tiles.map((t, i) => {
     const delay = i * 45;
@@ -107,58 +106,6 @@ export function playBentoExit(last?: HTMLElement | null, keep?: HTMLElement | nu
   return Promise.all(runs).then(() => undefined);
 }
 
-/** Slides elements out sideways and fades them. */
-function slideOut(els: HTMLElement[], x: string, stagger = 0): Promise<void> {
-  if (reduced() || !canAnimate()) return Promise.resolve();
-  return Promise.all(
-    els.map(
-      (el, i) =>
-        el.animate([{ transform: "none", opacity: 1 }, { transform: `translateX(${x})`, opacity: 0 }], {
-          duration: 220,
-          delay: i * stagger,
-          easing: ease,
-          fill: "forwards",
-        }).finished,
-    ),
-  ).then(() => undefined);
-}
-
-/** Raises a headline's words into place, as on first load. */
-function raiseWords(scope: ParentNode, delay: number) {
-  scope.querySelectorAll<HTMLElement>("h1 .wd > span").forEach((s, i) =>
-    s.animate([{ transform: "translateY(105%)" }, { transform: "none" }], {
-      ...spring(0.5, 0),
-      delay: delay + i * 60,
-      fill: "backwards",
-    }),
-  );
-}
-
-/** How far the work card travels between its home column (right) and the split view's (left). */
-function travel(main: HTMLElement, wt: HTMLElement) {
-  const gap = parseFloat(getComputedStyle(main).columnGap) || 0;
-  return 2 * (wt.offsetWidth + gap);
-}
-
-/* ─── Leaving ─────────────────────────────────────────────────────────────── */
-
-/** Home → project. Desktop keeps the work card; phones slide the page away to the left. */
-export function leaveHome(): Promise<void> {
-  nav.homeScroll = scrollY;
-  const main = shownMain();
-  if (!main) return Promise.resolve();
-  if (isPhone()) return slideOut(tilesOf(main).filter(onScreen), "-14%");
-  return playBentoExit(null, main.querySelector<HTMLElement>("#wt"));
-}
-
-/** Project → home. The project's cards go back out to the right; the work card stays. */
-export function leaveProject(): Promise<void> {
-  const doc = shownDoc();
-  if (!doc) return Promise.resolve();
-  if (isPhone()) return slideOut([doc], "18%");
-  return slideOut(tilesOf(doc).filter(onScreen), "3rem", 35);
-}
-
 /** Project → another project: the column fades out, the new one rises in. */
 export function leaveForSwitch(): Promise<void> {
   const doc = shownDoc();
@@ -175,64 +122,80 @@ export function leaveForSwitch(): Promise<void> {
 /* ─── Arriving ────────────────────────────────────────────────────────────── */
 
 /**
- * The split view arriving from home: the work card slides to the left, then the project
- * column enters. If the column hasn't loaded yet, it plays its part when it does.
+ * Inflates each visible tile in `scope` from a small bubble into place (Apple-style spring,
+ * 0.6s response, 0.3 bounce), rippling from the top left; content then fades up and the
+ * headline rises word by word. Tiles on screen play now; the rest wait hidden and play as
+ * they scroll into view. Returns the cleanup for the view's effect.
  */
-export function arriveProjectFromHome(main: HTMLElement) {
-  scrollTo(0, 0);
-  const wt = main.querySelector<HTMLElement>("#wt");
-  if (wt && canAnimate() && !reduced() && !isPhone())
-    wt.animate([{ transform: `translateX(${travel(main, wt)}px)` }, { transform: "none" }], spring(0.6, 0));
-  const doc = shownDoc(main);
-  if (doc) enterDocFromHome(doc, 160);
-  else nav.docPending = performance.now();
-}
-
-/** The project column's part of arriving from home: in from the right (a pushed page on phones). */
-export function enterDocFromHome(doc: HTMLElement, delay = 0) {
-  doc.scrollTop = 0;
-  refocus(doc.querySelector<HTMLElement>("h1"));
-  if (!canAnimate()) return;
-  if (reduced()) return void fade(doc);
-  if (isPhone()) {
-    doc.animate([{ transform: "translateX(24%)", opacity: 0 }, { transform: "none", opacity: 1 }], {
-      ...spring(0.5, 0),
+export function enterTiles(scope: HTMLElement): () => void {
+  if (!canAnimate()) return () => {};
+  if (reduced()) {
+    fade(scope);
+    return () => {};
+  }
+  const pop = spring(0.6, 0.3);
+  const soft = spring(0.5, 0);
+  const sq = parseFloat(getComputedStyle(document.documentElement).fontSize) * 1.25;
+  // Tiles wait hidden by a held animation, not a class: parts of the grid behind Suspense
+  // hydrate after this runs, and React expects their markup untouched.
+  const holds = new Map<HTMLElement, Animation>();
+  const play = (t: HTMLElement, delay: number) => {
+    const { clip, shift } = bubble(t);
+    holds.get(t)?.cancel();
+    holds.delete(t);
+    t.animate(
+      [
+        { clipPath: clip, transform: shift },
+        { clipPath: `inset(0px 0px round ${sq}px)`, transform: "none" },
+      ],
+      { ...pop, delay, fill: "backwards" },
+    );
+    t.animate([{ opacity: 0 }, { opacity: 1 }], {
+      duration: 180,
+      delay,
+      easing: "cubic-bezier(.23,1,.32,1)",
       fill: "backwards",
     });
-    return;
-  }
-  tilesOf(doc)
-    .filter(onScreen)
-    .forEach((t, i) =>
-      t.animate([{ transform: "translateX(4rem)", opacity: 0 }, { transform: "none", opacity: 1 }], {
-        ...spring(0.55, 0),
-        delay: delay + i * 60,
+    [...t.children].forEach((c, i) =>
+      c.animate(
+        [
+          { opacity: 0, transform: "translateY(10px)", filter: "blur(4px)" },
+          { opacity: 1, transform: "none", filter: "blur(0)" },
+        ],
+        { ...soft, delay: delay + pop.duration * 0.22 + i * 45, fill: "backwards" },
+      ),
+    );
+    t.querySelectorAll("h1 .wd > span").forEach((s, i) =>
+      s.animate([{ transform: "translateY(105%)" }, { transform: "none" }], {
+        ...soft,
+        delay: delay + pop.duration * 0.26 + i * 60,
         fill: "backwards",
       }),
     );
-  raiseWords(doc, delay + 100);
-}
+  };
 
-/** Home arriving back from a project. `pop` inflates a tile from a bubble, as on first load. */
-export function arriveHomeFromProject(main: HTMLElement, pop: (t: HTMLElement, delay: number) => void) {
-  const wt = main.querySelector<HTMLElement>("#wt");
-  refocus(wt?.querySelector<HTMLElement>(".drum"));
-  if (isPhone()) scrollTo(0, nav.homeScroll);
-  if (!canAnimate()) return;
-  if (reduced()) return void fade(main);
-  if (isPhone()) {
-    tilesOf(main)
-      .filter(onScreen)
-      .forEach((t) =>
-        t.animate([{ transform: "translateX(-14%)", opacity: 0 }, { transform: "none", opacity: 1 }], {
-          ...spring(0.5, 0),
-          fill: "backwards",
-        }),
-      );
-    return;
-  }
-  if (wt) wt.animate([{ transform: `translateX(${-travel(main, wt)}px)` }, { transform: "none" }], spring(0.6, 0));
-  readingOrder(tilesOf(main).filter((t) => t !== wt)).forEach((t, i) => pop(t, 180 + i * 70));
+  // Only tiles that are shown: kept-alive project columns stay out of it while hidden.
+  const tiles = tilesOf(scope).filter((t) => t.checkVisibility());
+  tiles.forEach((t) => holds.set(t, t.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 1, fill: "forwards" })));
+  const io = new IntersectionObserver(
+    (entries) => {
+      readingOrder(entries.filter((e) => e.isIntersecting).map((e) => e.target as HTMLElement)).forEach((t, i) => {
+        io.unobserve(t);
+        play(t, 80 + i * 70);
+      });
+    },
+    { threshold: 0.12 },
+  );
+  const raf = requestAnimationFrame(() => {
+    readingOrder(tiles.filter(onScreen)).forEach((t, i) => play(t, 80 + i * 70));
+    tiles.filter((t) => !onScreen(t)).forEach((t) => io.observe(t));
+  });
+  return () => {
+    cancelAnimationFrame(raf);
+    io.disconnect();
+    // Left before they scrolled in: show them, or they stay hidden on return.
+    holds.forEach((a) => a.cancel());
+  };
 }
 
 /** Another project arriving in the split view (or on a phone, from Next project). */
@@ -251,5 +214,11 @@ export function arriveSwitch(doc: HTMLElement) {
         fill: "backwards",
       }),
     );
-  raiseWords(doc, 80);
+  doc.querySelectorAll<HTMLElement>("h1 .wd > span").forEach((s, i) =>
+    s.animate([{ transform: "translateY(105%)" }, { transform: "none" }], {
+      ...spring(0.5, 0),
+      delay: 80 + i * 60,
+      fill: "backwards",
+    }),
+  );
 }
