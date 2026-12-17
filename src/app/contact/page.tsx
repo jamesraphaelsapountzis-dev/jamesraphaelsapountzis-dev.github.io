@@ -15,7 +15,7 @@ export default function ContactPage() {
   return (
     <BentoGrid view="contact" className="grid-rows-1">
       <ContactIntro />
-      <Tile id="contact-form" className="col-span-2 max-[900px]:col-span-1" aria-label="Write or book a call">
+      <Tile id="contact-form" className="col-span-2 compact:col-span-1" aria-label="Write or book a call">
         <ContactForm />
       </Tile>
     </BentoGrid>

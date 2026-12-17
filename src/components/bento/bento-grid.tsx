@@ -134,7 +134,7 @@ export function BentoGrid({
       ref={ref}
       data-bento=""
       className={cn(
-        "grid h-full grid-cols-3 grid-rows-2 gap-2.5 p-2.5 max-[900px]:h-auto max-[900px]:grid-cols-1 max-[900px]:grid-rows-none",
+        "grid h-full grid-cols-3 grid-rows-2 gap-2.5 p-2.5 compact:h-auto compact:grid-cols-1 compact:grid-rows-none",
         className,
       )}
     >

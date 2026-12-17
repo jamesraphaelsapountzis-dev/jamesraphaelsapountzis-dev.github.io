@@ -13,7 +13,7 @@ export default function WorkLayout({ children }: { children: React.ReactNode }) 
   return (
     <BentoGrid view="project" className="split">
       {/* The wheel reads the project from the URL, so it waits behind Suspense in the shared App Shell. */}
-      <Suspense fallback={<TileDiv className="row-span-2 max-[900px]:hidden" aria-hidden="true" />}>
+      <Suspense fallback={<TileDiv className="row-span-2 compact:hidden" aria-hidden="true" />}>
         <SplitWorkCard />
       </Suspense>
       {children}

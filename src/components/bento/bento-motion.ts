@@ -16,7 +16,10 @@ import { nav } from "@/lib/work-nav";
 
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const canAnimate = () => "animate" in Element.prototype;
-export const isPhone = () => matchMedia("(max-width: 900px)").matches;
+/** Phones, tablets or narrow windows held upright, and short screens: the stacked, scrolling layout. Keep in step
+ *  with the `compact` variant in globals.css. */
+export const COMPACT = "(max-width: 900px), (max-width: 1200px) and (orientation: portrait), (max-width: 1200px) and (max-height: 500px)";
+export const isPhone = () => matchMedia(COMPACT).matches;
 
 const ease = "cubic-bezier(.55,0,.75,.4)"; // ease-in: leave quickly, out of the way
 

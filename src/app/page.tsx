@@ -10,7 +10,7 @@ export default function Home() {
   return (
     <BentoGrid view="home">
       <IntroCard />
-      <section id="bg" className="row-span-2 flex flex-col gap-2 max-[900px]:row-span-1">
+      <section id="bg" className="row-span-2 flex flex-col gap-2 compact:row-span-1">
         <TimelineCard title="Experience" className="flex-[1_1_0%]" {...experience} />
         <AboutCard />
       </section>

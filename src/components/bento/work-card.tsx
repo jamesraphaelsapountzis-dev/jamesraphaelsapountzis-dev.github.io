@@ -294,7 +294,7 @@ export function WorkCard({ mode = "home", open = 0 }: { mode?: "home" | "project
   }, [open, mode]);
 
   return (
-    <Tile id="wt" className="row-span-2 max-[900px]:row-span-1">
+    <Tile id="wt" className="row-span-2 compact:row-span-1">
       {/* The current project's colour fills the bottom of the card and fades out above the preview. */}
       <div
         ref={glowRef}
