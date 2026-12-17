@@ -1,12 +1,12 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-/* Compact: phones, tablets or narrow windows held upright, and short screens such as phones held
-   sideways. The cards stack and the page scrolls, in two columns from 700px wide. Everything else
-   gets the one-screen bento.
+/* Compact: phones, anything held upright (tablets, monitors turned on their side, tall windows),
+   and short screens such as phones held sideways. The cards stack and the page scrolls, in two
+   columns from 700px wide. Everything else gets the one-screen bento.
    Keep in step with COMPACT in bento-motion.ts and the @media rules marked "compact" below. */
 @custom-variant compact {
-  @media (max-width: 900px), (max-width: 1200px) and (orientation: portrait), (max-width: 1200px) and (max-height: 500px) {
+  @media (max-width: 900px), (orientation: portrait), (max-width: 1200px) and (max-height: 500px) {
     @slot;
   }
 }
@@ -845,7 +845,14 @@ html.pre .tile > * {
   gap: calc(var(--spacing) * 2.5);
 }
 /* wide: not compact */
-@media (min-width: 1201px), (min-width: 901px) and (orientation: landscape) and (min-height: 501px) {
+@media (orientation: landscape) and (min-width: 1201px), (orientation: landscape) and (min-width: 901px) and (min-height: 501px) {
+  /* On ultrawide screens, or a window across two screens, the bento keeps its shape: at most
+     2.2 times as wide as it is tall, centred on the page colour. 16:9 and 16:10 screens are
+     below that, so they fill the window as before. */
+  main[data-bento] {
+    max-width: calc(100dvh * 2.2);
+    margin-inline: auto;
+  }
   .split > #wt {
     grid-column: 1;
     grid-row: 1 / -1;
@@ -886,7 +893,7 @@ html.pre .tile > * {
   }
 }
 /* compact */
-@media (max-width: 900px), (max-width: 1200px) and (orientation: portrait), (max-width: 1200px) and (max-height: 500px) {
+@media (max-width: 900px), (orientation: portrait), (max-width: 1200px) and (max-height: 500px) {
   .split #wt {
     display: none;
   }
@@ -1630,7 +1637,7 @@ textarea.in {
 }
 
 /* ─── Compact: same cards, one column, desktop proportions kept ─────────── */
-@media (max-width: 900px), (max-width: 1200px) and (orientation: portrait), (max-width: 1200px) and (max-height: 500px) {
+@media (max-width: 900px), (orientation: portrait), (max-width: 1200px) and (max-height: 500px) {
   html {
     font-size: clamp(11.5px, 3.3vw, 15px);
   }
@@ -1734,9 +1741,9 @@ textarea.in {
 /* Home: the intro, Experience and About on the left; Selected work and Let's talk on the
    right, so the cards read down each column in the page's own order. Contact stacks its two
    cards at full width; a project page lays its cards out as it does beside the work card. */
-@media (min-width: 700px) and (max-width: 900px), (min-width: 700px) and (max-width: 1200px) and (orientation: portrait), (min-width: 700px) and (max-width: 1200px) and (max-height: 500px) {
+@media (min-width: 700px) and (max-width: 900px), (min-width: 700px) and (orientation: portrait), (min-width: 700px) and (max-width: 1200px) and (max-height: 500px) {
   html {
-    font-size: clamp(15px, calc(7.6px + 0.9vw), 18px);
+    font-size: clamp(15px, calc(7.6px + 0.9vw), 22px);
   }
   main {
     max-width: none;
@@ -1809,9 +1816,9 @@ textarea.in {
   }
 }
 
-/* Upright tablets (720px wide and up) are tall enough for the home page to fit one screen, as it does on a desktop.
+/* Upright screens 720px wide and up, from iPads to monitors turned on their side, are tall enough for the home page to fit one screen, as it does on a desktop.
    The contact page fills the screen too: the quotes card takes the spare height. */
-@media (min-width: 720px) and (max-width: 1200px) and (orientation: portrait) and (min-height: 1100px) {
+@media (min-width: 720px) and (orientation: portrait) and (min-height: 1100px) {
   main {
     min-height: 100dvh;
   }
