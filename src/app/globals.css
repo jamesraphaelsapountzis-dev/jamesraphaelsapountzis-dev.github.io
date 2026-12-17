@@ -1,0 +1,1357 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* The site follows the visitor's system theme. `data-theme` on <html> can force one. */
+@custom-variant dark {
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]) *) {
+      @slot;
+    }
+  }
+  &:where([data-theme="dark"] *) {
+    @slot;
+  }
+}
+
+/* ─── Design tokens (shadcn/ui naming, neutral palette) ──────────────────── */
+:root {
+  --radius: 0.5rem;
+  --page: hsl(0 0% 94%);
+  --background: hsl(0 0% 100%);
+  --foreground: hsl(0 0% 3.9%);
+  --card: var(--background);
+  --card-foreground: var(--foreground);
+  --popover: var(--background);
+  --popover-foreground: var(--foreground);
+  --primary: hsl(0 0% 9%);
+  --primary-foreground: hsl(0 0% 98%);
+  --secondary: hsl(0 0% 96.1%);
+  --secondary-foreground: var(--foreground);
+  --muted: hsl(0 0% 96.1%);
+  --muted-foreground: hsl(0 0% 45.1%);
+  --accent: var(--muted);
+  --accent-foreground: var(--foreground);
+  --border: hsl(0 0% 89.8%);
+  --input: var(--border);
+  --ring: hsl(0 0% 3.9%);
+  --signal: hsl(4 84% 52%);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --page: hsl(0 0% 2.5%);
+    --background: hsl(0 0% 7.5%);
+    --foreground: hsl(0 0% 98%);
+    --primary: hsl(0 0% 98%);
+    --primary-foreground: hsl(0 0% 9%);
+    --secondary: hsl(0 0% 14%);
+    --muted: hsl(0 0% 14%);
+    --muted-foreground: hsl(0 0% 63.9%);
+    --border: hsl(0 0% 14.9%);
+    --ring: hsl(0 0% 83.1%);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --page: hsl(0 0% 2.5%);
+  --background: hsl(0 0% 7.5%);
+  --foreground: hsl(0 0% 98%);
+  --primary: hsl(0 0% 98%);
+  --primary-foreground: hsl(0 0% 9%);
+  --secondary: hsl(0 0% 14%);
+  --muted: hsl(0 0% 14%);
+  --muted-foreground: hsl(0 0% 63.9%);
+  --border: hsl(0 0% 14.9%);
+  --ring: hsl(0 0% 83.1%);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: var(--font-geist-sans), "Helvetica Neue", Arial, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --color-page: var(--page);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-signal: var(--signal);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+    box-sizing: border-box;
+    min-width: 0;
+  }
+  /* Fluid type: the whole one-screen layout scales from the root size. */
+  html {
+    font-size: clamp(12px, min(1.95vh, 1.2vw), 22px);
+  }
+  body {
+    margin: 0;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--page);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  p {
+    margin: 0;
+  }
+}
+
+@layer components {
+  .tile {
+    @apply flex flex-col overflow-hidden bg-background p-8 transition-colors;
+  }
+  .head {
+    @apply flex items-baseline justify-between gap-4 text-[1.0625rem] leading-none;
+  }
+  .head b {
+    @apply font-medium text-foreground;
+  }
+  .head > span {
+    @apply font-mono text-[0.8125rem] text-muted-foreground tabular-nums;
+  }
+}
+
+/* ─── Tiles: Apple continuous corners are painted by useSquircle ─────────── */
+.tile {
+  --sq: 1.25rem;
+  border-radius: var(--sq);
+}
+.tile.sq {
+  background-color: transparent;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+@supports (corner-shape: squircle) {
+  [data-slot="kbd"] {
+    corner-shape: squircle;
+    border-radius: 0.8rem !important;
+  }
+}
+
+/* ─── Intro animation: hidden until the bubble plays (see bento-grid.tsx) ── */
+html.pre .tile,
+.tile.hid {
+  opacity: 0;
+}
+html.pre .tile > *,
+.tile.hid > * {
+  opacity: 0;
+}
+
+/* ─── Intro card ─────────────────────────────────────────────────────────── */
+.av {
+  border-radius: 30%;
+  box-shadow:
+    0 0 0 1px var(--border),
+    0 0 0 4px var(--background),
+    0 0 0 5px var(--border);
+}
+.av img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.av.sq {
+  box-shadow: none;
+  border-radius: 0;
+  background: transparent no-repeat 0 0 / 100% 100%;
+  padding: 5px;
+}
+.av.sq img {
+  border-radius: 0;
+}
+.about {
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  max-width: 30rem;
+}
+
+.wd {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+.wd > span {
+  display: inline-block;
+}
+
+/* ─── Work card: project previews ────────────────────────────────────────── */
+.mk {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 9% 9% 0;
+  font-size: 0.8em;
+}
+.win {
+  width: 100%;
+  height: 100%;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-bottom: 0;
+  border-radius: 0.5rem 0.5rem 0 0;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.04),
+    0 12px 32px -12px rgb(0 0 0 / 0.18);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.bar {
+  display: flex;
+  gap: 0.3rem;
+  padding: 0.55rem 0.7rem;
+  border-bottom: 1px solid var(--border);
+}
+.bar i {
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 50%;
+  background: var(--border);
+}
+.ln {
+  display: block;
+  height: 0.38rem;
+  border-radius: 2px;
+  background: var(--muted);
+}
+.bx {
+  border: 1px solid var(--border);
+  border-radius: 0.35rem;
+  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.ac {
+  background: var(--c) !important;
+}
+.phone {
+  height: 100%;
+  aspect-ratio: 9 / 17;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-bottom: 0;
+  border-radius: 1.4rem 1.4rem 0 0;
+  padding: 1.1rem 0.8rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.18);
+}
+
+/* ─── Work card: 3D roller ───────────────────────────────────────────────── */
+.drum {
+  position: relative;
+  flex: 1 1 50%;
+  perspective: 1200px;
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+  user-select: none;
+  -webkit-mask-image: linear-gradient(transparent, #000 24%, #000 76%, transparent);
+  mask-image: linear-gradient(transparent, #000 24%, #000 76%, transparent);
+}
+.drum:active {
+  cursor: grabbing;
+}
+.band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: var(--rh, 4.4rem);
+  transform: translateY(-50%);
+  border-block: 1px solid var(--border);
+  transition: border-color 0.2s;
+}
+.drum:focus-visible .band {
+  border-color: var(--ring);
+}
+.cyl {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.face {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: var(--rh, 4.4rem);
+  margin-top: calc(var(--rh, 4.4rem) / -2);
+  display: grid;
+  grid-template-columns: 3rem 1fr auto;
+  align-items: center;
+  gap: 1rem;
+  backface-visibility: hidden;
+  cursor: pointer;
+  color: var(--muted-foreground);
+  transition: color 0.25s;
+}
+.face.on {
+  color: var(--foreground);
+}
+.face .t {
+  font-size: 2.3rem;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* The title with the project type under it */
+.face .tt {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+.face .k {
+  font-size: 0.875rem;
+  line-height: 1.1;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+.face .n,
+.face .y {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.reel {
+  position: relative;
+  flex: 1 1 40%;
+  margin-top: 0.75rem;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  perspective: 1000px;
+  background: var(--muted);
+  touch-action: pan-y;
+  cursor: pointer;
+}
+.reel:active {
+  cursor: grabbing;
+}
+.rface {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  background: var(--muted);
+  overflow: hidden;
+}
+.rface::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: var(--sh, 0);
+  pointer-events: none;
+}
+/* Same framing and hover lift as the Next project card's stage */
+.rface .mk {
+  padding: 7% 12% 0;
+  transform-origin: 50% 100%;
+  transition: transform 0.6s var(--ease);
+}
+.rface .win,
+.rface .phone {
+  border-bottom: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
+/* The preview and title row under the roller, like the Next project card */
+.wk {
+  display: flex;
+  flex: 1 1 40%;
+  flex-direction: column;
+  min-height: 0;
+  margin-top: 0.75rem;
+}
+.wk .reel {
+  flex: 1 1 0%;
+  min-height: 0;
+  margin-top: 0;
+}
+.wk-row {
+  color: inherit;
+  text-decoration: none;
+}
+.wk:hover .rface .mk {
+  transform: scale(1.04);
+}
+.wk:hover .wk-row b,
+.wk-row:focus-visible b {
+  transform: translateX(0.4rem);
+}
+.wk:hover .wk-row svg,
+.wk-row:focus-visible svg {
+  transform: translateX(0.25rem);
+}
+.wk-row:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+  border-radius: 0.5rem;
+}
+
+/* ─── Project page (/work/[slug]) ────────────────────────────────────────── */
+/* View live: the project's one filled button, under its summary */
+.live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  /* At least a 44px tap target and 14px text on phones, where rem is small */
+  height: max(2.75rem, 44px);
+  padding: 0 1.15rem 0 1.3rem;
+  border-radius: 999px;
+  background: var(--foreground);
+  color: var(--background);
+  font-size: max(0.95rem, 14px);
+  font-weight: 500;
+  text-decoration: none;
+  transition: transform 0.2s var(--ease);
+}
+.live svg {
+  width: 1rem;
+  height: 1rem;
+  transition: transform 0.35s var(--ease);
+}
+.live:hover svg {
+  transform: translate(0.15rem, -0.15rem);
+}
+.live:active {
+  transform: scale(0.97);
+}
+.live:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+/* The drawn preview, on the same muted surface as the roller's reel */
+.stage {
+  position: relative;
+  flex: 1 1 0%;
+  min-height: 0;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  background: var(--muted);
+}
+.stage .mk {
+  padding: 7% 12% 0;
+  transform-origin: 50% 100%;
+  transition: transform 0.6s var(--ease);
+}
+/* Preview with its results in a column beside it (below it on phones) */
+.pv {
+  display: flex;
+  flex: 1 1 0%;
+  min-height: 0;
+  gap: 1.75rem;
+  margin-top: 1rem;
+}
+.stats {
+  display: grid;
+  flex: 0 0 11rem;
+  grid-auto-rows: 1fr;
+  margin: 0;
+}
+.stats > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+.stats dt {
+  font-size: 0.8125rem;
+  color: var(--muted-foreground);
+}
+.stats dd {
+  margin: 0;
+  font-size: 2.3rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+/* Next project: the whole preview and title are one link */
+.nx {
+  display: flex;
+  flex: 1 1 0%;
+  flex-direction: column;
+  min-height: 0;
+  margin-top: 1rem;
+  color: inherit;
+  text-decoration: none;
+}
+.nx-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 0.9rem;
+}
+.nx-row b {
+  font-size: 1.6rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  transition: transform 0.35s var(--ease);
+}
+.nx-row span {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--muted-foreground);
+}
+.nx-row svg {
+  width: 1rem;
+  height: 1rem;
+  color: var(--foreground);
+  transition: transform 0.35s var(--ease);
+}
+.nx:hover .stage .mk {
+  transform: scale(1.04);
+}
+.nx:hover .nx-row b,
+.nx:focus-visible .nx-row b {
+  transform: translateX(0.4rem);
+}
+.nx:hover .nx-row svg,
+.nx:focus-visible .nx-row svg {
+  transform: translateX(0.25rem);
+}
+.nx:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+  border-radius: 0.75rem;
+}
+
+/* ─── Contact card ───────────────────────────────────────────────────────── */
+/* ─── Contact (home card + /contact page) ────────────────────────────────── */
+:root {
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+}
+/* The big bubble button on the home card */
+.cta {
+  position: relative;
+  height: min(13rem, 100%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  /* Dark in both themes, under the shader's glowing ring (cta-shader.tsx). */
+  background: #171717;
+  color: hsl(0 0% 98%);
+  text-decoration: none;
+  box-shadow:
+    0 0 0 0.6rem var(--background),
+    0 0 0 calc(0.6rem + 1px) var(--border);
+  transition: transform 0.45s var(--ease);
+  transition: transform 0.6s linear(0, 0.29 7%, 0.84 20%, 1.07 33%, 1.1 40%, 1.04 52%, 0.99 66%, 1);
+}
+/* The Paper shader fills the circle under the label; the plain fill shows until it starts. */
+.cta-fx {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* The words show at rest. On hover or keyboard focus they fade out and a large
+   arrow slides up into their place. Touch screens keep the words.
+   .cta-mag carries the arrow toward the mouse (use-magnetic.ts sets its `translate`). */
+.cta-label,
+.cta-mag {
+  grid-area: 1 / 1;
+  position: relative;
+}
+.cta-mag {
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.cta-label {
+  font-size: 1.6rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  transition:
+    opacity 0.18s ease-out,
+    transform 0.3s var(--ease),
+    filter 0.18s ease-out;
+}
+.cta-arrow {
+  width: 3rem;
+  height: 3rem;
+  opacity: 0;
+  transform: translate(-0.6rem, 0.6rem) scale(0.7);
+  filter: blur(4px);
+  transition:
+    opacity 0.18s ease-out,
+    transform 0.3s var(--ease),
+    filter 0.18s ease-out;
+}
+.cta:focus-visible .cta-label {
+  opacity: 0;
+  transform: scale(0.92);
+  filter: blur(4px);
+}
+.cta:focus-visible .cta-arrow {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  transition-delay: 0.05s;
+}
+@media (hover: hover) and (pointer: fine) {
+  .cta:hover {
+    transform: scale(1.04);
+  }
+  .cta:hover .cta-label {
+    opacity: 0;
+    transform: scale(0.92);
+    filter: blur(4px);
+  }
+  .cta:hover .cta-arrow {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition-delay: 0.05s;
+  }
+}
+.cta:active {
+  transform: scale(0.97);
+  transition-duration: 0.15s;
+}
+.cta:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 0.9rem;
+}
+/* Sound on/off, top right of the intro card. */
+.snd {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: none;
+  border: 0;
+  border-radius: 50%;
+  background: var(--muted);
+  color: var(--foreground);
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    background-color 0.2s,
+    transform 0.15s;
+}
+.snd svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+.snd[aria-pressed="false"] {
+  background: none;
+  color: var(--muted-foreground);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.snd:hover {
+  color: var(--foreground);
+}
+.snd:active {
+  transform: scale(0.92);
+}
+.snd:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+/* /contact */
+.say-xl {
+  font-size: 4.6rem;
+  line-height: 0.95;
+  letter-spacing: -0.055em;
+}
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 500;
+  color: var(--foreground);
+  text-decoration: none;
+}
+.back-link svg {
+  width: 1rem;
+  height: 1rem;
+  transition: transform 0.35s var(--ease);
+}
+.back-link:hover svg {
+  transform: translateX(-0.25rem);
+}
+.back-link:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+  border-radius: 0.25rem;
+}
+/* Client quotes, one at a time. They share one cell, so the card doesn't jump between them. */
+.quotes {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.75rem;
+  min-height: 0;
+  margin-block: 1.5rem;
+}
+.q-stack {
+  display: grid;
+}
+.q {
+  grid-area: 1 / 1;
+  margin: 0;
+  opacity: 0;
+  transform: translateY(0.4rem);
+  transition:
+    opacity 0.35s var(--ease),
+    transform 0.35s var(--ease);
+}
+.q[data-on="true"] {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.06s;
+}
+.q blockquote {
+  margin: 0;
+  /* the opening quote mark hangs in the margin, so the words line up with the headline */
+  text-indent: -0.42em;
+  font-size: 1.75rem;
+  line-height: 1.22;
+  letter-spacing: -0.025em;
+  text-wrap: pretty;
+}
+.q figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin-top: 1.25rem;
+  font-size: 0.875rem;
+  line-height: 1.3;
+}
+.q figcaption b {
+  font-weight: 500;
+}
+.q figcaption span {
+  color: var(--muted-foreground);
+}
+.q-nav {
+  display: flex;
+  gap: 0.5rem;
+}
+.q-nav button {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 999px;
+  background: var(--muted);
+  color: var(--foreground);
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    transform 0.2s var(--ease);
+}
+.q-nav button:hover {
+  background: color-mix(in oklab, var(--muted), var(--foreground) 8%);
+}
+.q-nav button:active {
+  transform: scale(0.94);
+}
+.q-nav button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.q-nav svg {
+  width: 1rem;
+  height: 1rem;
+}
+@media (pointer: coarse) {
+  .q-nav button {
+    width: 44px;
+    height: 44px;
+  }
+}
+/* Availability, with a green dot (wrapped lines align past it). */
+.status {
+  position: relative;
+  margin: 1.25rem 0 0;
+  padding-left: 1.1rem;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+.status i {
+  position: absolute;
+  left: 0;
+  top: 0.45em;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: hsl(142 71% 45%);
+  box-shadow: 0 0 0 0.22rem color-mix(in oklab, hsl(142 71% 45%) 22%, transparent);
+}
+/* The three panes share one grid cell and cross-fade. On phones the cell, and the card, grow to the tallest. */
+.panes {
+  position: relative;
+  flex: 1;
+  margin-top: 1rem;
+  min-height: 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+.pane {
+  grid-area: 1 / 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  transition:
+    opacity 0.3s var(--ease),
+    transform 0.45s var(--ease),
+    visibility 0s 0.45s;
+  opacity: 0;
+  transform: translateY(0.6rem);
+  visibility: hidden;
+}
+.pane.on {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  transition-delay: 0s;
+}
+.pane.form {
+  padding-top: 3.6rem;
+  gap: 0.9rem;
+}
+.say {
+  font-size: 3rem;
+  font-weight: 500;
+  line-height: 0.98;
+  letter-spacing: -0.05em;
+  margin: 0;
+}
+.acts {
+  list-style: none;
+  margin: auto 0 0;
+  padding: 0;
+}
+.acts li {
+  border-top: 1px solid var(--border);
+}
+.act {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.95rem 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+  text-decoration: none;
+}
+.act b {
+  font-size: 1.35rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  transition: transform 0.35s var(--ease);
+}
+.act span {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--muted-foreground);
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+}
+.act svg {
+  width: 1rem;
+  height: 1rem;
+  transition: transform 0.35s var(--ease);
+  color: var(--foreground);
+}
+.act:hover b,
+.act:focus-visible b {
+  transform: translateX(0.4rem);
+}
+.act:hover svg,
+.act:focus-visible svg {
+  transform: translateX(0.25rem);
+}
+.act:focus-visible {
+  outline: none;
+}
+.act:focus-visible b {
+  text-decoration: underline;
+  text-underline-offset: 0.3rem;
+  text-decoration-thickness: 1px;
+}
+.cbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2.6rem;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  border-bottom: 1px solid var(--border);
+  transition:
+    opacity 0.3s var(--ease),
+    visibility 0s 0.3s;
+  opacity: 0;
+  visibility: hidden;
+  z-index: 2;
+}
+.cbar.on {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+.cbar .back {
+  width: 2rem;
+  height: 2rem;
+  margin-left: -0.4rem;
+  color: var(--muted-foreground);
+  border-radius: 0.5rem;
+  transition:
+    color 0.2s,
+    background 0.2s;
+}
+.cbar .back:hover {
+  color: var(--foreground);
+  background: var(--muted);
+}
+.cbar .back svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+.ctabs {
+  position: relative;
+  display: flex;
+  height: 100%;
+  gap: 1.25rem;
+  background: none;
+  padding: 0;
+  border-radius: 0;
+}
+.ctab {
+  position: relative;
+  flex: none;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  font: inherit;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  padding: 0;
+  transition: color 0.2s;
+}
+.ctab[data-state="active"] {
+  color: var(--foreground);
+  background: none;
+  box-shadow: none;
+}
+.ul {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  background: var(--foreground);
+  transition:
+    transform 0.45s cubic-bezier(0.3, 1.2, 0.5, 1),
+    width 0.45s cubic-bezier(0.3, 1.2, 0.5, 1);
+}
+:is(.back, .ctab, .days button, .slots button, .go, .lnk):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 0.25rem;
+  box-shadow: none;
+}
+.in {
+  width: 100%;
+  height: 3.6rem;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  font-size: max(16px, 1.55rem);
+  letter-spacing: -0.02em;
+  color: inherit;
+  box-shadow: none;
+  transition: border-color 0.25s;
+}
+.in::placeholder {
+  color: color-mix(in oklab, var(--muted-foreground) 75%, transparent);
+}
+.in:focus,
+.in:focus-visible {
+  outline: none;
+  border-color: var(--foreground);
+  box-shadow: none;
+}
+.in[aria-invalid="true"] {
+  border-color: var(--signal);
+  box-shadow: none;
+}
+textarea.in {
+  height: auto;
+  flex: 1;
+  min-height: 7rem;
+  padding: 0.75rem 0;
+  resize: none;
+  line-height: 1.35;
+  field-sizing: fixed;
+}
+.choices {
+  display: grid;
+  gap: 0.55rem;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 2.65rem;
+  padding: 0 1.05rem;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--border);
+  font-size: 1rem;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  user-select: none;
+  transition:
+    color 0.2s,
+    background-color 0.2s,
+    box-shadow 0.2s,
+    transform 0.15s;
+}
+.chip input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.chip:hover {
+  color: var(--foreground);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 35%, transparent);
+}
+.chip:active {
+  transform: scale(0.97);
+}
+.chip:has(input:checked) {
+  background: var(--foreground);
+  color: var(--background);
+  box-shadow: none;
+}
+.chip:has(input:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1rem;
+  padding-top: 0.6rem;
+}
+.go {
+  font: inherit;
+  font-size: 1.35rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: inherit;
+  gap: 0.5rem;
+}
+.go svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  transition: transform 0.35s var(--ease);
+}
+.go:hover svg {
+  transform: translateX(0.3rem);
+}
+.lbl {
+  font-size: 0.8125rem;
+  color: var(--muted-foreground);
+  display: flex;
+  justify-content: space-between;
+}
+.days {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  border-bottom: 1px solid var(--border);
+}
+.days button,
+.slots button {
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.days button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  padding: 0.6rem 0 0.9rem;
+  line-height: 1.1;
+  position: relative;
+}
+.days button small {
+  font-size: 0.875rem;
+}
+.days button b {
+  font-size: 2.25rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+.days button[aria-pressed="true"] {
+  color: var(--foreground);
+}
+.days button[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 30%;
+  bottom: -1px;
+  height: 2px;
+  background: var(--foreground);
+}
+.slots {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0 1rem;
+}
+.slots button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 1.45rem;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.slots button small {
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  color: var(--muted-foreground);
+}
+.slots button:hover,
+.days button:hover {
+  color: var(--foreground);
+}
+.slots button[aria-pressed="true"] {
+  color: var(--foreground);
+  border-bottom: 2px solid var(--foreground);
+  padding-bottom: calc(1rem - 1px);
+}
+.slots.need button {
+  color: var(--signal);
+}
+.done {
+  justify-content: flex-end;
+  gap: 0.9rem;
+}
+.done .say {
+  font-size: 2.4rem;
+}
+.lnk {
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--muted-foreground);
+}
+.lnk:hover {
+  color: var(--foreground);
+}
+
+/* ─── Copy toast (sonner), styled like the original card ─────────────────── */
+.toast-card {
+  width: 20rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--background);
+  color: var(--foreground);
+  padding: 1rem;
+  box-shadow:
+    0 10px 15px -3px rgb(0 0 0 / 0.1),
+    0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+.toast-card [data-title] {
+  font-size: 1.0625rem;
+  font-weight: 500;
+}
+.toast-card [data-description] {
+  font-size: 0.95rem;
+  color: var(--muted-foreground);
+}
+
+/* ─── Mobile: same cards, one column, desktop proportions kept ──────────── */
+@media (max-width: 900px) {
+  html {
+    font-size: clamp(11.5px, 3.3vw, 15px);
+  }
+  body {
+    height: auto;
+    overflow: auto;
+  }
+  main {
+    padding: 0.5rem;
+    gap: 0.5rem;
+    max-width: 34rem;
+    margin-inline: auto;
+  }
+  .tile {
+    padding: 1.6rem 1.5rem;
+    --sq: 1.5rem;
+  }
+  #intro {
+    order: 1;
+  }
+  #wt {
+    order: 2;
+  }
+  #bg {
+    order: 3;
+  }
+  #contact {
+    order: 4;
+  }
+  /* small tiles stay square, the work tile stays two squares tall */
+  #intro,
+  #contact,
+  #bg .tile {
+    aspect-ratio: 1 / 1;
+    flex: none;
+  }
+  #contact-intro {
+    order: 1;
+    min-height: min(calc(100vw - 1rem), 30rem);
+  }
+  #contact-form {
+    order: 2;
+    min-height: 34rem;
+  }
+  .say-xl {
+    font-size: clamp(3rem, 13vw, 4.6rem);
+  }
+  #wt {
+    aspect-ratio: 1 / 2;
+  }
+  #intro h1 {
+    font-size: clamp(2.5rem, 11vw, 3.6rem);
+  }
+  .face .t {
+    font-size: 1.9rem;
+  }
+  #bg ol .grid {
+    grid-template-columns: 5.5rem 1fr;
+  }
+  /* project page: title, preview, overview, details, next */
+  #p-intro {
+    order: 1;
+    aspect-ratio: 1 / 1;
+  }
+  #p-preview {
+    order: 2;
+    aspect-ratio: 4 / 5;
+  }
+  #p-overview {
+    order: 3;
+    min-height: 22rem;
+  }
+  #p-details {
+    order: 4;
+  }
+  #p-details dl > div {
+    grid-template-columns: 5.5rem 1fr;
+  }
+  #p-next {
+    order: 5;
+    aspect-ratio: 1 / 1;
+  }
+  #p-intro h1 {
+    font-size: clamp(2.5rem, 11vw, 3.6rem);
+  }
+  .pv {
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  .stats {
+    flex: none;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+  }
+  .stats dd {
+    font-size: 1.9rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
