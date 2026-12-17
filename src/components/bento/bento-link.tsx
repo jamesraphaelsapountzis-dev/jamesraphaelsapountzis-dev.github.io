@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef } from "react";
 import { cue } from "@/lib/feedback";
-import { playBentoExit } from "./bento-grid";
+import { playBentoExit } from "./bento-motion";
 
 /**
  * A <Link> that first plays the bento exit (tiles deflate into bubbles), then

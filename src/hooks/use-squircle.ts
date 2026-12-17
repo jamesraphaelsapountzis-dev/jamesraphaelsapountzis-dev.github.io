@@ -3,7 +3,9 @@
 import { useEffect, type RefObject } from "react";
 import { squirclePath, svgUrl } from "@/lib/squircle";
 
-type Kind = "tile" | "avatar" | "clip";
+/* tile: painted card; avatar: ring and clipped photo; clip: small rounded clip;
+   tile-clip: clips a layer inside a card to the card's own shape. */
+type Kind = "tile" | "avatar" | "clip" | "tile-clip";
 
 let canvasCtx: CanvasRenderingContext2D | null = null;
 /** Normalise any CSS colour (hsl(), var values…) to something an SVG data URI accepts. */
@@ -16,6 +18,8 @@ function resolveColor(value: string) {
 }
 
 const rem = () => parseFloat(getComputedStyle(document.documentElement).fontSize);
+/** Corner radius of the bento cards. */
+const tileRadius = () => rem() * 1.55;
 
 function paint(el: HTMLElement, kind: Kind) {
   const w = el.offsetWidth;
@@ -26,7 +30,7 @@ function paint(el: HTMLElement, kind: Kind) {
   const line = resolveColor(cs.getPropertyValue("--border").trim());
 
   if (kind === "tile") {
-    const r = rem() * 1.55;
+    const r = tileRadius();
     // Fill only: tiles have no outline.
     el.style.backgroundImage = svgUrl(w, h, `<path d='${squirclePath(w, h, r)}' fill='${bg}'/>`);
     // Clips content close to the painted shape.
@@ -40,6 +44,8 @@ function paint(el: HTMLElement, kind: Kind) {
     );
     const img = el.querySelector("img");
     if (img) img.style.clipPath = `path('${squirclePath(w - 10, h - 10, (w - 10) * 0.27)}')`;
+  } else if (kind === "tile-clip") {
+    el.style.clipPath = `path('${squirclePath(w, h, tileRadius())}')`;
   } else {
     el.style.clipPath = `path('${squirclePath(w, h, rem() * 1.1)}')`;
   }
@@ -53,7 +59,7 @@ export function useSquircle(ref: RefObject<HTMLElement | null>, kind: Kind) {
   useEffect(() => {
     const el = ref.current;
     if (!el || !CSS.supports("clip-path", "path('M0,0 L1,0 L1,1 Z')")) return;
-    if (kind !== "clip") el.classList.add("sq");
+    if (kind === "tile" || kind === "avatar") el.classList.add("sq");
 
     const repaint = () => paint(el, kind);
     repaint();

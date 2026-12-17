@@ -3,6 +3,14 @@
 import { useLayoutEffect, useRef } from "react";
 import { spring } from "@/lib/spring";
 import { cn } from "@/lib/utils";
+import { arrive, type View } from "@/lib/work-nav";
+import {
+  arriveHomeFromProject,
+  arriveProjectFromHome,
+  bubble,
+  dropScripted,
+  readingOrder,
+} from "./bento-motion";
 
 /**
  * Runs before first paint (in <head>): hides the tiles so the bubble intro can play.
@@ -12,100 +20,46 @@ export const preIntroScript = `try{if(!matchMedia('(prefers-reduced-motion: redu
 
 const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** Bubble geometry for a tile: a small circle at its centre, nudged toward the screen centre. */
-function bubble(t: HTMLElement) {
-  const b = t.getBoundingClientRect();
-  const { width: w, height: h } = b;
-  const r = Math.min(14, w / 2, h / 2);
-  return {
-    clip: `inset(${h / 2 - r}px ${w / 2 - r}px round ${r}px)`,
-    shift: `translate(${(innerWidth / 2 - (b.left + w / 2)) * 0.08}px,${(innerHeight / 2 - (b.top + h / 2)) * 0.08}px) scale(.8)`,
-  };
-}
-
-/** Top-left first, the order the eye reads the grid. */
-function readingOrder(tiles: HTMLElement[]) {
-  return [...tiles].sort((a, b) => {
-    const A = a.getBoundingClientRect();
-    const B = b.getBoundingClientRect();
-    return A.top + A.left * 0.8 - (B.top + B.left * 0.8);
-  });
-}
-
-/**
- * Deflates every tile back into a bubble (the intro in reverse, faster), then resolves.
- * `last` leaves one tile until the end, so the card that was clicked goes out last.
- */
-export function playBentoExit(last?: HTMLElement | null): Promise<void> {
-  // The grid that was clicked; Next keeps the previous page mounted (hidden) for instant back.
-  const main =
-    last?.closest<HTMLElement>("main[data-bento]") ??
-    [...document.querySelectorAll<HTMLElement>("main[data-bento]")].find((m) => m.checkVisibility());
-  if (!main || reducedMotion() || !("animate" in Element.prototype)) return Promise.resolve();
-
-  const sq = parseFloat(getComputedStyle(document.documentElement).fontSize) * 1.25;
-  const tiles = readingOrder([...main.querySelectorAll<HTMLElement>(".tile")]).filter((t) => t !== last);
-  if (last) tiles.push(last);
-
-  const ease = "cubic-bezier(.55,0,.75,.4)"; // ease-in: leave quickly, out of the way
-  const runs = tiles.map((t, i) => {
-    const delay = i * 45;
-    const { clip, shift } = bubble(t);
-    [...t.children].forEach((c) =>
-      c.animate([{ opacity: 1, filter: "blur(0)" }, { opacity: 0, filter: "blur(4px)" }], {
-        duration: 140,
-        delay,
-        easing: "ease-in",
-        fill: "forwards",
-      }),
-    );
-    const shape = t.animate(
-      [
-        { clipPath: `inset(0px 0px round ${sq}px)`, transform: "none", opacity: 1 },
-        { clipPath: clip, transform: shift, opacity: 0, offset: 1 },
-      ],
-      { duration: 340, delay: delay + 60, easing: ease, fill: "forwards" },
-    );
-    return shape.finished;
-  });
-  return Promise.all(runs).then(() => undefined);
-}
-
 /**
  * A bento grid. On arrival each tile inflates from a small bubble into place
  * (Apple-style spring, 0.6s response, 0.3 bounce), rippling from the top left;
  * content then fades up and the headline rises word by word. On phones each
- * tile plays as it scrolls into view. Plays on full loads and client navigations.
+ * tile plays as it scrolls into view. Between home and a project the work card
+ * stays on screen instead, and slides between its two columns (see bento-motion).
  */
-export function BentoGrid({ children, className }: { children: React.ReactNode; className?: string }) {
+export function BentoGrid({
+  children,
+  className,
+  view,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  view: View;
+}) {
   const ref = useRef<HTMLElement>(null);
 
-  // Layout effect: hide tiles before the browser paints the new route.
+  // Layout effect: set the tiles up before the browser paints the new view.
   useLayoutEffect(() => {
     const root = document.documentElement;
     const main = ref.current;
+    root.classList.remove("pre");
     if (!main || !("animate" in Element.prototype)) return;
+    const from = arrive(view);
 
-    if (reducedMotion()) {
-      root.classList.remove("pre");
-      main.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: "ease-out" });
-      return;
-    }
-
-    // Coming back to a page that was kept alive: drop the exit animation it left with.
-    main.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+    // Coming back to a view that was kept alive: drop the exit animation it left with.
+    dropScripted(main);
 
     const pop = spring(0.6, 0.3);
     const soft = spring(0.5, 0);
-    const tiles = [...main.querySelectorAll<HTMLElement>(".tile")];
-    const h1 = main.querySelector("h1");
-    tiles.forEach((t) => t.classList.add("hid"));
-    root.classList.remove("pre");
     const sq = parseFloat(getComputedStyle(root).fontSize) * 1.25;
-
+    // Tiles wait hidden by a held animation, not a class: parts of the grid behind Suspense
+    // hydrate after this runs, and React expects their markup untouched.
+    const holds = new Map<HTMLElement, Animation>();
     const play = (t: HTMLElement, delay: number) => {
       const { clip, shift } = bubble(t);
-      t.classList.remove("hid");
+      const h1 = t.querySelector("h1");
+      holds.get(t)?.cancel();
+      holds.delete(t);
       t.animate(
         [
           { clipPath: clip, transform: shift },
@@ -128,17 +82,26 @@ export function BentoGrid({ children, className }: { children: React.ReactNode; 
           { ...soft, delay: delay + pop.duration * 0.22 + i * 45, fill: "backwards" },
         ),
       );
-      if (h1 && t.contains(h1))
-        h1.querySelectorAll(".wd>span").forEach((s, i) =>
-          s.animate([{ transform: "translateY(105%)" }, { transform: "none" }], {
-            ...soft,
-            delay: delay + pop.duration * 0.26 + i * 60,
-            fill: "backwards",
-          }),
-        );
+      h1?.querySelectorAll(".wd>span").forEach((s, i) =>
+        s.animate([{ transform: "translateY(105%)" }, { transform: "none" }], {
+          ...soft,
+          delay: delay + pop.duration * 0.26 + i * 60,
+          fill: "backwards",
+        }),
+      );
     };
 
+    if (view === "project" && from === "home") return arriveProjectFromHome(main);
+    if (view === "home" && from === "project") return arriveHomeFromProject(main, play);
+
+    if (reducedMotion()) {
+      main.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: "ease-out" });
+      return;
+    }
+
     // Tiles already on screen play now (in reading order); the rest play as they scroll in.
+    const tiles = [...main.querySelectorAll<HTMLElement>(".tile")];
+    tiles.forEach((t) => holds.set(t, t.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 1, fill: "forwards" })));
     const io = new IntersectionObserver(
       (entries) => {
         readingOrder(entries.filter((e) => e.isIntersecting).map((e) => e.target as HTMLElement)).forEach(
@@ -161,8 +124,10 @@ export function BentoGrid({ children, className }: { children: React.ReactNode; 
     return () => {
       cancelAnimationFrame(raf);
       io.disconnect();
+      // Left before they scrolled in: show them, or they stay hidden on return.
+      holds.forEach((a) => a.cancel());
     };
-  }, []);
+  }, [view]);
 
   return (
     <main

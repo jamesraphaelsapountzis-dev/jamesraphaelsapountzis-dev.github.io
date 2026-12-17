@@ -175,11 +175,7 @@
 
 /* ─── Intro animation: hidden until the bubble plays (see bento-grid.tsx) ── */
 html.pre .tile,
-.tile.hid {
-  opacity: 0;
-}
-html.pre .tile > *,
-.tile.hid > * {
+html.pre .tile > * {
   opacity: 0;
 }
 
@@ -346,15 +342,96 @@ html.pre .tile > *,
 /* Each preview sits on a soft light in its project's own colour (--c). */
 :root {
   --mix: white;
+  --glow-k: 55%;
+  --glow-l: 0;
 }
 /* Dark mode mixes toward a lifted black, so very dark project colours still read as colour */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --mix: rgb(24 24 24);
+    --glow-k: 64%;
+    --glow-l: 0.5;
   }
 }
 :root[data-theme="dark"] {
   --mix: rgb(24 24 24);
+  --glow-k: 64%;
+  --glow-l: 0.5;
+}
+/* Selected work: the current project's colour lights the card from its lower edges, like the
+   preview's light spilling into it. A heavily blurred shape in the project colour, with a
+   blurred shape in the card's own colour over its middle, leaves a smooth band of light along
+   the sides and bottom (a plain gradient would show its edge). The two breathe against each
+   other, so the band slowly swells and settles. --glow is registered so it can fade from one
+   project to the next. */
+@property --glow {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+#wt {
+  position: relative;
+  isolation: isolate;
+  /* Above the other cards while it slides between home and the split view */
+  z-index: 1;
+}
+.wt-glow {
+  --glow-c: var(--glow);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  transition: --glow 0.9s var(--ease);
+}
+/* In dark mode a very dark project colour would only darken the card, so lift its lightness
+   (--glow-l is 0 in light mode, which leaves the colour as it is). */
+@supports (color: oklch(from red max(l, 0.5) c h)) {
+  .wt-glow {
+    --glow-c: oklch(from var(--glow) max(l, var(--glow-l)) c h);
+  }
+}
+.wt-glow::before,
+.wt-glow::after {
+  content: "";
+  position: absolute;
+  will-change: transform, opacity;
+  animation: wt-breathe 8s ease-in-out infinite alternate;
+}
+/* the light */
+.wt-glow::before {
+  inset: 34% -12% -14%;
+  border-radius: 4rem;
+  background: color-mix(in oklab, var(--glow-c) var(--glow-k), transparent);
+  filter: blur(3.25rem);
+  transform-origin: 50% 100%;
+}
+/* the calm middle, in the card's colour */
+.wt-glow::after {
+  inset: 40% 11% 10%;
+  border-radius: 3rem;
+  background: var(--background);
+  filter: blur(2.5rem);
+  transform-origin: 50% 70%;
+  animation-name: wt-still;
+}
+@keyframes wt-breathe {
+  from {
+    opacity: 0.7;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+@keyframes wt-still {
+  from {
+    transform: scale(1.03);
+  }
+  to {
+    transform: scale(0.93);
+  }
 }
 .stage,
 .rface {
@@ -503,7 +580,11 @@ html.pre .tile > *,
   backface-visibility: hidden;
   cursor: pointer;
   color: var(--muted-foreground);
+  text-decoration: none;
   transition: color 0.25s;
+  /* Each title is a link; a drag must turn the wheel, not pick the link up. */
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
 }
 .face.on {
   color: var(--foreground);
@@ -603,6 +684,14 @@ html.pre .tile > *,
 .cap:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 3px;
+}
+/* Split view: the open project's caption points up, to scroll back to its top */
+.cap[data-here] .cap-go svg {
+  transform: rotate(-90deg);
+}
+.wk:hover .cap[data-here] .cap-go svg,
+.cap[data-here]:focus-visible .cap-go svg {
+  transform: rotate(-90deg) translateX(0.12rem);
 }
 
 /* ─── Project page (/work/[slug]) ────────────────────────────────────────── */
@@ -708,6 +797,59 @@ html.pre .tile > *,
   outline: 2px solid var(--ring);
   outline-offset: 4px;
   border-radius: 1rem;
+}
+
+/* ─── Split view (/work/[slug]) ──────────────────────────────────────────── */
+/* The project column, beside the work card. On phones it is simply the page. */
+.pdoc {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 2.5);
+}
+@media (min-width: 901px) {
+  .split > #wt {
+    grid-column: 1;
+    grid-row: 1 / -1;
+  }
+  .pdoc {
+    display: grid;
+    grid-column: 2 / -1;
+    grid-row: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    /* Rows fit their cards. With auto rows, a grid that is taller than the window keeps each
+       clipped card at its minimum height, cutting its text off. */
+    grid-auto-rows: max-content;
+    align-content: start;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    /* Scroll to the window's top and bottom edges, not to a line inside the page padding */
+    margin-block: calc(var(--spacing) * -2.5);
+    padding-block: calc(var(--spacing) * 2.5);
+  }
+  .pdoc::-webkit-scrollbar {
+    display: none;
+  }
+  #p-intro {
+    min-height: 21rem;
+  }
+  /* Heights in rem, which scale with the window like the columns do (aspect-ratio is ignored
+     when a clipped tile sizes an auto grid row) */
+  #p-preview {
+    height: 32rem;
+  }
+  #p-overview,
+  #p-details {
+    min-height: 22rem;
+  }
+  #p-next {
+    height: 26rem;
+  }
+}
+@media (max-width: 900px) {
+  .split #wt {
+    display: none;
+  }
 }
 
 /* ─── Contact card ───────────────────────────────────────────────────────── */
@@ -1480,6 +1622,12 @@ textarea.in {
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .wt-glow::before,
+  .wt-glow::after {
+    animation: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

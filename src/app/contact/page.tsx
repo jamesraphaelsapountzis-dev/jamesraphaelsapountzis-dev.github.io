@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <BentoGrid className="grid-rows-1">
+    <BentoGrid view="contact" className="grid-rows-1">
       <ContactIntro />
       <Tile id="contact-form" className="col-span-2 max-[900px]:col-span-1" aria-label="Write or book a call">
         <ContactForm />

@@ -1,11 +1,15 @@
 "use client";
 
 import { ArrowRight } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useId, useRef, useState } from "react";
 import { work } from "@/content/site";
 import { useSquircle } from "@/hooks/use-squircle";
 import { cue } from "@/lib/feedback";
-import { BentoLink } from "./bento-link";
+import { nav, wheelPos } from "@/lib/work-nav";
+import { shownDoc } from "./bento-motion";
+import { goTo } from "./view-link";
 import { ProjectMock } from "./work-mocks";
 import { Tile } from "./tile";
 
@@ -21,18 +25,30 @@ const wrap = (i: number, from: number) => {
  * Selected work as a 3D roller: titles sit on a drum seen from the front,
  * previews turn on a matching reel underneath, with the project's title and type
  * in a glass caption on it, like the Next project card. Scroll, drag, arrow keys or click.
- * Clicking the centred title, the preview or the caption, or pressing Enter, opens the project page.
+ * Clicking the centred title, the preview or the caption, or pressing Enter, opens the project.
+ *
+ * In the project view (`mode="project"`) the same card sits on the left of the split. There the
+ * wheel turns only by drag, click or arrow keys, never by scrolling, so reading can't change
+ * the project by accident; scrolling over it scrolls the project instead. Once the wheel has
+ * rested on another project for a moment, that project replaces the open one.
  */
-export function WorkCard() {
+export function WorkCard({ mode = "home", open = 0 }: { mode?: "home" | "project"; open?: number }) {
+  const router = useRouter();
+  const uid = useId();
   const drumRef = useRef<HTMLDivElement>(null);
   const cylRef = useRef<HTMLDivElement>(null);
   const reelRef = useRef<HTMLDivElement>(null);
   const rcylRef = useRef<HTMLDivElement>(null);
   const openRef = useRef<HTMLAnchorElement>(null);
-  // Survives the page being hidden and shown again, so coming back from a project keeps it centred.
-  const posRef = useRef(0);
-  const [current, setCurrent] = useState(0);
+  const glowRef = useRef<HTMLDivElement>(null);
+  // The project open beside the wheel, and one the wheel asked for that hasn't arrived yet.
+  const openIdx = useRef(open);
+  const asked = useRef(-1);
+  const api = useRef<{ to: (i: number) => void; open: () => void } | null>(null);
+  // Both wheels (home and project view) start where the visitor left the other one.
+  const [current, setCurrent] = useState(() => (mode === "project" ? open : wheelPos.get()));
   useSquircle(reelRef, "clip");
+  useSquircle(glowRef, "tile-clip");
 
   useEffect(() => {
     const drum = drumRef.current!;
@@ -43,8 +59,29 @@ export function WorkCard() {
     const rfaces = [...rcyl.children] as HTMLElement[];
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    let r = posRef.current, target = r, vel = 0, raf = 0;
+    const project = mode === "project";
+    let r = project ? open : wheelPos.get(), target = r, vel = 0, raf = 0;
     let rh = 60, R = 150, step = 0.4, RR = 200, shown = -1;
+    let switchTimer: ReturnType<typeof setTimeout> | undefined;
+    // Pointer state, read by the switch timer below.
+    let sy = 0, sr = 0, ly = 0, lt = 0, v = 0, moved = 0, down = false;
+
+    const switchTo = (i: number) => {
+      asked.current = i;
+      goTo(router, "switch", `/work/${work[i].slug}`, { sound: false });
+    };
+    // In the split view: once the wheel rests on another project for a moment, open it.
+    // Waiting keeps a fast spin past three projects from flashing three pages.
+    const rested = () => {
+      if (!project) return;
+      clearTimeout(switchTimer);
+      if (shown === openIdx.current) return;
+      switchTimer = setTimeout(() => {
+        if (raf || down || shown === openIdx.current || shown === asked.current) return;
+        if (nav.busy) return rested();
+        switchTo(shown);
+      }, 220);
+    };
 
     const draw = () => {
       faces.forEach((f, i) => {
@@ -65,12 +102,17 @@ export function WorkCard() {
         // A tick each time a project lands in the middle, a little higher for each one down the list.
         if (shown !== -1) cue("turn", { pitch: 1 + cur * 0.03 });
         shown = cur;
-        posRef.current = cur;
+        wheelPos.set(cur);
         setCurrent(cur);
       }
     };
-    // The caption is the link: it plays the exit and navigates. Everything that opens a project clicks it.
-    const open = () => openRef.current?.click();
+    // Home: the caption is the link that plays the exit and navigates; everything that opens a
+    // project clicks it. Split view: the open project scrolls back to its top, another one opens.
+    const openShown = () => {
+      if (!project) return openRef.current?.click();
+      if (shown !== openIdx.current) return switchTo(shown);
+      shownDoc()?.scrollTo({ top: 0, behavior: "smooth" });
+    };
 
     const layout = () => {
       const fs = parseFloat(getComputedStyle(document.documentElement).fontSize);
@@ -92,6 +134,7 @@ export function WorkCard() {
         r = target;
         raf = 0;
         draw();
+        rested();
         return;
       }
       draw();
@@ -101,6 +144,7 @@ export function WorkCard() {
       if (still) {
         r = target;
         draw();
+        rested();
         return;
       }
       if (!raf) raf = requestAnimationFrame(spin);
@@ -114,6 +158,7 @@ export function WorkCard() {
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
       const k = e.deltaMode === 1 ? 33 : 1;
+      if (project) return void shownDoc()?.scrollBy({ top: e.deltaY * k, behavior: "instant" });
       target += (e.deltaY * k) / 110;
       clearTimeout(wheelTimer);
       wheelTimer = setTimeout(() => {
@@ -123,9 +168,10 @@ export function WorkCard() {
       go();
     };
 
-    let sy = 0, sr = 0, ly = 0, lt = 0, v = 0, moved = 0, down = false;
     const onDown = (e: PointerEvent) => {
       moved = 0;
+      // Middle and right clicks, and modified clicks, are left to the titles' links (new tab, menu).
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       // On touch, the preview reel scrolls the page; only the title drum spins.
       if (e.pointerType === "touch" && e.currentTarget === reel) return;
       down = true;
@@ -155,7 +201,7 @@ export function WorkCard() {
         const f = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>(".face");
         if (f) {
           const i = Number(f.dataset.i);
-          if (i === shown) open();
+          if (i === shown) openShown();
           else to(i);
           return;
         }
@@ -165,7 +211,11 @@ export function WorkCard() {
     };
     // A tap on the preview opens the project; a drag only turns the reel.
     const onReelClick = () => {
-      if (moved < 5) open();
+      if (moved < 5) openShown();
+    };
+    // The titles are real links (for new tabs and for search engines), but a plain click is the wheel's.
+    const onDrumClick = (e: MouseEvent) => {
+      if (!(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) e.preventDefault();
     };
     const onKey = (e: KeyboardEvent) => {
       const m = ({ ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 } as Record<string, number>)[e.key];
@@ -180,7 +230,7 @@ export function WorkCard() {
       }
       if (e.key === "Enter") {
         e.preventDefault();
-        open();
+        openShown();
       }
     };
 
@@ -192,7 +242,9 @@ export function WorkCard() {
       el.addEventListener("pointercancel", onUp);
     }
     drum.addEventListener("keydown", onKey);
+    drum.addEventListener("click", onDrumClick);
     reel.addEventListener("click", onReelClick);
+    api.current = { to, open: openShown };
     const ro = new ResizeObserver(layout);
     ro.observe(drum);
     layout();
@@ -200,6 +252,7 @@ export function WorkCard() {
     return () => {
       cancelAnimationFrame(raf);
       clearTimeout(wheelTimer);
+      clearTimeout(switchTimer);
       ro.disconnect();
       for (const el of [drum, reel]) {
         el.removeEventListener("wheel", onWheel);
@@ -209,12 +262,33 @@ export function WorkCard() {
         el.removeEventListener("pointercancel", onUp);
       }
       drum.removeEventListener("keydown", onKey);
+      drum.removeEventListener("click", onDrumClick);
       reel.removeEventListener("click", onReelClick);
     };
+    // Set up once per showing; `open` is read through openIdx after that.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // A project opened some other way (Next project, a link): turn the wheel to it.
+  useEffect(() => {
+    openIdx.current = open;
+    if (mode !== "project") return;
+    if (asked.current === open) {
+      asked.current = -1;
+      return;
+    }
+    api.current?.to(open);
+  }, [open, mode]);
 
   return (
     <Tile id="wt" className="row-span-2 max-[900px]:row-span-1">
+      {/* The current project's colour rises from the preview, like its light spilling into the card. */}
+      <div
+        ref={glowRef}
+        className="wt-glow"
+        aria-hidden="true"
+        style={{ "--glow": work[current].color } as React.CSSProperties}
+      />
       <div className="head">
         <b>Selected work</b>
       </div>
@@ -225,20 +299,35 @@ export function WorkCard() {
         className="drum mt-3"
         tabIndex={0}
         role="listbox"
-        aria-label="Selected work. Use the arrow keys, scroll or drag to browse, and Enter to open a project."
-        aria-activedescendant={`wf${current}`}
+        aria-label={
+          mode === "project"
+            ? "Selected work. Use the arrow keys or drag to switch project."
+            : "Selected work. Use the arrow keys, scroll or drag to browse, and Enter to open a project."
+        }
+        aria-activedescendant={`${uid}-${current}`}
       >
         <div className="band" aria-hidden="true" />
         <div ref={cylRef} className="cyl">
+          {/* Real links, so every project is a click (or a new tab) away and search engines find them all. */}
           {work.map((p, i) => (
-            <div key={p.title} className="face" role="option" id={`wf${i}`} data-i={i} aria-selected={i === current}>
+            <a
+              key={p.title}
+              href={`/work/${p.slug}`}
+              className="face"
+              role="option"
+              id={`${uid}-${i}`}
+              data-i={i}
+              aria-selected={i === current}
+              tabIndex={-1}
+              draggable={false}
+            >
               <span className="n">{pad(i)}</span>
               <span className="tt">
                 <span className="t">{p.title}</span>
                 <span className="k">{p.kind}</span>
               </span>
               <span className="y">{p.year}</span>
-            </div>
+            </a>
           ))}
         </div>
       </div>
@@ -256,12 +345,24 @@ export function WorkCard() {
             ))}
           </div>
         </div>
-        <BentoLink
+        {/* In the split view, the open project's caption points up: it scrolls back to the top. */}
+        <Link
           ref={openRef}
           href={`/work/${work[current].slug}`}
           prefetch
           className="cap glass"
-          aria-label={`Open ${work[current].title}`}
+          data-here={mode === "project" && current === open ? "" : undefined}
+          aria-label={
+            mode === "project" && current === open
+              ? `${work[current].title}: back to the top`
+              : `Open ${work[current].title}`
+          }
+          onClick={(e) => {
+            if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+            e.preventDefault();
+            if (mode === "project") api.current?.open();
+            else goTo(router, "open", `/work/${work[current].slug}`);
+          }}
         >
           <span className="cap-t">
             <b>{work[current].title}</b>
@@ -270,7 +371,7 @@ export function WorkCard() {
           <span className="cap-go">
             <ArrowRight strokeWidth={2.25} aria-hidden="true" />
           </span>
-        </BentoLink>
+        </Link>
       </div>
     </Tile>
   );

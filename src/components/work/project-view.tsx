@@ -1,12 +1,16 @@
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 
-import { BentoGrid } from "@/components/bento/bento-grid";
-import { BentoLink } from "@/components/bento/bento-link";
 import { Tile } from "@/components/bento/tile";
+import { ViewLink } from "@/components/bento/view-link";
 import { work } from "@/content/site";
+import { ProjectDoc } from "./project-doc";
 import { ProjectStage } from "./project-stage";
 
-/** The bento for one project: title and live link, preview with results, overview, details and the next project. */
+/**
+ * One project, as the right-hand column of the split view (the work layout puts the Selected
+ * work card beside it): title and live link, preview with results, overview, details and the
+ * next project, top to bottom.
+ */
 export function ProjectView({ index }: { index: number }) {
   const p = work[index];
   const next = work[(index + 1) % work.length];
@@ -20,20 +24,21 @@ export function ProjectView({ index }: { index: number }) {
   ];
 
   return (
-    // A new key per project replays the entrance when moving from one project to the next.
-    <BentoGrid key={p.slug}>
-      <Tile id="p-intro" className="justify-between">
+    <ProjectDoc slug={p.slug}>
+      <Tile id="p-intro" className="col-span-2 justify-between">
         <div className="head">
-          <BentoLink href="/" className="back-link">
+          <ViewLink href="/" move="home" className="back-link">
             <ArrowLeft strokeWidth={2} aria-hidden="true" />
             Portfolio
-          </BentoLink>
+          </ViewLink>
         </div>
         <div>
           {/* Each word sits in a mask so the intro animation can raise it into place. */}
+          {/* Focusable, so keyboard and screen reader users land on the title when a project opens. */}
           <h1
-            className="text-[3.5rem] font-semibold leading-[0.98] tracking-[-0.045em]"
+            className="text-[3.5rem] font-semibold leading-[0.98] tracking-[-0.045em] outline-none"
             aria-label={p.title}
+            tabIndex={-1}
           >
             {words.map((w, i) => (
               <span key={i} aria-hidden="true">
@@ -54,7 +59,7 @@ export function ProjectView({ index }: { index: number }) {
         </div>
       </Tile>
 
-      <Tile id="p-preview" className="col-span-2 max-[900px]:col-span-1">
+      <Tile id="p-preview" className="col-span-2">
         <div className="head">
           <b>Preview</b>
         </div>
@@ -76,7 +81,7 @@ export function ProjectView({ index }: { index: number }) {
           <b>Overview</b>
         </div>
         {/* Centred in the space under the title, like the home page cards. */}
-        <div className="flex flex-1 flex-col justify-center py-4">
+        <div className="flex grow flex-col justify-center py-4">
           <p className="about m-0">{p.overview}</p>
         </div>
       </Tile>
@@ -85,7 +90,7 @@ export function ProjectView({ index }: { index: number }) {
         <div className="head">
           <b>Details</b>
         </div>
-        <div className="flex flex-1 flex-col justify-center py-4">
+        <div className="flex grow flex-col justify-center py-4">
           <dl className="m-0">
             {details.map(([term, value]) => (
               <div
@@ -100,11 +105,17 @@ export function ProjectView({ index }: { index: number }) {
         </div>
       </Tile>
 
-      <Tile id="p-next">
+      <Tile id="p-next" className="col-span-2">
         <div className="head">
           <b>Next project</b>
         </div>
-        <BentoLink href={`/work/${next.slug}`} prefetch className="nx" aria-label={`Next project: ${next.title}`}>
+        <ViewLink
+          href={`/work/${next.slug}`}
+          move="switch"
+          prefetch
+          className="nx"
+          aria-label={`Next project: ${next.title}`}
+        >
           <ProjectStage project={next} />
           <span className="cap glass">
             <span className="cap-t">
@@ -115,8 +126,8 @@ export function ProjectView({ index }: { index: number }) {
               <ArrowRight strokeWidth={2.25} aria-hidden="true" />
             </span>
           </span>
-        </BentoLink>
+        </ViewLink>
       </Tile>
-    </BentoGrid>
+    </ProjectDoc>
   );
 }
