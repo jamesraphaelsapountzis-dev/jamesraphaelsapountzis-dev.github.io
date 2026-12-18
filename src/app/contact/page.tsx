@@ -5,11 +5,16 @@ import { Tile } from "@/components/bento/tile";
 import { ContactForm } from "@/components/contact/contact-form";
 import { ContactIntro } from "@/components/contact/contact-intro";
 import { profile } from "@/content/site";
+import { share } from "@/lib/share";
+
+const title = `Contact — ${profile.name}`;
+const description = `Send ${profile.name} a message or book a 30-minute intro call.`;
 
 export const metadata: Metadata = {
-  title: `Contact — ${profile.name}`,
-  description: `Send ${profile.name} a message or book a 30-minute intro call.`,
+  title,
+  description,
   alternates: { canonical: "/contact" },
+  ...share(title, description, "/contact/"),
 };
 
 export default function ContactPage() {

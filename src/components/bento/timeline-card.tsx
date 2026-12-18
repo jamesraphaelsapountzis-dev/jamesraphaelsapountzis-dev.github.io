@@ -11,9 +11,9 @@ export function TimelineCard({
   className?: string;
 }) {
   return (
-    <TileDiv className={className}>
+    <TileDiv className={className} role="region" aria-labelledby={`${title.toLowerCase()}-title`}>
       <div className="head">
-        <b>{title}</b>
+        <h2 id={`${title.toLowerCase()}-title`}>{title}</h2>
       </div>
       {/* Centred in the space under the title, like the Let's talk button. */}
       <div className="flex flex-1 flex-col justify-center py-4">
@@ -30,10 +30,10 @@ export function TimelineCard({
                 <div className="min-w-0">
                   <div className="text-[1.3rem] font-medium leading-tight tracking-[-0.02em]">{it.title}</div>
                   {sub ? (
-                    <div className="mt-1 text-[0.9375rem] leading-snug text-muted-foreground">{sub}</div>
+                    <div className="mt-1 text-[length:max(0.9375rem,12px)] leading-snug text-muted-foreground">{sub}</div>
                   ) : null}
                 </div>
-                <span className="shrink-0 text-[0.9375rem] text-muted-foreground tabular-nums">
+                <span className="shrink-0 text-[length:max(0.9375rem,12px)] text-muted-foreground tabular-nums">
                   {it.from}
                   {it.to ? `–${it.to}` : ""}
                 </span>

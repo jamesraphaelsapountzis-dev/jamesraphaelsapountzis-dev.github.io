@@ -4,18 +4,23 @@ import { GeistSans } from "geist/font/sans";
 import { preIntroScript } from "@/components/bento/bento-grid";
 import { Toaster } from "@/components/ui/sonner";
 import { profile } from "@/content/site";
+import { share } from "@/lib/share";
 import "./globals.css";
 
+const title = `${profile.name} — ${profile.role}`;
+const description = `${profile.name}, ${profile.role.toLowerCase()} in London. ${profile.headline}`;
+
 export const metadata: Metadata = {
-  // Lets canonical links and the icons resolve to full addresses on your domain.
+  // Lets canonical links, the icons and the link previews resolve to full addresses on your domain.
   metadataBase: new URL(profile.url),
-  title: `${profile.name} — ${profile.role}`,
-  description: `${profile.name}, ${profile.role.toLowerCase()}. ${profile.headline}`,
+  title,
+  description,
+  ...share(title, description, "/"),
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    // `pre` is added by the inline script before paint, so <html> may differ from the server render.
+    // `intro` is added by the inline script before paint, so <html> may differ from the server render.
     <html lang="en" className={GeistSans.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: preIntroScript }} />

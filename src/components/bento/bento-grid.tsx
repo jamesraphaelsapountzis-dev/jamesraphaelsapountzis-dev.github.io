@@ -6,10 +6,22 @@ import { arrive, nav, type View } from "@/lib/work-nav";
 import { dropScripted, enterTiles, refocus, shownDoc } from "./bento-motion";
 
 /**
- * Runs before first paint (in <head>): hides the tiles so the bubble intro can play.
- * If anything goes wrong, the page shows itself after 4s regardless.
+ * Runs before first paint (in <head>): turns on the CSS version of the bubble intro (globals.css,
+ * "First load"), so the cards inflate from the first frame instead of after the scripts load.
+ * Browsers without `linear()` easing, and reduced motion, just show the page. The grid removes
+ * the class when the intro has played; 6s is the fallback.
  */
-export const preIntroScript = `try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('pre');setTimeout(function(){document.documentElement.classList.remove('pre')},4000)}}catch(e){}`;
+export const preIntroScript = `try{var d=document.documentElement;if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&CSS.supports('animation-timing-function','linear(0,1)')){d.classList.add('intro');setTimeout(function(){d.classList.remove('intro')},6000)}}catch(e){}`;
+
+/** Removes `intro` once its CSS animations have played, so later views don't replay them. */
+function endCssIntro() {
+  const root = document.documentElement;
+  if (!root.classList.contains("intro")) return;
+  const playing = document
+    .getAnimations()
+    .filter((a) => a instanceof CSSAnimation && a.animationName.startsWith("intro-"));
+  Promise.allSettled(playing.map((a) => a.finished)).then(() => root.classList.remove("intro"));
+}
 
 /**
  * A bento grid. Every time it is shown, on first load or arriving from another page, its
@@ -28,7 +40,6 @@ export function BentoGrid({
 
   // Layout effect: set the tiles up before the browser paints the new view.
   useLayoutEffect(() => {
-    document.documentElement.classList.remove("pre");
     const main = ref.current;
     if (!main || !("animate" in Element.prototype)) return;
     const from = arrive(view);
@@ -51,6 +62,12 @@ export function BentoGrid({
       } else if (from === "project") {
         refocus(main.querySelector<HTMLElement>(".drum"));
       }
+    }
+    // First load: the cards on screen are already inflating from the HTML (or shown as they are,
+    // with reduced motion). Only cards further down wait to play as they scroll in.
+    if (!from) {
+      endCssIntro();
+      return enterTiles(main, { offScreenOnly: true });
     }
     return enterTiles(main);
   }, [view]);

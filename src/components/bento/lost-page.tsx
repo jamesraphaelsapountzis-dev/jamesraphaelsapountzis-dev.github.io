@@ -54,19 +54,26 @@ export function LostPage({
           </h1>
           <p className="mt-4 max-w-[22rem] text-[1.0625rem] leading-snug text-muted-foreground">{text}</p>
           {action}
+          <p className="lost-help">
+            Looking for something specific?{" "}
+            <BentoLink href="/contact/">
+              Get in touch
+              <ArrowRight strokeWidth={2} aria-hidden="true" />
+            </BentoLink>
+          </p>
         </div>
       </Tile>
 
       <Tile id="lost-work" className="col-span-2 compact:col-span-1" aria-labelledby="lost-work-title">
         <div className="head">
-          <b id="lost-work-title">Selected work</b>
+          <h2 id="lost-work-title">Selected work</h2>
         </div>
         {/* Centred in the space under the title, like the Experience list. */}
         <div className="flex flex-1 flex-col justify-center py-4">
           <ul className="lost-list">
             {work.map((p) => (
               <li key={p.slug}>
-                <ViewLink href={`/work/${p.slug}`} move="open" style={{ "--c": p.color } as React.CSSProperties}>
+                <ViewLink href={`/work/${p.slug}/`} move="open" style={{ "--c": p.color } as React.CSSProperties}>
                   <span className="lost-art" aria-hidden="true" />
                   <span className="lost-name">
                     <b>{p.title}</b>

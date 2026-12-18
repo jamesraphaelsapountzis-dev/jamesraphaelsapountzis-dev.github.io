@@ -5,7 +5,7 @@ import { ArrowLeft } from "lucide-react";
 
 import { BentoLink } from "@/components/bento/bento-link";
 import { Tile } from "@/components/bento/tile";
-import { work } from "@/content/site";
+import { contact, offer, work } from "@/content/site";
 import { useSquircle } from "@/hooks/use-squircle";
 
 import { ClientQuotes, type QuotedProject } from "./client-quotes";
@@ -50,6 +50,11 @@ export function ContactIntro() {
             </span>
           ))}
         </h1>
+        {/* What clients can hire you for, the price, how fast you reply, and the address itself. */}
+        <p className="ci-offer">
+          {offer.services} {offer.price} {offer.reply}{" "}
+          <a href={`mailto:${contact.email}`}>{contact.email}</a>
+        </p>
       </div>
 
       {QUOTED.length > 0 && <ClientQuotes projects={QUOTED} at={at} onAt={setAt} />}

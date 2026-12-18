@@ -127,10 +127,10 @@ export function leaveForSwitch(): Promise<void> {
  * headline rises word by word. Tiles on screen play now; the rest wait hidden and play as
  * they scroll into view. Returns the cleanup for the view's effect.
  */
-export function enterTiles(scope: HTMLElement): () => void {
+export function enterTiles(scope: HTMLElement, { offScreenOnly = false } = {}): () => void {
   if (!canAnimate()) return () => {};
   if (reduced()) {
-    fade(scope);
+    if (!offScreenOnly) fade(scope);
     return () => {};
   }
   const pop = spring(0.6, 0.3);
@@ -174,8 +174,9 @@ export function enterTiles(scope: HTMLElement): () => void {
     );
   };
 
-  // Only tiles that are shown: kept-alive project columns stay out of it while hidden.
-  const tiles = tilesOf(scope).filter((t) => t.checkVisibility());
+  // Only tiles that are shown: kept-alive project columns stay out of it while hidden. On first
+  // load the ones on screen are already playing the CSS intro; only the rest are handled here.
+  const tiles = tilesOf(scope).filter((t) => t.checkVisibility() && !(offScreenOnly && onScreen(t)));
   tiles.forEach((t) => holds.set(t, t.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 1, fill: "forwards" })));
   const io = new IntersectionObserver(
     (entries) => {
@@ -187,7 +188,7 @@ export function enterTiles(scope: HTMLElement): () => void {
     { threshold: 0.12 },
   );
   const raf = requestAnimationFrame(() => {
-    readingOrder(tiles.filter(onScreen)).forEach((t, i) => play(t, 80 + i * 70));
+    if (!offScreenOnly) readingOrder(tiles.filter(onScreen)).forEach((t, i) => play(t, 80 + i * 70));
     tiles.filter((t) => !onScreen(t)).forEach((t) => io.observe(t));
   });
   return () => {

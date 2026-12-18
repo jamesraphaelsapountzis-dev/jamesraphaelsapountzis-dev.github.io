@@ -84,7 +84,7 @@ function BackButton({ onClick }: { onClick: () => void }) {
 function Question({ id, at, count, title, hint }: { id: string; at: number; count: number; title: string; hint?: string }) {
   return (
     <div>
-      <h2 id={id} className="sq" tabIndex={-1}>
+      <h2 id={id} className="step-q" tabIndex={-1}>
         <span className="sr-only">
           Step {at + 1} of {count}:{" "}
         </span>
@@ -215,7 +215,7 @@ export function ContactForm() {
   useLayoutEffect(() => {
     if (!moved.current) return;
     moved.current = false;
-    const q = (mode === "msg" ? msgForm : bookForm).current?.querySelector<HTMLElement>(".sq");
+    const q = (mode === "msg" ? msgForm : bookForm).current?.querySelector<HTMLElement>(".step-q");
     if (!q) return;
     q.focus({ preventScroll: true });
     const r = q.getBoundingClientRect();
@@ -585,12 +585,12 @@ export function ContactForm() {
       {/* Prepared: hand off to the visitor's email app */}
       <div className={cn("pane done", view === "done" && "on")} inert={view !== "done"} role="status" aria-live="polite">
         <p className="say">{done?.title}</p>
-        <p className="m-0 max-w-[28rem] text-[0.95rem] leading-snug text-muted-foreground">{done?.text}</p>
+        <p className="m-0 max-w-[28rem] text-[length:max(0.95rem,12px)] leading-snug text-muted-foreground">{done?.text}</p>
         <a ref={mailRef} className="pill mt-2 mb-auto self-start" href={done?.href ?? "#"}>
           Open email app
           <ArrowUpRight className="out" strokeWidth={2} aria-hidden="true" />
         </a>
-        <div className="flex items-center justify-between border-t pt-3 text-[0.8125rem] text-muted-foreground">
+        <div className="flex items-center justify-between border-t pt-3 text-[length:max(0.8125rem,12px)] text-muted-foreground">
           <span>{EMAIL}</span>
           <span className="flex gap-4">
             <Button type="button" variant="plain" size="none" className="lnk" onClick={copyDetails}>

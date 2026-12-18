@@ -4,6 +4,9 @@ export const profile = {
   name: "Dimitris Sapountzis",
   role: "Front-end web developer",
   headline: "Developer with a finance edge.",
+  // One grey line under the headline: what you're looking for, and the facts recruiters screen on.
+  // TODO: drafts. Add a start date ("Available from March 2027") and "UK right to work" if they apply.
+  status: ["Open to front-end roles and freelance work", "London", "6 years"],
   avatar: "/avatar.jpg",
   // The site's own address, with no slash at the end. The sitemap, canonical links and structured
   // data are built from it. Change it here if you move the site to a domain of your own.
@@ -16,6 +19,14 @@ export const contact = {
   city: "London",
   // Times offered for intro calls, in `timeZone`.
   slots: ["09:30", "11:00", "12:30", "14:00", "15:30", "17:00"],
+};
+
+// What clients can hire you for: on /contact under the headline, and in the About card.
+// TODO: drafts. Match the price to the budgets you take on, and only promise a reply time you can keep.
+export const offer = {
+  services: "Websites, web apps and dashboards for startups and small teams.",
+  price: "Most projects run £5–40k.",
+  reply: "I reply within one working day.",
 };
 
 // Optional choices on the contact form. They are added to the email.
@@ -104,7 +115,20 @@ export type Project = {
   client: string;
   role: string;
   stack: string[];
-  overview: string;
+  /**
+   * The case study on the project page, in four parts of a sentence or two each, about 150–250
+   * words in all: what was wrong, what you did yourself, two or three decisions with what each
+   * cost, and what changed.
+   */
+  story: {
+    problem: string;
+    part: string;
+    /** [what you chose, why, and what it cost] */
+    decisions: [string, string][];
+    result: string;
+  };
+  /** Where to see the code: a link, or a note such as "Private; I can walk you through it on a call." */
+  code?: { href: string; label: string } | { note: string };
   /** Three [figure, label] pairs under the preview. */
   results: [[string, string], [string, string], [string, string]];
   /** The live site or store page. The project page shows a View live button when it's set. */
@@ -113,7 +137,8 @@ export type Project = {
   quote?: { text: string; name: string; role: string };
 };
 
-// Sample projects: replace with real work. Each `live` link is a placeholder too.
+// Sample projects: replace with real work. Each `live` link is a placeholder too, and so is each
+// `story`: write the real problem, your part, the decisions you made and what changed.
 export const work: Project[] = [
   {
     slug: "northwind",
@@ -127,8 +152,27 @@ export const work: Project[] = [
     client: "Northwind Analytics",
     role: "Front-end lead",
     stack: ["React", "TypeScript", "Design tokens", "Storybook"],
-    overview:
-      "Forty screens had drifted apart over three years. I moved them onto one set of tokens and shared table, filter and chart components, so a new view now takes days to ship.",
+    story: {
+      problem:
+        "Forty screens had drifted apart over three years: four table styles, three date pickers, and charts that loaded one at a time.",
+      part: "I led the front end with one other developer: the tokens, the shared components, and moving every screen onto them.",
+      decisions: [
+        [
+          "Tokens before components",
+          "Two weeks on colour, type and spacing with nothing new to show, so every component after that came out consistent.",
+        ],
+        [
+          "One table instead of four",
+          "A single virtualised table replaced the rest. Two screens lost custom filters and had them rebuilt on the shared ones.",
+        ],
+        [
+          "One request per view",
+          "Charts now load together. Small views got a little slower to their first chart; full dashboards got much faster.",
+        ],
+      ],
+      result: "All 40 screens run on one system, 38% less CSS ships, and a new view takes days instead of weeks.",
+    },
+    code: { note: "Private. I can walk you through it on a call." },
     results: [
       ["40", "Screens on one system"],
       ["−38%", "CSS shipped"],
@@ -154,8 +198,22 @@ export const work: Project[] = [
     client: "Fieldnote",
     role: "Front-end developer",
     stack: ["React Native", "TypeScript", "SQLite", "Expo"],
-    overview:
-      "Researchers record interviews where the signal is poor. Notes save on the phone first and sync when a connection returns, and voice memos land in the same note as text.",
+    story: {
+      problem: "Researchers record interviews where the signal is poor, and the old app lost notes whenever a sync failed.",
+      part: "I rebuilt the note editor and the sync layer in React Native, with the product lead and one back-end developer.",
+      decisions: [
+        [
+          "Save on the phone first",
+          "Every note is written to SQLite and synced later. That meant handling notes edited on two devices at once.",
+        ],
+        [
+          "Voice memos inside the note",
+          "Memos live in the note they belong to rather than a separate list: bigger files, but the context stays together.",
+        ],
+      ],
+      result: "The app works fully offline, holds a 4.7 rating on the App Store, and syncs about 12k notes a week.",
+    },
+    code: { note: "Private. I can walk you through it on a call." },
     results: [
       ["100%", "Usable offline"],
       ["4.7", "App Store rating"],
@@ -179,8 +237,22 @@ export const work: Project[] = [
     client: "Halcyon",
     role: "Type system and web build",
     stack: ["Figma", "Variable fonts", "Next.js"],
-    overview:
-      "A bank that charges no fees needed to look calm rather than cheap. I set the type scale and colour tokens, then built the launch site on top of them.",
+    story: {
+      problem: "A bank that charges no fees needed to look calm rather than cheap, six weeks before launch.",
+      part: "I set the type scale and colour tokens with the founder, then built the launch site on top of them.",
+      decisions: [
+        [
+          "One variable typeface",
+          "A single family covers body text to headlines: a little less character, but one small font file.",
+        ],
+        [
+          "24 colour tokens, no more",
+          "A short palette keeps every page calm. Pages added since launch have needed no new colours.",
+        ],
+      ],
+      result: "The identity and the site launched six weeks after the brief.",
+    },
+    code: { note: "Private. I can walk you through it on a call." },
     results: [
       ["1", "Typeface family"],
       ["24", "Colour tokens"],
@@ -204,8 +276,21 @@ export const work: Project[] = [
     client: "Kiln Studio",
     role: "Design and build",
     stack: ["Framer", "Framer CMS", "Shopify Buy Button"],
-    overview:
-      "A ceramics studio wanted to sell small batches without running a full shop. Each firing is a collection on the site, and every piece links straight to checkout.",
+    story: {
+      problem: "A ceramics studio wanted to sell small batches online without running a full shop.",
+      part: "I designed and built the site in Framer, and set up checkout with the studio.",
+      decisions: [
+        [
+          "Shopify's Buy Button, not a full store",
+          "Each piece links straight to checkout. Buyers lose a basket for several pieces; the studio keeps one simple stock list.",
+        ],
+        [
+          "Each firing is a collection",
+          "New work goes up as a dated collection, so the studio adds a firing in minutes without touching the layout.",
+        ],
+      ],
+      result: "The site launched three weeks after the brief, monthly enquiries doubled, and it scores 98 on Lighthouse.",
+    },
     results: [
       ["3 wk", "Brief to launch"],
       ["2×", "Monthly enquiries"],
@@ -230,8 +315,21 @@ export const work: Project[] = [
     client: "Self-published",
     role: "Author",
     stack: ["Figma", "Variables", "Tokens Studio"],
-    overview:
-      "A component library built on Figma variables, so light and dark modes and four densities all come from the same 420 components.",
+    story: {
+      problem: "Product teams kept rebuilding the same components for light, dark and dense views.",
+      part: "I designed, published and maintain the library on my own.",
+      decisions: [
+        [
+          "Figma variables for every mode",
+          "Light and dark modes and four densities come from variables, which leaves out files on older Figma plans.",
+        ],
+        [
+          "Fewer, deeper components",
+          "420 components with every state they need, instead of thousands of one-off variants.",
+        ],
+      ],
+      result: "About 3k designers use it, across light and dark modes and four densities.",
+    },
     results: [
       ["420", "Components"],
       ["3k", "Designers using it"],

@@ -14,14 +14,14 @@ export function ContactCard() {
   useMagnetic(cta, mag);
 
   return (
-    <Tile id="contact" className="justify-between">
+    <Tile id="contact" className="justify-between" aria-labelledby="contact-title">
       <div className="head">
-        <b>Contact</b>
+        <h2 id="contact-title">Contact</h2>
       </div>
 
       <div className="grid flex-1 place-items-center">
-        <BentoLink ref={cta} href="/contact" className="cta" aria-label="Let's talk: open the contact page">
-          <CtaShader />
+        <BentoLink ref={cta} href="/contact/" className="cta" aria-label="Let's talk: open the contact page">
+          <CtaShader host={cta} />
           <span className="cta-label">Let&apos;s talk</span>
           <span ref={mag} className="cta-mag" aria-hidden="true">
             <ArrowUpRight className="cta-arrow" strokeWidth={1.75} />

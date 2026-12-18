@@ -12,7 +12,7 @@ export function IntroCard() {
           <SquircleAvatar src={profile.avatar} alt={`Portrait of ${profile.name}`} />
           <div className="leading-tight">
             <div className="text-[1.25rem] font-medium tracking-[-0.02em]">{profile.name}</div>
-            <div className="text-[0.95rem] text-muted-foreground">{profile.role}</div>
+            <div className="text-[length:max(0.95rem,12px)] text-muted-foreground">{profile.role}</div>
           </div>
         </div>
         <SoundToggle />
@@ -32,6 +32,18 @@ export function IntroCard() {
             </span>
           ))}
         </h1>
+        {/* Each fact stays whole when the line wraps; the dot sits at the end of the one before. */}
+        <p className="status">
+          {profile.status.map((s, i) =>
+            i < profile.status.length - 1 ? (
+              <span key={s}>
+                <span>{s} ·</span>{" "}
+              </span>
+            ) : (
+              <span key={s}>{s}</span>
+            ),
+          )}
+        </p>
       </div>
     </Tile>
   );

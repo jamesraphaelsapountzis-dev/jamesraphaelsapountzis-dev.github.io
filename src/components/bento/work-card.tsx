@@ -69,7 +69,7 @@ export function WorkCard({ mode = "home", open = 0 }: { mode?: "home" | "project
 
     const switchTo = (i: number) => {
       asked.current = i;
-      goTo(router, "switch", `/work/${work[i].slug}`, { sound: false });
+      goTo(router, "switch", `/work/${work[i].slug}/`, { sound: false });
     };
     // In the split view: once the wheel rests on another project for a moment, open it.
     // Waiting keeps a fast spin past three projects from flashing three pages.
@@ -210,6 +210,13 @@ export function WorkCard({ mode = "home", open = 0 }: { mode?: "home" | "project
       target = Math.round(r - (v * 140) / rh);
       go();
     };
+    // The browser took the touch over to scroll the page: no tap, and the wheel settles where it was.
+    const onCancel = () => {
+      if (!down) return;
+      down = false;
+      target = Math.round(sr);
+      go();
+    };
     // A tap on the preview opens the project; a drag only turns the reel.
     const onReelClick = () => {
       if (moved < 5) openShown();
@@ -240,7 +247,7 @@ export function WorkCard({ mode = "home", open = 0 }: { mode?: "home" | "project
       el.addEventListener("pointerdown", onDown);
       el.addEventListener("pointermove", onMove);
       el.addEventListener("pointerup", onUp);
-      el.addEventListener("pointercancel", onUp);
+      el.addEventListener("pointercancel", onCancel);
     }
     drum.addEventListener("keydown", onKey);
     drum.addEventListener("click", onDrumClick);
@@ -260,7 +267,7 @@ export function WorkCard({ mode = "home", open = 0 }: { mode?: "home" | "project
         el.removeEventListener("pointerdown", onDown);
         el.removeEventListener("pointermove", onMove);
         el.removeEventListener("pointerup", onUp);
-        el.removeEventListener("pointercancel", onUp);
+        el.removeEventListener("pointercancel", onCancel);
       }
       drum.removeEventListener("keydown", onKey);
       drum.removeEventListener("click", onDrumClick);
@@ -294,7 +301,7 @@ export function WorkCard({ mode = "home", open = 0 }: { mode?: "home" | "project
   }, [open, mode]);
 
   return (
-    <Tile id="wt" className="row-span-2 compact:row-span-1">
+    <Tile id="wt" className="row-span-2 compact:row-span-1" aria-labelledby={`${uid}-title`}>
       {/* The current project's colour fills the bottom of the card and fades out above the preview. */}
       <div
         ref={glowRef}
@@ -303,7 +310,7 @@ export function WorkCard({ mode = "home", open = 0 }: { mode?: "home" | "project
         style={{ "--glow": work[current].color } as React.CSSProperties}
       />
       <div className="head">
-        <b>Selected work</b>
+        <h2 id={`${uid}-title`}>Selected work</h2>
       </div>
 
       <div
@@ -325,7 +332,7 @@ export function WorkCard({ mode = "home", open = 0 }: { mode?: "home" | "project
           {work.map((p, i) => (
             <a
               key={p.title}
-              href={`/work/${p.slug}`}
+              href={`/work/${p.slug}/`}
               className="face"
               role="option"
               id={`${uid}-${i}`}
@@ -361,7 +368,7 @@ export function WorkCard({ mode = "home", open = 0 }: { mode?: "home" | "project
         {/* In the split view, the open project's caption points up: it scrolls back to the top. */}
         <Link
           ref={openRef}
-          href={`/work/${work[current].slug}`}
+          href={`/work/${work[current].slug}/`}
           className="cap glass"
           data-here={mode === "project" && current === open ? "" : undefined}
           aria-label={
@@ -373,7 +380,7 @@ export function WorkCard({ mode = "home", open = 0 }: { mode?: "home" | "project
             if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
             e.preventDefault();
             if (mode === "project") api.current?.open();
-            else goTo(router, "open", `/work/${work[current].slug}`, { from: e.currentTarget });
+            else goTo(router, "open", `/work/${work[current].slug}/`, { from: e.currentTarget });
           }}
         >
           <span className="cap-t">

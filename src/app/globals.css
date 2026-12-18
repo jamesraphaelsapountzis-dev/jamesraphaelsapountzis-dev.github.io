@@ -4,9 +4,11 @@
 /* Compact: phones, anything held upright (tablets, monitors turned on their side, tall windows),
    and short screens such as phones held sideways. The cards stack and the page scrolls, in two
    columns from 700px wide. Everything else gets the one-screen bento.
+   `33em` follows the browser's text size and zoom: a laptop zoomed to about 125% or more, or set
+   to large text, gets the scrolling layout instead of a one-screen bento its text no longer fits.
    Keep in step with the @media rules marked "compact" below. */
 @custom-variant compact {
-  @media (max-width: 900px), (orientation: portrait), (max-width: 1200px) and (max-height: 500px) {
+  @media (max-width: 900px), (orientation: portrait), (max-width: 1200px) and (max-height: 500px), (max-height: 33em) {
     @slot;
   }
 }
@@ -38,7 +40,7 @@
   --secondary: hsl(0 0% 96.1%);
   --secondary-foreground: var(--foreground);
   --muted: hsl(0 0% 96.1%);
-  --muted-foreground: hsl(0 0% 45.1%);
+  --muted-foreground: hsl(0 0% 42%);
   --accent: var(--muted);
   --accent-foreground: var(--foreground);
   --border: hsl(0 0% 90.5%);
@@ -127,9 +129,10 @@
     box-sizing: border-box;
     min-width: 0;
   }
-  /* Fluid type: the whole one-screen layout scales from the root size. */
+  /* Fluid type: the whole one-screen layout scales from the root size. The floor follows the
+     browser's own text size (13px at the usual 16px), so a larger setting still makes text larger. */
   html {
-    font-size: clamp(12px, min(1.95vh, 1.2vw), 22px);
+    font-size: clamp(0.8125rem, min(1.95vh, 1.2vw), 1.375rem);
   }
   body {
     margin: 0;
@@ -160,8 +163,9 @@
   .head {
     @apply flex min-h-[2.25rem] items-center justify-between gap-4 text-[1rem] leading-none;
   }
-  .head b {
-    @apply font-medium tracking-[-0.01em] text-muted-foreground;
+  /* The card's title: an <h2> (a <b> where it isn't a heading) */
+  .head :is(b, h2) {
+    @apply m-0 text-[1rem] font-medium leading-none tracking-[-0.01em] text-muted-foreground;
   }
 }
 
@@ -182,10 +186,106 @@
   }
 }
 
-/* ─── Intro animation: hidden until the bubble plays (see bento-grid.tsx) ── */
-html.pre .tile,
-html.pre .tile > * {
-  opacity: 0;
+/* ─── First load: the bubble intro plays from the page's own HTML and CSS ────
+ * The cards start inflating at first paint instead of waiting for the scripts, so they show
+ * as soon as the page does. The inline script in <head> adds `intro` (not with reduced motion);
+ * the grid removes it once these animations finish (bento-grid.tsx). Page changes after that
+ * use the scripted version in bento-motion.ts, with the same springs: --pop is spring(0.6, 0.3)
+ * and --soft is spring(0.5, 0) from lib/spring.ts, sampled. */
+html.intro {
+  --pop: linear(0,0.012,0.043,0.089,0.147,0.212,0.281,0.353,0.425,0.496,0.564,0.628,0.687,0.742,0.792,0.836,0.876,0.91,0.94,0.965,0.985,1.002,1.016,1.027,1.035,1.04,1.044,1.045,1.046,1.045,1.044,1.042,1.039,1.036,1.033,1.029,1.026,1.023,1.02,1.017,1.014,1.012,1.009,1.007,1.006,1.004,1.003,1.002);
+  --pop-t: 707ms;
+  --soft: linear(0,0.014,0.049,0.098,0.155,0.218,0.282,0.346,0.407,0.466,0.521,0.572,0.619,0.662,0.701,0.736,0.768,0.796,0.821,0.844,0.863,0.881,0.896,0.91,0.922,0.932,0.941,0.949,0.956,0.962,0.967,0.971,0.975,0.979,0.982,0.984,0.986,0.988,0.99,0.991,0.993,0.994,0.995,0.995,0.996,0.997,0.997,0.997);
+  --soft-t: 653ms;
+}
+@keyframes intro-bubble {
+  from {
+    clip-path: inset(calc(50% - 14px) calc(50% - 14px) round 14px);
+    transform: scale(0.8);
+  }
+  to {
+    clip-path: inset(0 round var(--sq));
+    transform: none;
+  }
+}
+@keyframes intro-show {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes intro-content {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(4px);
+  }
+}
+@keyframes intro-word {
+  from {
+    transform: translateY(105%);
+  }
+}
+/* Reading order, top left first, as in bento-motion's readingOrder(). */
+html.intro .tile {
+  --d: 80ms;
+  animation:
+    intro-bubble var(--pop-t) var(--pop) var(--d) backwards,
+    intro-show 180ms cubic-bezier(0.23, 1, 0.32, 1) var(--d) backwards;
+}
+html.intro :is(#bg > .tile:first-child, #p-intro, #contact-form, #lost-work) {
+  --d: 150ms;
+}
+html.intro :is(#contact, #p-preview) {
+  --d: 220ms;
+}
+html.intro :is(#wt, #p-overview) {
+  --d: 290ms;
+}
+html.intro :is(#about, #p-details, #p-quote) {
+  --d: 360ms;
+}
+html.intro #p-next {
+  --d: 500ms;
+}
+html.intro .tile > * {
+  animation: intro-content var(--soft-t) var(--soft) calc(var(--d) + 155ms + var(--i, 0ms)) backwards;
+}
+html.intro .tile > :nth-child(2) {
+  --i: 45ms;
+}
+html.intro .tile > :nth-child(3) {
+  --i: 90ms;
+}
+html.intro .tile > :nth-child(n + 4) {
+  --i: 135ms;
+}
+html.intro .tile h1 .wd > span {
+  animation: intro-word var(--soft-t) var(--soft) calc(var(--d) + 185ms + var(--w, 0ms)) backwards;
+}
+html.intro .tile h1 > :nth-child(2) {
+  --w: 60ms;
+}
+html.intro .tile h1 > :nth-child(3) {
+  --w: 120ms;
+}
+html.intro .tile h1 > :nth-child(4) {
+  --w: 180ms;
+}
+html.intro .tile h1 > :nth-child(n + 5) {
+  --w: 240ms;
+}
+/* compact */
+@media (max-width: 900px), (orientation: portrait), (max-width: 1200px) and (max-height: 500px), (max-height: 33em) {
+  /* Stacked layouts read top to bottom. */
+  html.intro :is(#wt, #p-preview) {
+    --d: 150ms;
+  }
+  html.intro #contact {
+    --d: 220ms;
+  }
+  html.intro :is(#bg > .tile:first-child, #p-overview) {
+    --d: 290ms;
+  }
 }
 
 /* ─── Intro card ─────────────────────────────────────────────────────────── */
@@ -220,6 +320,30 @@ html.pre .tile > * {
   text-wrap: pretty;
 }
 
+/* What clients can hire you for, under the About text */
+.offer {
+  margin: 0.75rem 0 0;
+  max-width: 30rem;
+  font-size: max(0.9375rem, 12px);
+  line-height: 1.45;
+  letter-spacing: -0.008em;
+  color: var(--muted-foreground);
+  text-wrap: pretty;
+}
+
+/* What you're looking for, under the intro headline */
+.status {
+  margin: 0.9rem 0 0;
+  font-size: max(0.9375rem, 12px);
+  line-height: 1.45;
+  letter-spacing: -0.008em;
+  color: var(--muted-foreground);
+}
+.status span span,
+.status > span:last-child {
+  white-space: nowrap;
+}
+
 /* The stack, as one grey spec line under the About text */
 .spec {
   display: flex;
@@ -227,7 +351,7 @@ html.pre .tile > * {
   margin: 1rem 0 0;
   padding: 0;
   list-style: none;
-  font-size: 0.9375rem;
+  font-size: max(0.9375rem, 12px);
   line-height: 1.45;
   letter-spacing: -0.008em;
   color: var(--muted-foreground);
@@ -576,7 +700,7 @@ html.pre .tile > * {
 }
 /* Grey on glass needs more weight to stay legible over moving colour */
 .cap-t span {
-  font-size: 0.875rem;
+  font-size: max(0.875rem, 12px);
   font-weight: 500;
   color: color-mix(in oklab, var(--foreground) 62%, transparent);
 }
@@ -609,11 +733,16 @@ html.pre .tile > * {
   flex: 1 1 50%;
   perspective: 1200px;
   cursor: grab;
-  touch-action: none;
+  /* On touch screens a swipe over the wheel scrolls the page; only a drag that starts on the
+     centred project turns it. A tap on another title still turns to it. */
+  touch-action: pan-y;
   outline: none;
   user-select: none;
   -webkit-mask-image: linear-gradient(transparent, #000 24%, #000 76%, transparent);
   mask-image: linear-gradient(transparent, #000 24%, #000 76%, transparent);
+}
+.drum .face[aria-selected="true"] {
+  touch-action: none;
 }
 .drum:active {
   cursor: grabbing;
@@ -678,14 +807,14 @@ html.pre .tile > * {
   min-width: 0;
 }
 .face .k {
-  font-size: 0.875rem;
+  font-size: max(0.875rem, 12px);
   line-height: 1.1;
   color: var(--muted-foreground);
   white-space: nowrap;
 }
 .face .n,
 .face .y {
-  font-size: 0.875rem;
+  font-size: max(0.875rem, 12px);
   font-weight: 500;
   color: var(--muted-foreground);
   font-variant-numeric: tabular-nums;
@@ -842,7 +971,7 @@ html.pre .tile > * {
   border-top: 1px solid var(--border);
 }
 .stats dt {
-  font-size: 0.875rem;
+  font-size: max(0.875rem, 12px);
   line-height: 1.3;
   color: var(--muted-foreground);
 }
@@ -871,6 +1000,127 @@ html.pre .tile > * {
   border-radius: 1rem;
 }
 
+/* ─── Project page: the case study and the client's quote ────────────────── */
+.story {
+  display: grid;
+  /* Two columns where there's room, one on phones */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1.75rem 2.5rem;
+  margin-top: 1.5rem;
+}
+.story-wide {
+  grid-column: 1 / -1;
+}
+.story h3 {
+  margin: 0 0 0.4rem;
+  font-size: max(0.875rem, 12px);
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  color: var(--muted-foreground);
+}
+.story p {
+  margin: 0;
+  max-width: 34rem;
+  font-size: 1.125rem;
+  line-height: 1.4;
+  letter-spacing: -0.012em;
+  text-wrap: pretty;
+}
+.story ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1rem 2.5rem;
+  margin: 0.35rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.story li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border);
+}
+.story li b {
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.story li span {
+  font-size: max(0.9375rem, 12px);
+  line-height: 1.45;
+  color: var(--muted-foreground);
+  text-wrap: pretty;
+}
+.story-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  color: var(--foreground);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor, transparent 70%);
+  text-underline-offset: 0.2em;
+}
+.story-link svg {
+  width: 1rem;
+  height: 1rem;
+}
+/* What the client said, on the project page */
+.pq {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
+}
+.pq::before {
+  content: "\201C";
+}
+.pq::after {
+  content: "\201D";
+}
+.pq-by {
+  display: flex;
+  flex-direction: column;
+  margin-top: 1rem;
+  font-size: max(0.9375rem, 12px);
+  line-height: 1.4;
+}
+.pq-by b {
+  font-weight: 500;
+}
+.pq-by span {
+  color: var(--muted-foreground);
+}
+/* The way to /contact under the 404 and error text */
+.lost-help {
+  margin: 1.5rem 0 0;
+  font-size: max(0.9375rem, 12px);
+  color: var(--muted-foreground);
+}
+.lost-help a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  color: var(--foreground);
+  font-weight: 500;
+  text-decoration: none;
+}
+.lost-help a svg {
+  width: 0.95rem;
+  height: 0.95rem;
+  transition: transform 0.35s var(--ease);
+}
+.lost-help a:hover svg {
+  transform: translateX(0.15rem);
+}
+.lost-help a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 0.25rem;
+}
+
 /* ─── Split view (/work/[slug]) ──────────────────────────────────────────── */
 /* The project column, beside the work card. On phones it is simply the page. */
 .pdoc {
@@ -879,13 +1129,28 @@ html.pre .tile > * {
   gap: calc(var(--spacing) * 2.5);
 }
 /* wide: not compact */
-@media (orientation: landscape) and (min-width: 1201px), (orientation: landscape) and (min-width: 901px) and (min-height: 501px) {
+@media (orientation: landscape) and (min-width: 1201px) and (min-height: 33.01em), (orientation: landscape) and (min-width: 901px) and (min-height: 501px) and (min-height: 33.01em) {
   /* On ultrawide screens, or a window across two screens, the bento keeps its shape: at most
      2.2 times as wide as it is tall, centred on the page colour. 16:9 and 16:10 screens are
      below that, so they fill the window as before. */
   main[data-bento] {
     max-width: calc(100dvh * 2.2);
     margin-inline: auto;
+  }
+  /* Home: the cards are in reading order in the source (intro, work, contact, then Experience and
+     About), so they are placed here: intro over contact on the left, Experience and About in the
+     middle, the work on the right. */
+  #intro {
+    grid-area: 1 / 1;
+  }
+  #contact {
+    grid-area: 2 / 1;
+  }
+  #bg {
+    grid-area: 1 / 2 / span 2;
+  }
+  main > #wt {
+    grid-area: 1 / 3 / span 2;
   }
   .split > #wt {
     grid-column: 1;
@@ -917,9 +1182,16 @@ html.pre .tile > * {
   .pdoc > .tile {
     min-height: var(--home-row);
   }
+  /* Text cards on the one-screen home scroll inside themselves rather than cut text off, if a
+     large text setting makes them overflow. */
+  #intro,
+  #bg .tile {
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
 }
 /* compact */
-@media (max-width: 900px), (orientation: portrait), (max-width: 1200px) and (max-height: 500px) {
+@media (max-width: 900px), (orientation: portrait), (max-width: 1200px) and (max-height: 500px), (max-height: 33em) {
   .split #wt {
     display: none;
   }
@@ -949,7 +1221,13 @@ html.pre .tile > * {
   transition: transform 0.6s linear(0, 0.29 7%, 0.84 20%, 1.07 33%, 1.1 40%, 1.04 52%, 0.99 66%, 1);
 }
 /* The Paper shader fills the circle under the label; the plain fill shows until it starts. */
+@keyframes cta-fx-in {
+  from {
+    opacity: 0;
+  }
+}
 .cta-fx {
+  animation: cta-fx-in 0.6s ease-out;
   position: absolute;
   inset: 0;
   border-radius: 50%;
@@ -1060,6 +1338,18 @@ html.pre .tile > * {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
+/* On touch screens the button keeps its size but gets a 44px tap area. */
+@media (pointer: coarse) {
+  .snd {
+    position: relative;
+  }
+  .snd::after {
+    content: "";
+    position: absolute;
+    inset: min(0px, calc((2.5rem - 44px) / 2));
+    border-radius: 50%;
+  }
+}
 /* /contact */
 .say-xl {
   font-size: 4.6rem;
@@ -1074,7 +1364,7 @@ html.pre .tile > * {
   padding: 0 0.95rem 0 0.75rem;
   border-radius: 999px;
   background: var(--tray);
-  font-size: 0.9375rem;
+  font-size: max(0.9375rem, 12px);
   font-weight: 500;
   letter-spacing: -0.01em;
   color: var(--foreground);
@@ -1106,6 +1396,31 @@ html.pre .tile > * {
   display: flex;
   flex-direction: column;
   gap: 1.75rem;
+}
+/* What clients can hire you for, under the headline, with the email address as text */
+.ci-offer {
+  margin: -0.5rem 0 0;
+  max-width: 30rem;
+  font-size: 1rem;
+  line-height: 1.45;
+  letter-spacing: -0.008em;
+  color: var(--muted-foreground);
+  text-wrap: pretty;
+}
+.ci-offer a {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor, transparent 70%);
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color 0.2s;
+}
+.ci-offer a:hover {
+  text-decoration-color: currentColor;
+}
+.ci-offer a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 0.25rem;
 }
 /* ─── 404 and error pages (lost-page.tsx), laid out like /contact ────────── */
 /* The status code, large, fading out toward the headline under it */
@@ -1261,7 +1576,7 @@ html.pre .tile > * {
   flex-direction: column;
   gap: 0.1rem;
   margin-top: 0.75rem;
-  font-size: 0.875rem;
+  font-size: max(0.875rem, 12px);
   line-height: 1.3;
 }
 .q figcaption b {
@@ -1478,7 +1793,7 @@ html.pre .tile > * {
   background: none;
   box-shadow: none;
   font: inherit;
-  font-size: 0.9375rem;
+  font-size: max(0.9375rem, 12px);
   font-weight: 500;
   letter-spacing: -0.01em;
   color: var(--muted-foreground);
@@ -1587,7 +1902,7 @@ textarea.in {
   padding: 0 1.05rem;
   border-radius: 999px;
   background: var(--tray);
-  font-size: 0.9375rem;
+  font-size: max(0.9375rem, 12px);
   font-weight: 500;
   letter-spacing: -0.01em;
   color: var(--foreground);
@@ -1703,7 +2018,7 @@ textarea.in {
     transform: translateX(-1.75rem);
   }
 }
-.sq {
+.step-q {
   margin: 0;
   font-size: 2.25rem;
   font-weight: 600;
@@ -1829,7 +2144,7 @@ textarea.in {
   }
 }
 .lbl {
-  font-size: 0.8125rem;
+  font-size: max(0.8125rem, 12px);
   color: var(--muted-foreground);
   display: flex;
   justify-content: space-between;
@@ -1862,7 +2177,7 @@ textarea.in {
   line-height: 1.1;
 }
 .days button small {
-  font-size: 0.8125rem;
+  font-size: max(0.8125rem, 12px);
   color: var(--muted-foreground);
   transition: color 0.2s;
 }
@@ -1890,7 +2205,7 @@ textarea.in {
   text-align: left;
 }
 .slots button small {
-  font-size: 0.8125rem;
+  font-size: max(0.8125rem, 12px);
   font-weight: 400;
   letter-spacing: 0;
   color: var(--muted-foreground);
@@ -1922,7 +2237,7 @@ textarea.in {
 }
 .lnk {
   font: inherit;
-  font-size: 0.95rem;
+  font-size: max(0.95rem, 12px);
   color: var(--muted-foreground);
 }
 .lnk:hover {
@@ -1947,12 +2262,12 @@ textarea.in {
   font-weight: 500;
 }
 .toast-card [data-description] {
-  font-size: 0.95rem;
+  font-size: max(0.95rem, 12px);
   color: var(--muted-foreground);
 }
 
 /* ─── Compact: same cards, one column, desktop proportions kept ─────────── */
-@media (max-width: 900px), (orientation: portrait), (max-width: 1200px) and (max-height: 500px) {
+@media (max-width: 900px), (orientation: portrait), (max-width: 1200px) and (max-height: 500px), (max-height: 33em) {
   html {
     font-size: clamp(11.5px, 3.3vw, 15px);
   }
@@ -1970,16 +2285,18 @@ textarea.in {
     padding: 1.6rem 1.5rem;
     --sq: 1.5rem;
   }
+  /* Phones: who, the work, then a way to get in touch within about a screen and a half;
+     Experience and About after that. */
   #intro {
     order: 1;
   }
   #wt {
     order: 2;
   }
-  #bg {
+  #contact {
     order: 3;
   }
-  #contact {
+  #bg {
     order: 4;
   }
   /* small tiles stay square, the work tile stays two squares tall */
@@ -2013,7 +2330,7 @@ textarea.in {
     font-size: 1.4rem;
   }
   .lost-name span {
-    font-size: 0.9375rem;
+    font-size: max(0.9375rem, 12px);
   }
   .lost-art {
     width: 3.25rem;
@@ -2040,7 +2357,7 @@ textarea.in {
   #bg ol .grid {
     grid-template-columns: 5.5rem 1fr;
   }
-  /* project page: title, preview, overview, details, next */
+  /* project page: title, preview, case study, details, quote, next */
   #p-intro {
     order: 1;
     aspect-ratio: 1 / 1;
@@ -2056,11 +2373,14 @@ textarea.in {
   #p-details {
     order: 4;
   }
+  #p-quote {
+    order: 5;
+  }
   #p-details dl > div {
     grid-template-columns: 5.5rem 1fr;
   }
   #p-next {
-    order: 5;
+    order: 6;
     aspect-ratio: 1 / 1;
   }
   #p-intro h1 {
@@ -2084,7 +2404,7 @@ textarea.in {
 /* Home: the intro, Experience and About on the left; Selected work and Let's talk on the
    right, so the cards read down each column in the page's own order. Contact stacks its two
    cards at full width; a project page lays its cards out as it does beside the work card. */
-@media (min-width: 700px) and (max-width: 900px), (min-width: 700px) and (orientation: portrait), (min-width: 700px) and (max-width: 1200px) and (max-height: 500px) {
+@media (min-width: 700px) and (max-width: 900px), (min-width: 700px) and (orientation: portrait), (min-width: 700px) and (max-width: 1200px) and (max-height: 500px), (min-width: 700px) and (max-height: 33em) {
   html {
     font-size: clamp(15px, calc(7.6px + 0.9vw), 22px);
   }
@@ -2129,6 +2449,7 @@ textarea.in {
   }
   #p-intro,
   #p-preview,
+  #p-overview,
   #p-next {
     grid-column: 1 / -1;
   }

@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { JsonLd } from "@/components/json-ld";
 import { ProjectView } from "@/components/work/project-view";
 import { profile, work } from "@/content/site";
+import { share } from "@/lib/share";
 import { projectData } from "@/lib/structured-data";
 
 export function generateStaticParams() {
@@ -19,10 +20,16 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">): P
   const { slug } = await params;
   const p = work.find((x) => x.slug === slug);
   if (!p) return {};
+  const title = `${p.title} — ${profile.name}`;
+  const description = `${p.title}, ${p.kind.toLowerCase()} (${p.year}). ${p.summary}`;
   return {
-    title: `${p.title} — ${profile.name}`,
-    description: `${p.title}, ${p.kind.toLowerCase()} (${p.year}). ${p.summary}`,
+    title,
+    description,
     alternates: { canonical: `/work/${p.slug}` },
+    ...share(title, description, `/work/${p.slug}/`, {
+      url: `/share/work/${p.slug}.png`,
+      alt: `${p.title}: ${p.kind.toLowerCase()}, ${p.year}. ${p.summary}`,
+    }),
   };
 }
 
