@@ -586,11 +586,10 @@ html.intro .tile h1 > :nth-child(n + 5) {
     transform: scale(1.04);
   }
 }
-/* Contact and the project title card: a project's colour lights all four edges and fades in toward
+/* The project title card: the project's colour lights all four edges and fades in toward
    the middle, like Siri's edge glow. The colour fills the card; a blurred shape in the card's
    own colour over the middle leaves the soft band (a gradient would show where it starts). The
    middle breathes, so the band slowly swells and settles. */
-#contact-intro,
 #p-title {
   position: relative;
   isolation: isolate;
@@ -1697,8 +1696,6 @@ html.intro .tile h1 > :nth-child(n + 5) {
 /* Client quotes, one at a time: quiet and grey, so the headline leads.
    They share one cell, so the card doesn't jump between them. */
 .quotes {
-  /* a little darker than the usual grey: the start of each line sits on the card's glow */
-  --q-ink: color-mix(in oklab, var(--foreground) 68%, var(--background));
   display: flex;
   flex-direction: column;
   gap: 0.9rem;
@@ -1734,7 +1731,7 @@ html.intro .tile h1 > :nth-child(n + 5) {
   font-weight: 500;
   line-height: 1.38;
   letter-spacing: -0.015em;
-  color: var(--q-ink);
+  color: var(--muted-foreground);
   text-wrap: pretty;
 }
 .q figcaption {
@@ -1749,7 +1746,7 @@ html.intro .tile h1 > :nth-child(n + 5) {
   font-weight: 500;
 }
 .q figcaption span {
-  color: var(--q-ink);
+  color: var(--muted-foreground);
 }
 /* The page dots, then the play/pause button. */
 .q-ctrl {

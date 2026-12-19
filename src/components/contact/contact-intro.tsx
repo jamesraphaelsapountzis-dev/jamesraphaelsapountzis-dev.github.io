@@ -1,29 +1,21 @@
-"use client";
-
-import { useState } from "react";
 import { ArrowLeft } from "lucide-react";
 
 import { BentoLink } from "@/components/bento/bento-link";
-import { EdgeGlow } from "@/components/bento/edge-glow";
 import { Tile } from "@/components/bento/tile";
 import { contact, work } from "@/content/site";
 
-import { ClientQuotes, type QuotedProject } from "./client-quotes";
+import { ClientQuotes } from "./client-quotes";
 
 const HEADLINE = ["Let's", "build", "something."];
-const QUOTED = work.filter((p): p is QuotedProject => Boolean(p.quote));
+const QUOTED = work.flatMap(({ slug, quote }) => (quote ? [{ slug, quote }] : []));
 
 /**
  * Left card on /contact: a way back and the invitation at the top, what clients said at the
- * bottom. The card's edges glow in the colour of the project being quoted.
+ * bottom.
  */
 export function ContactIntro() {
-  const [at, setAt] = useState(0);
-
   return (
     <Tile id="contact-intro" className="justify-between">
-      {QUOTED.length > 0 && <EdgeGlow color={QUOTED[at].color} />}
-
       <div className="ci-top">
         <div className="head">
           <BentoLink href="/" className="back-link">
@@ -47,7 +39,7 @@ export function ContactIntro() {
         </p>
       </div>
 
-      {QUOTED.length > 0 && <ClientQuotes projects={QUOTED} at={at} onAt={setAt} />}
+      {QUOTED.length > 0 && <ClientQuotes projects={QUOTED} />}
     </Tile>
   );
 }

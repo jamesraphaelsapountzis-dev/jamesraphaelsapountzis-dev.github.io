@@ -6,7 +6,7 @@ import { Pause, Play } from "lucide-react";
 import type { Project } from "@/content/site";
 import { cue } from "@/lib/feedback";
 
-export type QuotedProject = Project & { quote: NonNullable<Project["quote"]> };
+type QuotedProject = { slug: string; quote: NonNullable<Project["quote"]> };
 
 /** How long each quote shows before the next one, in ms. */
 const DWELL = 7000;
@@ -25,16 +25,9 @@ const subscribeReduced = (onChange: () => void) => {
  * while a dot has keyboard focus and while the tab is hidden. With reduced motion they wait for
  * play. Page dots, a sideways swipe or the arrow keys on the dots switch them by hand.
  */
-export function ClientQuotes({
-  projects,
-  at,
-  onAt,
-}: {
-  projects: QuotedProject[];
-  at: number;
-  onAt: (i: number) => void;
-}) {
+export function ClientQuotes({ projects }: { projects: QuotedProject[] }) {
   const n = projects.length;
+  const [at, setAt] = useState(0);
   const reduced = useSyncExternalStore(
     subscribeReduced,
     () => matchMedia(REDUCE).matches,
@@ -70,14 +63,14 @@ export function ClientQuotes({
       easing: "linear",
       fill: "forwards",
     });
-    a.onfinish = () => onAt((at + 1) % n);
+    a.onfinish = () => setAt((at + 1) % n);
     timer.current = a;
     sync();
     return () => {
       a.cancel();
       timer.current = null;
     };
-  }, [playing, at, n, onAt]);
+  }, [playing, at, n]);
 
   useEffect(() => {
     const onVisibility = () => {
@@ -98,7 +91,7 @@ export function ClientQuotes({
     const next = (i + n) % n;
     if (next === at) return;
     cue("pick");
-    onAt(next);
+    setAt(next);
     if (focus) dots.current?.querySelectorAll("button")[next]?.focus();
   };
 
