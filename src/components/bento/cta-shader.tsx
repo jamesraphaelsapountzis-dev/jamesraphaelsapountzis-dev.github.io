@@ -3,8 +3,10 @@
 import dynamic from "next/dynamic";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
-/* Four of the project colours. The button stays dark in both themes so the glow shows. */
-const COLORS = ["#4f46e5", "#7c3aed", "#059669", "#c2410c"];
+/* Silver. The lights add up where they overlap, so these greys are dark: lighter ones turn the ring
+   solid white, and its edge disappears into the white card. The button stays dark in both themes so
+   the ring shows. */
+const COLORS = ["#5c5c5c", "#333333", "#4d4d4d", "#262626"];
 const CTA_BACK = "#171717"; // .cta's fill in globals.css, shown until the shader starts
 
 // The shader's code (about 33 KB) loads on its own, after the page has shown.
@@ -23,7 +25,7 @@ const isStill = () => matchMedia(REDUCE).matches;
 type Idle = Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
 
 /**
- * A slow glowing ring (Paper Shaders' Pulsing Border) around the "Let's talk" label. It starts
+ * A slow silver light (Paper Shaders' Pulsing Border) moving around the "Let's talk" label. It starts
  * once the page has loaded and the browser is idle, fading in over the button's dark fill, and
  * stops drawing whenever the button is off screen or its page is hidden.
  */
