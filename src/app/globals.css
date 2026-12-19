@@ -320,17 +320,6 @@ html.intro .tile h1 > :nth-child(n + 5) {
   text-wrap: pretty;
 }
 
-/* What clients can hire you for, under the About text */
-.offer {
-  margin: 0.75rem 0 0;
-  max-width: 30rem;
-  font-size: max(0.9375rem, 12px);
-  line-height: 1.45;
-  letter-spacing: -0.008em;
-  color: var(--muted-foreground);
-  text-wrap: pretty;
-}
-
 /* What you're looking for, under the intro headline */
 .status {
   margin: 0.9rem 0 0;
@@ -1504,7 +1493,7 @@ html.intro .tile h1 > :nth-child(n + 5) {
   flex-direction: column;
   gap: 1.75rem;
 }
-/* Under the headline: what clients can hire you for, with the email address as text; on a project
+/* Under the headline: how to get in touch, with the email address as text; on a project
    page, its summary */
 .ci-offer {
   margin: -0.5rem 0 0;
@@ -2622,17 +2611,6 @@ textarea.in {
   }
   .stats dd {
     font-size: 2.4rem;
-  }
-}
-
-/* The narrowest two-column screens, such as an iPad mini held upright: the About text is a little
-   smaller, so the links under it fit the card. */
-@media (min-width: 700px) and (max-width: 800px) {
-  #about .about {
-    font-size: 1.2rem;
-  }
-  #about .spec {
-    font-size: max(0.875rem, 12px);
   }
 }
 

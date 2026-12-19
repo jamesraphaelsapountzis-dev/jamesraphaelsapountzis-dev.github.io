@@ -6,7 +6,7 @@ export const profile = {
   headline: "Developer with a finance edge.",
   // One grey line under the headline: what you're looking for, and the facts recruiters screen on.
   // TODO: drafts. Add a start date ("Available from March 2027") and "UK right to work" if they apply.
-  status: ["Open to front-end roles and freelance work", "London", "6 years"],
+  status: ["Open to front-end roles", "London", "6 years"],
   avatar: "/avatar.jpg",
   // The site's own address, with no slash at the end. The sitemap, canonical links and structured
   // data are built from it. Change it here if you move the site to a domain of your own.
@@ -17,23 +17,17 @@ export const contact = {
   email: "hello@sapountzis.dev",
   timeZone: "Europe/London",
   city: "London",
+  // Under the contact page's headline, before the email address.
+  // TODO: only promise a reply time you can keep.
+  invite: "Have a role in mind? Send me a message or book a 30-minute call. I reply within one working day.",
   // Times offered for intro calls, in `timeZone`.
   slots: ["09:30", "11:00", "12:30", "14:00", "15:30", "17:00"],
 };
 
-// What clients can hire you for: on /contact under the headline, and in the About card.
-// TODO: drafts. Match the price to the budgets you take on, and only promise a reply time you can keep.
-export const offer = {
-  services: "Websites, web apps and dashboards for startups and small teams.",
-  price: "Most projects run £5–40k.",
-  reply: "I reply within one working day.",
-};
-
 // Optional choices on the contact form. They are added to the email.
 export const enquiry = {
-  needs: ["Website", "Web app", "Dashboard", "Design system", "Something else"],
-  budgets: ["Under £5k", "£5–15k", "£15–40k", "£40k+", "Not sure yet"],
-  timelines: ["As soon as possible", "In 1–3 months", "Later this year", "Just exploring"],
+  roles: ["Full-time role", "Contract role"],
+  other: "Something else",
   // On the Book a call tab.
   callOn: ["Google Meet", "Zoom", "Microsoft Teams"],
 };

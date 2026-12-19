@@ -110,7 +110,7 @@ export function ProjectView({ index }: { index: number }) {
         </div>
       </Tile>
 
-      {/* What the client said, and the way to start something similar, before the next project. */}
+      {/* What the client said, and a way to get in touch, before the next project. */}
       <Tile id="p-quote" aria-labelledby={`${p.slug}-quote`}>
         <div className="head">
           <h2 id={`${p.slug}-quote`}>{p.quote ? "What the client said" : "Work together"}</h2>
@@ -125,10 +125,10 @@ export function ProjectView({ index }: { index: number }) {
               </figcaption>
             </figure>
           ) : (
-            <p className="about m-0">Want something like this?</p>
+            <p className="about m-0">Want to know more about this one?</p>
           )}
           <BentoLink href="/contact/" className="pill mt-6 self-start">
-            Start a project
+            Get in touch
             <ArrowRight strokeWidth={2} aria-hidden="true" />
           </BentoLink>
         </div>

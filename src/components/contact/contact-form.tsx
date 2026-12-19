@@ -19,7 +19,7 @@ type Done = { title: string; text: string; href: string; details: string };
 
 /** The questions, one per step. The last step of each holds the fields and the send button. */
 const STEPS = {
-  msg: ["needs", "budget", "timeline", "you"],
+  msg: ["reason", "you"],
   book: ["day", "time", "you"],
 } as const;
 
@@ -29,9 +29,7 @@ const { email: EMAIL, timeZone: TZ, city } = contact;
 const SHOW_PICK_MS = 260;
 
 const EMPTY = {
-  needs: [] as string[],
-  budget: null as string | null,
-  timeline: null as string | null,
+  reason: null as string | null,
   via: null as string | null,
   name: "",
   email: "",
@@ -187,6 +185,7 @@ export function ContactForm() {
   const moved = useRef(false);
 
   const formOpen = view !== "done";
+  const aboutRole = ans.reason !== null && enquiry.roles.includes(ans.reason);
   const set = (patch: Partial<typeof EMPTY>) => setAns((a) => ({ ...a, ...patch }));
 
   // A slot in the visitor's own time, when it differs from the call's time zone. Days exist only in the browser.
@@ -278,18 +277,11 @@ export function ContactForm() {
     e.preventDefault();
     if (!validate(e.currentTarget, setInvalid)) return;
     const name = ans.name.trim();
-    const extra = [
-      ans.needs.length && `Needs: ${ans.needs.join(", ")}`,
-      ans.budget && `Budget: ${ans.budget}`,
-      ans.timeline && `Timeline: ${ans.timeline}`,
-    ]
-      .filter(Boolean)
-      .join("\n");
     finish({
       title: `Thanks, ${name.split(" ")[0]}.`,
       text: "Your message is ready. Send it from your email app to reach me.",
-      subject: `Project enquiry from ${name}`,
-      details: `${ans.msg.trim()}\n\n${extra ? `${extra}\n\n` : ""}— ${name} (${ans.email.trim()})`,
+      subject: `${aboutRole ? ans.reason : "Message"} from ${name}`,
+      details: `${ans.msg.trim()}\n\n— ${name} (${ans.email.trim()})`,
     });
   };
 
@@ -350,16 +342,6 @@ export function ContactForm() {
   const m = at.msg;
   const msgStep = STEPS.msg[m];
   const msgCount = STEPS.msg.length;
-  const pickOne = (key: "budget" | "timeline", o: string, to: number) => {
-    cue("pick");
-    set({ [key]: o });
-    go("msg", to, SHOW_PICK_MS);
-  };
-  const msgRecap: [string, number][] = [
-    [ans.needs.join(", "), 0],
-    [ans.budget ?? "", 1],
-    [ans.timeline ?? "", 2],
-  ];
 
   /* ─── Booking ─── */
   const b = at.book;
@@ -395,45 +377,30 @@ export function ContactForm() {
           <StepBar at={m} count={msgCount} />
 
           <div key={msgStep} className={cn("step", msgStep === "you" && "fill")} data-dir={dir || undefined}>
-            {msgStep === "needs" && (
+            {msgStep === "reason" && (
               <>
-                <Question id="q-needs" at={m} count={msgCount} title="What do you need?" hint="Pick any that fit." />
+                <Question id="q-reason" at={m} count={msgCount} title="What's it about?" hint="Pick the closest." />
                 <Options
-                  labelledBy="q-needs"
-                  options={enquiry.needs}
-                  isOn={(o) => ans.needs.includes(o)}
+                  labelledBy="q-reason"
+                  options={[...enquiry.roles, enquiry.other]}
+                  isOn={(o) => ans.reason === o}
                   onPick={(o) => {
                     cue("pick");
-                    set({ needs: ans.needs.includes(o) ? ans.needs.filter((x) => x !== o) : [...ans.needs, o] });
+                    set({ reason: o });
+                    go("msg", 1, SHOW_PICK_MS);
                   }}
                 />
-              </>
-            )}
-            {msgStep === "budget" && (
-              <>
-                <Question id="q-budget" at={m} count={msgCount} title="What's your budget?" hint="A rough range is fine." />
-                <Options labelledBy="q-budget" options={enquiry.budgets} isOn={(o) => ans.budget === o} onPick={(o) => pickOne("budget", o, 2)} />
-              </>
-            )}
-            {msgStep === "timeline" && (
-              <>
-                <Question id="q-timeline" at={m} count={msgCount} title="When would you like to start?" hint="Pick the closest." />
-                <Options labelledBy="q-timeline" options={enquiry.timelines} isOn={(o) => ans.timeline === o} onPick={(o) => pickOne("timeline", o, 3)} />
               </>
             )}
             {msgStep === "you" && (
               <>
                 <Question id="q-you" at={m} count={msgCount} title="How can I reach you?" />
-                {msgRecap.some(([v]) => v) && (
+                {ans.reason && (
                   <div className="recap">
-                    {msgRecap.map(([v, step]) =>
-                      v ? (
-                        <button key={step} type="button" onClick={() => go("msg", step)} aria-label={`Change: ${v}`}>
-                          {v}
-                          <Pencil strokeWidth={2} aria-hidden="true" />
-                        </button>
-                      ) : null,
-                    )}
+                    <button type="button" onClick={() => go("msg", 0)} aria-label={`Change: ${ans.reason}`}>
+                      {ans.reason}
+                      <Pencil strokeWidth={2} aria-hidden="true" />
+                    </button>
                   </div>
                 )}
                 <div className="grid gap-[0.9rem] min-[601px]:grid-cols-2">
@@ -448,7 +415,7 @@ export function ContactForm() {
                 </div>
                 <label className="flex flex-1 flex-col">
                   <span className="sr-only">Message</span>
-                  <Textarea className="in" name="msg" placeholder="What are you building?" required value={ans.msg} onChange={(e) => set({ msg: e.target.value })} aria-invalid={invalid["msg.msg"] || undefined} />
+                  <Textarea className="in" name="msg" placeholder={aboutRole ? "Tell me about the role" : "Your message"} required value={ans.msg} onChange={(e) => set({ msg: e.target.value })} aria-invalid={invalid["msg.msg"] || undefined} />
                 </label>
               </>
             )}
@@ -462,15 +429,15 @@ export function ContactForm() {
                 Send message
                 <ArrowRight strokeWidth={2} aria-hidden="true" />
               </button>
-            ) : (msgStep === "needs" ? ans.needs.length : ans[msgStep]) ? (
+            ) : ans.reason ? (
               <button key="next" type="button" className="pill" onClick={() => go("msg", m + 1)}>
                 Continue
                 <ArrowRight strokeWidth={2} aria-hidden="true" />
               </button>
             ) : (
-              // Nothing picked: the questions are optional. From the first, skip straight to the message.
-              <button key="skip" type="button" className="pill ghost" onClick={() => go("msg", msgStep === "needs" ? 3 : m + 1)}>
-                {msgStep === "needs" ? "Skip to message" : "Skip"}
+              // Nothing picked: the question is optional.
+              <button key="skip" type="button" className="pill ghost" onClick={() => go("msg", m + 1)}>
+                Skip to message
               </button>
             )}
           </div>
