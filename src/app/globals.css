@@ -511,6 +511,7 @@ html.intro .tile h1 > :nth-child(n + 5) {
 :root {
   --mix: white;
   --glow-k: 55%;
+  --glow-k-soft: 42%;
   --glow-l: 0;
 }
 /* Dark mode mixes toward a lifted black, so very dark project colours still read as colour */
@@ -518,12 +519,14 @@ html.intro .tile h1 > :nth-child(n + 5) {
   :root:not([data-theme="light"]) {
     --mix: rgb(24 24 24);
     --glow-k: 64%;
+    --glow-k-soft: 52%;
     --glow-l: 0.5;
   }
 }
 :root[data-theme="dark"] {
   --mix: rgb(24 24 24);
   --glow-k: 64%;
+  --glow-k-soft: 52%;
   --glow-l: 0.5;
 }
 /* Selected work: the current project's colour fills the bottom of the card, behind the preview,
@@ -733,17 +736,12 @@ html.intro .tile h1 > :nth-child(n + 5) {
   flex: 1 1 50%;
   perspective: 1200px;
   cursor: grab;
-  /* On touch screens, swiping up or down scrolls the page and a sideways swipe or a tap turns the
-     wheel (work-card.tsx). */
-  touch-action: pan-y pinch-zoom;
+  /* The wheel only shows where the page doesn't scroll, so a touch drag is all its own. */
+  touch-action: pinch-zoom;
   outline: none;
   user-select: none;
   -webkit-mask-image: linear-gradient(transparent, #000 24%, #000 76%, transparent);
   mask-image: linear-gradient(transparent, #000 24%, #000 76%, transparent);
-}
-/* The page fits the screen, so there's nothing to scroll: dragging up and down turns the wheel. */
-.drum[data-grab] {
-  touch-action: pinch-zoom;
 }
 .drum:active {
   cursor: grabbing;
@@ -831,6 +829,7 @@ html.intro .tile h1 > :nth-child(n + 5) {
   overflow: hidden;
   perspective: 1000px;
   background: var(--page);
+  touch-action: pinch-zoom;
   cursor: pointer;
 }
 .reel:active {
@@ -865,8 +864,6 @@ html.intro .tile h1 > :nth-child(n + 5) {
   flex-direction: column;
   min-height: 0;
   margin-top: 0.75rem;
-  /* The caption too: up and down scroll, sideways moves to another project. */
-  touch-action: pan-y pinch-zoom;
 }
 .wk .reel {
   flex: 1 1 0%;
@@ -895,6 +892,86 @@ html.intro .tile h1 > :nth-child(n + 5) {
 .wk:hover .cap[data-here] .cap-go svg,
 .cap[data-here]:focus-visible .cap-go svg {
   transform: rotate(-90deg) translateX(0.12rem);
+}
+
+/* ─── Work card: shelf ───────────────────────────────────────────────────── */
+/* Where the home page scrolls, the projects are a row of cards instead of the roller, with the
+   next one showing at the edge (work-shelf.tsx). The compact rules below switch between them. */
+.shelf {
+  display: none;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  margin-top: 1.1rem;
+}
+/* Runs to the card's edges (its side padding on compact layouts is 1.5rem), so the next project
+   is cut off by the card itself. */
+.shelf-track {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 0.75rem;
+  min-height: 0;
+  margin: 0 -1.5rem;
+  padding: 0 1.5rem;
+  scroll-padding-inline: 1.5rem;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.shelf-track::-webkit-scrollbar {
+  display: none;
+}
+.shelf-track > li {
+  display: flex;
+  flex: 0 0 84%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.shelf-track a {
+  display: flex;
+  flex: 1 1 0%;
+  flex-direction: column;
+  min-width: 0;
+  color: var(--foreground);
+  text-decoration: none;
+  border-radius: 0.75rem;
+  -webkit-tap-highlight-color: transparent;
+}
+.shelf-track a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+.shelf-track .stage {
+  flex: 1 0 auto;
+  aspect-ratio: 10 / 11;
+  transition: transform 0.45s var(--ease);
+}
+.shelf-track a:active .stage {
+  transform: scale(0.98);
+}
+.shelf-track b {
+  margin-top: 1rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+/* Sits on the glow, so it's darker than other grey text. */
+.shelf-track a > span {
+  margin-top: 0.2rem;
+  font-size: max(1rem, 13px);
+  font-weight: 500;
+  color: color-mix(in oklab, var(--foreground) 86%, transparent);
+}
+.shelf .q-dots {
+  flex: none;
+  justify-content: center;
+  margin: 0.6rem 0 -0.75rem;
+}
+.shelf .q-dots button:not([aria-current="true"])::before {
+  background: color-mix(in oklab, var(--foreground) 50%, transparent);
 }
 
 /* ─── Project page (/work/[slug]) ────────────────────────────────────────── */
@@ -2301,7 +2378,23 @@ textarea.in {
   #bg {
     order: 4;
   }
-  /* small tiles stay square, the work tile stays two squares tall */
+  /* The page scrolls here, so the projects are cards to swipe rather than a wheel. */
+  .drum,
+  .wk {
+    display: none;
+  }
+  .shelf {
+    display: flex;
+  }
+  /* The names sit on the glow here, so it's a little softer, and it starts behind the cards to
+     leave the heading on the plain card. */
+  .wt-glow {
+    --glow-k: var(--glow-k-soft);
+  }
+  .wt-glow::before {
+    top: calc(var(--wk-t, 4rem) + 1.5rem);
+  }
+  /* small tiles stay square; the work tile is as tall as its cards */
   #intro,
   #contact,
   #bg .tile {
@@ -2347,14 +2440,8 @@ textarea.in {
   .say-xl {
     font-size: clamp(3rem, 13vw, 4.6rem);
   }
-  #wt {
-    aspect-ratio: 1 / 2;
-  }
   #intro h1 {
     font-size: clamp(2.5rem, 11vw, 3.6rem);
-  }
-  .face .t {
-    font-size: 1.9rem;
   }
   #bg ol .grid {
     grid-template-columns: 5.5rem 1fr;
@@ -2430,6 +2517,9 @@ textarea.in {
   #wt {
     grid-column: 2;
     grid-row: 1 / span 2;
+    /* Two squares tall (a column is half the window, less the gutters), or taller to meet the
+       cards beside it. */
+    min-height: calc(100vw - 1.875rem);
   }
   #contact {
     grid-column: 2;
@@ -2495,9 +2585,30 @@ textarea.in {
     grid-template-rows: repeat(3, minmax(0, 1fr));
   }
   #intro,
-  #wt,
   #contact {
     aspect-ratio: auto;
+  }
+  #wt {
+    min-height: 0;
+  }
+  /* Home doesn't scroll here, so the wheel is back. */
+  .drum {
+    display: block;
+  }
+  .wk {
+    display: flex;
+  }
+  .shelf {
+    display: none;
+  }
+  .wt-glow {
+    --glow-k: inherit;
+  }
+  .wt-glow::before {
+    top: calc(var(--wk-t, 55%) - 1.5rem);
+  }
+  .face .t {
+    font-size: 1.9rem;
   }
   main:has(> #contact-intro),
   main:has(> #lost-intro) {

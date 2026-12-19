@@ -11,6 +11,7 @@ import { nav, wheelPos } from "@/lib/work-nav";
 import { shownDoc } from "./bento-motion";
 import { goTo } from "./view-link";
 import { ProjectMock } from "./work-mocks";
+import { WorkShelf } from "./work-shelf";
 import { Tile } from "./tile";
 
 const N = work.length;
@@ -26,10 +27,8 @@ const wrap = (i: number, from: number) => {
  * previews turn on a matching reel underneath, with the project's title and type
  * in a glass caption on it, like the Next project card. Scroll, drag, arrow keys or click.
  * Clicking the centred title, the preview or the caption, or pressing Enter, opens the project.
- *
- * On touch screens a sideways swipe on the titles or the preview moves one project at a time, and
- * swiping up or down scrolls the page. Only where the page doesn't scroll (the one-screen layouts)
- * does dragging the titles up and down turn the wheel.
+ * Where the home page scrolls (phones, short windows), CSS swaps the roller for the cards in
+ * `WorkShelf`, so nothing here competes with the page for a swipe.
  *
  * In the project view (`mode="project"`) the same card sits on the left of the split. There the
  * wheel turns only by drag, click or arrow keys, never by scrolling, so reading can't change
@@ -58,7 +57,6 @@ export function WorkCard({ mode = "home", open = 0 }: { mode?: "home" | "project
   useEffect(() => {
     const drum = drumRef.current!;
     const reel = reelRef.current!;
-    const wk = wkRef.current!;
     const cyl = cylRef.current!;
     const rcyl = rcylRef.current!;
     const faces = [...cyl.children] as HTMLElement[];
@@ -67,16 +65,10 @@ export function WorkCard({ mode = "home", open = 0 }: { mode?: "home" | "project
 
     const project = mode === "project";
     let r = project ? open : wheelPos.get(), target = r, vel = 0, raf = 0;
-    let rh = 60, R = 150, step = 0.4, RR = 200, RX = 300, shown = -1;
+    let rh = 60, R = 150, step = 0.4, RR = 200, shown = -1;
     let switchTimer: ReturnType<typeof setTimeout> | undefined;
     // Pointer state, read by the switch timer below.
-    let sx = 0, sy = 0, sr = 0, st = 0, last = 0, lt = 0, v = 0, moved = 0, down = false;
-    // What the pointer is doing: turning the wheel up and down, swiping it sideways, or nothing
-    // ("": a touch that hasn't picked a direction yet; "page": the browser's to scroll).
-    let axis: "" | "x" | "y" | "page" = "";
-    // The preview reel turns sideways after a swipe, so it follows the finger; otherwise it turns
-    // with the titles.
-    let side = false;
+    let sy = 0, sr = 0, ly = 0, lt = 0, v = 0, moved = 0, down = false;
 
     const switchTo = (i: number) => {
       asked.current = i;
@@ -106,7 +98,7 @@ export function WorkCard({ mode = "home", open = 0 }: { mode?: "home" | "project
       rfaces.forEach((f, i) => {
         const d = wrap(i, r), a = (d * Math.PI) / 3;
         f.style.visibility = Math.abs(d) < 1.5 ? "visible" : "hidden";
-        f.style.transform = side ? `rotateY(${a}rad) translateZ(${RX}px)` : `rotateX(${-a}rad) translateZ(${RR}px)`;
+        f.style.transform = `rotateX(${-a}rad) translateZ(${RR}px)`;
         f.style.setProperty("--sh", String(Math.min(0.55, Math.abs(d) * 0.6)));
       });
       const cur = ((Math.round(r) % N) + N) % N;
@@ -126,33 +118,26 @@ export function WorkCard({ mode = "home", open = 0 }: { mode?: "home" | "project
       shownDoc()?.scrollTo({ top: 0, behavior: "smooth" });
     };
 
-    // Change the way the reel turns. Only at rest, when both ways look the same.
-    const turnSideways = (s: boolean) => {
-      if (side === s || Math.abs(r - Math.round(r)) > 0.01) return;
-      side = s;
-      rcyl.style.transform = `translateZ(${side ? -RX : -RR}px)`;
-      draw();
-    };
-
-    // Up and down belong to the page wherever it scrolls; CSS reads this for `touch-action`.
-    const pageScrolls = () => {
-      const page = document.documentElement;
-      return page.scrollHeight > page.clientHeight + 1;
-    };
-    const claim = () => drum.toggleAttribute("data-grab", !pageScrolls());
-
+    let seen = true;
     const layout = () => {
+      // Hidden while the shelf shows; when the roller comes back, it's on the shelf's project.
+      if (!drum.clientHeight) {
+        seen = false;
+        return;
+      }
+      if (!seen) {
+        seen = true;
+        if (!project) r = target = shown = wheelPos.get();
+      }
       const fs = parseFloat(getComputedStyle(document.documentElement).fontSize);
       rh = fs * 4.4;
       drum.style.setProperty("--rh", `${rh}px`);
       R = (drum.clientHeight / 2) * 0.95;
       step = 2 * Math.atan(rh / 2 / R);
       RR = reel.clientHeight / 2 / Math.tan(Math.PI / 6);
-      RX = reel.clientWidth / 2 / Math.tan(Math.PI / 6);
       cyl.style.transform = `translateZ(${-R}px)`;
-      rcyl.style.transform = `translateZ(${side ? -RX : -RR}px)`;
+      rcyl.style.transform = `translateZ(${-RR}px)`;
       draw();
-      claim();
     };
 
     // Spring toward the target index.
@@ -179,7 +164,6 @@ export function WorkCard({ mode = "home", open = 0 }: { mode?: "home" | "project
       if (!raf) raf = requestAnimationFrame(spin);
     };
     const to = (i: number) => {
-      turnSideways(false);
       target = Math.round(target) + wrap(i, Math.round(target));
       go();
     };
@@ -189,7 +173,6 @@ export function WorkCard({ mode = "home", open = 0 }: { mode?: "home" | "project
       e.preventDefault();
       const k = e.deltaMode === 1 ? 33 : 1;
       if (project) return void shownDoc()?.scrollBy({ top: e.deltaY * k, behavior: "instant" });
-      turnSideways(false);
       target += (e.deltaY * k) / 110;
       clearTimeout(wheelTimer);
       wheelTimer = setTimeout(() => {
@@ -203,55 +186,24 @@ export function WorkCard({ mode = "home", open = 0 }: { mode?: "home" | "project
       moved = 0;
       // Middle and right clicks, and modified clicks, are left to the titles' links (new tab, menu).
       if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      const touch = e.pointerType === "touch";
-      if (touch ? !e.isPrimary : (e.target as Element).closest(".cap")) return;
       down = true;
-      axis = touch ? "" : "y";
-      sx = e.clientX;
-      sy = last = e.clientY;
+      sy = ly = e.clientY;
       lt = performance.now();
       sr = r;
-      st = target;
       v = 0;
-      // Touches are captured already; capturing here would take the caption's tap from its link.
-      if (!touch) {
-        (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-        turnSideways(false);
-      }
+      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
       cancelAnimationFrame(raf);
       raf = 0;
       vel = 0;
     };
     const onMove = (e: PointerEvent) => {
-      if (!down || axis === "page") return;
-      if (!axis) {
-        // A touch: wait until it clearly goes one way, so scrolling past never nudges the wheel.
-        const dx = Math.abs(e.clientX - sx), dy = Math.abs(e.clientY - sy);
-        if (Math.max(dx, dy) < 8) return;
-        moved = Math.max(dx, dy);
-        axis = dx > dy ? "x" : drum.hasAttribute("data-grab") && e.currentTarget === drum ? "y" : "page";
-        if (axis === "page") return;
-        turnSideways(axis === "x");
-        // Track from here, so the wheel doesn't jump by the distance it took to decide.
-        sx = e.clientX;
-        sy = e.clientY;
-        last = axis === "x" ? sx : sy;
-        lt = performance.now();
-        return;
-      }
-      const at = axis === "x" ? e.clientX : e.clientY;
+      if (!down) return;
       const t = performance.now();
-      v = (at - last) / Math.max(1, t - lt);
-      last = at;
+      v = (e.clientY - ly) / Math.max(1, t - lt);
+      ly = e.clientY;
       lt = t;
-      if (axis === "x") {
-        // The preview stays under the finger: its own width is one project, and one is the most a swipe moves.
-        const from = Math.round(sr);
-        r = target = Math.min(from + 1, Math.max(from - 1, sr - (at - sx) / reel.clientWidth));
-      } else {
-        moved = Math.max(moved, Math.abs(at - sy));
-        r = target = sr - (at - sy) / rh;
-      }
+      moved = Math.max(moved, Math.abs(e.clientY - sy));
+      r = target = sr - (e.clientY - sy) / rh;
       draw();
     };
     const onUp = (e: PointerEvent) => {
@@ -266,28 +218,19 @@ export function WorkCard({ mode = "home", open = 0 }: { mode?: "home" | "project
           return;
         }
       }
-      if (axis === "x") {
-        // A quarter of the way, or a flick that would carry it there, moves on; less springs back.
-        const from = Math.round(sr), w = reel.clientWidth;
-        if (performance.now() - lt > 80) v = 0;
-        const off = r - from - (v * 140) / w;
-        target = from + (off > 0.25 ? 1 : off < -0.25 ? -1 : 0);
-        vel = (-v * 16) / w;
-      } else if (axis === "y") target = Math.round(r - (v * 140) / rh);
-      else target = Math.round(st);
+      target = Math.round(r - (v * 140) / rh);
       go();
     };
-    // The browser took the touch over to scroll the page: no tap, and the wheel carries on as it was.
+    // The browser took the touch over, to zoom: no tap, and the wheel settles where it was.
     const onCancel = () => {
       if (!down) return;
       down = false;
-      target = Math.round(st);
+      target = Math.round(sr);
       go();
     };
-    // A tap on the preview opens the project; a drag only turns the reel. The caption is a link
-    // and opens it itself.
-    const onPreviewClick = (e: MouseEvent) => {
-      if (moved < 5 && !(e.target as Element).closest(".cap")) openShown();
+    // A tap on the preview opens the project; a drag only turns the reel.
+    const onReelClick = () => {
+      if (moved < 5) openShown();
     };
     // The titles are real links (for new tabs and for search engines), but a plain click is the wheel's.
     const onDrumClick = (e: MouseEvent) => {
@@ -297,7 +240,6 @@ export function WorkCard({ mode = "home", open = 0 }: { mode?: "home" | "project
       const m = ({ ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 } as Record<string, number>)[e.key];
       if (m) {
         e.preventDefault();
-        turnSideways(false);
         target = Math.round(target) + m;
         go();
       }
@@ -311,10 +253,8 @@ export function WorkCard({ mode = "home", open = 0 }: { mode?: "home" | "project
       }
     };
 
-    drum.addEventListener("wheel", onWheel, { passive: false });
-    reel.addEventListener("wheel", onWheel, { passive: false });
-    // The preview with its caption, so a swipe that starts on the caption works too.
-    for (const el of [drum, wk]) {
+    for (const el of [drum, reel]) {
+      el.addEventListener("wheel", onWheel, { passive: false });
       el.addEventListener("pointerdown", onDown);
       el.addEventListener("pointermove", onMove);
       el.addEventListener("pointerup", onUp);
@@ -322,24 +262,19 @@ export function WorkCard({ mode = "home", open = 0 }: { mode?: "home" | "project
     }
     drum.addEventListener("keydown", onKey);
     drum.addEventListener("click", onDrumClick);
-    wk.addEventListener("click", onPreviewClick);
+    reel.addEventListener("click", onReelClick);
     api.current = { to, open: openShown };
     const ro = new ResizeObserver(layout);
     ro.observe(drum);
     layout();
-    const pageSize = new ResizeObserver(claim);
-    pageSize.observe(document.documentElement);
-    pageSize.observe(document.body);
 
     return () => {
       cancelAnimationFrame(raf);
       clearTimeout(wheelTimer);
       clearTimeout(switchTimer);
       ro.disconnect();
-      pageSize.disconnect();
-      drum.removeEventListener("wheel", onWheel);
-      reel.removeEventListener("wheel", onWheel);
-      for (const el of [drum, wk]) {
+      for (const el of [drum, reel]) {
+        el.removeEventListener("wheel", onWheel);
         el.removeEventListener("pointerdown", onDown);
         el.removeEventListener("pointermove", onMove);
         el.removeEventListener("pointerup", onUp);
@@ -347,7 +282,7 @@ export function WorkCard({ mode = "home", open = 0 }: { mode?: "home" | "project
       }
       drum.removeEventListener("keydown", onKey);
       drum.removeEventListener("click", onDrumClick);
-      wk.removeEventListener("click", onPreviewClick);
+      reel.removeEventListener("click", onReelClick);
     };
     // Set up once per showing; `open` is read through openIdx after that.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -356,10 +291,14 @@ export function WorkCard({ mode = "home", open = 0 }: { mode?: "home" | "project
   // The glow fades out just above the preview: tell it where the preview starts.
   useEffect(() => {
     const glow = glowRef.current!;
-    const wk = wkRef.current!;
-    const place = () => glow.style.setProperty("--wk-t", `${wk.offsetTop}px`);
+    // The roller's preview, or the shelf where that shows instead.
+    const previews = [wkRef.current!, ...glow.parentElement!.querySelectorAll<HTMLElement>(".shelf")];
+    const place = () => {
+      const top = previews.find((el) => el.offsetHeight)?.offsetTop;
+      if (top) glow.style.setProperty("--wk-t", `${top}px`);
+    };
     const ro = new ResizeObserver(place);
-    ro.observe(wk);
+    for (const el of previews) ro.observe(el);
     ro.observe(glow);
     place();
     return () => ro.disconnect();
@@ -468,6 +407,8 @@ export function WorkCard({ mode = "home", open = 0 }: { mode?: "home" | "project
           </span>
         </Link>
       </div>
+
+      {mode === "home" && <WorkShelf current={current} onCurrent={setCurrent} labelledBy={`${uid}-title`} />}
     </Tile>
   );
 }
