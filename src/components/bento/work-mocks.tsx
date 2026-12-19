@@ -82,7 +82,7 @@ function PhoneMock() {
     <div className="phone">
       <Ln w={40} />
       <span style={{ fontSize: ".85rem", fontWeight: 600, letterSpacing: "-.02em" }}>Today</span>
-      {[0, 1, 2, 3].map((i) => (
+      {Array.from({ length: 12 }, (_, i) => (
         <div key={i} className="bx" style={{ flexDirection: "row", alignItems: "center", gap: ".5rem" }}>
           <i
             style={{

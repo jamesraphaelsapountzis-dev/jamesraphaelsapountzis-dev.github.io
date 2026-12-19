@@ -8,10 +8,10 @@ import { ProjectDoc } from "./project-doc";
 import { ProjectStage } from "./project-stage";
 
 /**
- * One project, as the right-hand column of the split view (the work layout puts its title card
- * beside it): preview with results, the case study, details, and what the client said with a way
- * to get in touch, top to bottom. On phones the next project comes after that; beside the column,
- * the title card has it.
+ * One project, as the right-hand side of the split view (the work layout puts its title card
+ * beside it): the preview with its results fills the window, then the case study beside the
+ * details and what the client said, with a way to get in touch. Where the page scrolls instead,
+ * the next project comes last; beside the title card, that card has it.
  */
 export function ProjectView({ index }: { index: number }) {
   const p = work[index];
@@ -26,7 +26,7 @@ export function ProjectView({ index }: { index: number }) {
 
   return (
     <ProjectDoc slug={p.slug} index={index}>
-      <Tile id="p-preview" className="col-span-2" aria-labelledby={`${p.slug}-preview`}>
+      <Tile id="p-preview" aria-labelledby={`${p.slug}-preview`}>
         <div className="head">
           <h2 id={`${p.slug}-preview`}>Preview</h2>
         </div>
@@ -44,7 +44,7 @@ export function ProjectView({ index }: { index: number }) {
       </Tile>
 
       {/* The case study: what was wrong, your part, the decisions and what they cost, what changed. */}
-      <Tile id="p-overview" className="col-span-2" aria-labelledby={`${p.slug}-story`}>
+      <Tile id="p-overview" aria-labelledby={`${p.slug}-story`}>
         <div className="head">
           <h2 id={`${p.slug}-story`}>Case study</h2>
         </div>
@@ -134,7 +134,7 @@ export function ProjectView({ index }: { index: number }) {
         </div>
       </Tile>
 
-      <Tile id="p-next" className="col-span-2" aria-labelledby={`${p.slug}-next`}>
+      <Tile id="p-next" aria-labelledby={`${p.slug}-next`}>
         <div className="head">
           <h2 id={`${p.slug}-next`}>Next project</h2>
         </div>
