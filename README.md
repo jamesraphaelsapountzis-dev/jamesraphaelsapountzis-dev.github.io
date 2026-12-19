@@ -55,6 +55,7 @@ Building on Windows writes some page-data files into nested folders (`__next.con
 | `src/components/ui/` | shadcn/ui components (Button, Input, Textarea, Tabs, Kbd, Sonner). |
 | `src/hooks/use-squircle.ts` | Apple continuous corners, painted as SVG so every browser shows the same shape. |
 | `src/hooks/use-magnetic.ts` | Magnetic hover: the "Let's talk" button drifts toward the mouse and its arrow follows further. Mouse only. |
+| `src/lib/wheel-step.ts` | Turns mouse wheel and trackpad scrolling into single steps, so one scroll on the Selected work wheel moves one project. |
 | `src/lib/work-nav.ts` | State the views share: where the visitor came from (to pick a transition) and which project the wheels are on. |
 | `src/lib/spring.ts` | Apple-style spring (response + bounce) turned into a CSS `linear()` easing. |
 | `src/lib/feedback.ts` | Sound and haptic cues (`cue("turn")` and so on) and the visitor's sound setting. Swap a sound here by name. |

@@ -7,6 +7,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { work } from "@/content/site";
 import { useSquircle } from "@/hooks/use-squircle";
 import { cue } from "@/lib/feedback";
+import { wheelStepper } from "@/lib/wheel-step";
 import { wheelPos } from "@/lib/work-nav";
 import { goTo } from "./view-link";
 import { ProjectMock } from "./work-mocks";
@@ -132,16 +133,13 @@ export function WorkCard() {
       go();
     };
 
-    let wheelTimer: ReturnType<typeof setTimeout> | undefined;
+    // One scroll turns to the next project, however far it scrolls.
+    const stepOf = wheelStepper();
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
-      const k = e.deltaMode === 1 ? 33 : 1;
-      target += (e.deltaY * k) / 110;
-      clearTimeout(wheelTimer);
-      wheelTimer = setTimeout(() => {
-        target = Math.round(target);
-        go();
-      }, 110);
+      const m = stepOf(e);
+      if (!m || down) return;
+      target = Math.round(target) + m;
       go();
     };
 
@@ -232,7 +230,6 @@ export function WorkCard() {
 
     return () => {
       cancelAnimationFrame(raf);
-      clearTimeout(wheelTimer);
       ro.disconnect();
       for (const el of [drum, reel]) {
         el.removeEventListener("wheel", onWheel);
