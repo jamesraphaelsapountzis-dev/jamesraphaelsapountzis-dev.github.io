@@ -499,6 +499,7 @@ html.intro .tile h1 > :nth-child(n + 5) {
   --mix: white;
   --glow-k: 55%;
   --glow-k-soft: 42%;
+  --glow-pale: 85%;
   --glow-l: 0;
 }
 /* Dark mode mixes toward a lifted black, so very dark project colours still read as colour */
@@ -507,6 +508,7 @@ html.intro .tile h1 > :nth-child(n + 5) {
     --mix: rgb(24 24 24);
     --glow-k: 64%;
     --glow-k-soft: 52%;
+    --glow-pale: 60%;
     --glow-l: 0.5;
   }
 }
@@ -514,6 +516,7 @@ html.intro .tile h1 > :nth-child(n + 5) {
   --mix: rgb(24 24 24);
   --glow-k: 64%;
   --glow-k-soft: 52%;
+  --glow-pale: 60%;
   --glow-l: 0.5;
 }
 /* Selected work: the current project's colour fills the bottom of the card, behind the preview,
@@ -532,8 +535,11 @@ html.intro .tile h1 > :nth-child(n + 5) {
   /* Above the other cards while it slides between home and the split view */
   z-index: 1;
 }
-.wt-glow {
+.wt-glow,
+.art-glow {
   --glow-c: var(--glow);
+}
+.wt-glow {
   position: absolute;
   inset: 0;
   z-index: -1;
@@ -544,7 +550,8 @@ html.intro .tile h1 > :nth-child(n + 5) {
 /* In dark mode a very dark project colour would only darken the card, so lift its lightness
    (--glow-l is 0 in light mode, which leaves the colour as it is). */
 @supports (color: oklch(from red max(l, 0.5) c h)) {
-  .wt-glow {
+  .wt-glow,
+  .art-glow {
     --glow-c: oklch(from var(--glow) max(l, var(--glow-l)) c h);
   }
 }
@@ -582,11 +589,52 @@ html.intro .tile h1 > :nth-child(n + 5) {
     radial-gradient(60% 55% at 72% 28%, color-mix(in oklab, var(--c) 46%, var(--mix)) 0%, transparent 70%),
     color-mix(in oklab, var(--c) 32%, var(--mix));
 }
-/* The slow shader light behind the big preview on project pages (project-stage.tsx) */
-.art-fx {
+/* The big preview on a project page: the light of the Selected work card, over the whole card. The
+   project's colour fills it, as it does behind the preview on home, and a pale light, like the plain
+   card that colour fades into there, travels around it. A deeper one goes the other way at its own
+   pace, so the pattern keeps changing. They keep to the edges, because the project's window covers
+   the middle. Each is blurred once and then only rotates. */
+.art-glow {
   position: absolute;
   inset: 0;
+  overflow: hidden;
+  --glow-fill: color-mix(in oklab, var(--glow-c) var(--glow-k), transparent);
+  background: linear-gradient(var(--glow-fill), var(--glow-fill)), var(--background);
   pointer-events: none;
+}
+.art-glow i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  /* Wide enough to reach the corners at every angle */
+  width: max(150cqw, 150cqh);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  will-change: transform;
+  animation: art-turn 32s linear infinite;
+}
+.art-glow i::before {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(5.5rem);
+}
+.art-glow i:nth-child(1)::before {
+  inset: -4% 48% 48% -4%;
+  background: color-mix(in oklab, var(--background) var(--glow-pale), transparent);
+}
+.art-glow i:nth-child(2) {
+  animation-duration: 46s;
+  animation-direction: reverse;
+}
+.art-glow i:nth-child(2)::before {
+  inset: 50% 0 0 50%;
+  background: var(--glow-fill);
+}
+@keyframes art-turn {
+  to {
+    transform: rotate(1turn);
+  }
 }
 
 /* ─── Preview captions ───────────────────────────────────────────────────── */
