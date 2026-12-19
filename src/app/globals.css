@@ -2625,6 +2625,17 @@ textarea.in {
   }
 }
 
+/* The narrowest two-column screens, such as an iPad mini held upright: the About text is a little
+   smaller, so the links under it fit the card. */
+@media (min-width: 700px) and (max-width: 800px) {
+  #about .about {
+    font-size: 1.2rem;
+  }
+  #about .spec {
+    font-size: max(0.875rem, 12px);
+  }
+}
+
 /* Upright screens 720px wide and up, from iPads to monitors turned on their side, are tall enough for the home page to fit one screen, as it does on a desktop. */
 @media (min-width: 720px) and (orientation: portrait) and (min-height: 1100px) {
   main {
