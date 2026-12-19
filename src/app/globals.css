@@ -733,16 +733,17 @@ html.intro .tile h1 > :nth-child(n + 5) {
   flex: 1 1 50%;
   perspective: 1200px;
   cursor: grab;
-  /* On touch screens a swipe over the wheel scrolls the page; only a drag that starts on the
-     centred project turns it. A tap on another title still turns to it. */
-  touch-action: pan-y;
+  /* On touch screens, swiping up or down scrolls the page and a sideways swipe or a tap turns the
+     wheel (work-card.tsx). */
+  touch-action: pan-y pinch-zoom;
   outline: none;
   user-select: none;
   -webkit-mask-image: linear-gradient(transparent, #000 24%, #000 76%, transparent);
   mask-image: linear-gradient(transparent, #000 24%, #000 76%, transparent);
 }
-.drum .face[aria-selected="true"] {
-  touch-action: none;
+/* The page fits the screen, so there's nothing to scroll: dragging up and down turns the wheel. */
+.drum[data-grab] {
+  touch-action: pinch-zoom;
 }
 .drum:active {
   cursor: grabbing;
@@ -830,7 +831,6 @@ html.intro .tile h1 > :nth-child(n + 5) {
   overflow: hidden;
   perspective: 1000px;
   background: var(--page);
-  touch-action: pan-y;
   cursor: pointer;
 }
 .reel:active {
@@ -865,6 +865,8 @@ html.intro .tile h1 > :nth-child(n + 5) {
   flex-direction: column;
   min-height: 0;
   margin-top: 0.75rem;
+  /* The caption too: up and down scroll, sideways moves to another project. */
+  touch-action: pan-y pinch-zoom;
 }
 .wk .reel {
   flex: 1 1 0%;
