@@ -7,8 +7,8 @@ import { nav } from "@/lib/work-nav";
  * Moving between pages (home, a project, contact): every card on screen deflates into a bubble,
  * the clicked card last, then the new page's cards inflate from bubbles in reading order, as on
  * first load. Cards further down a scrolling page inflate as they come into view. Switching
- * project in the split view leaves both cards where they are: the text fades out and the new
- * project's rises in, while the display fades from one to the other (project-display.tsx).
+ * project in the split view leaves the title card in place: its text and the project column fade
+ * out, and the new ones rise in.
  * With reduced motion, every change is a short crossfade.
  *
  * Leaving functions play and resolve; the caller then navigates. Arriving functions run in the
@@ -23,15 +23,14 @@ const ease = "cubic-bezier(.55,0,.75,.4)"; // ease-in: leave quickly, out of the
 /** The grid on screen; Next keeps visited pages mounted but hidden for an instant back. */
 const shownMain = () =>
   [...document.querySelectorAll<HTMLElement>("main[data-bento]")].find((m) => m.checkVisibility());
-/** The project details on screen. Each project page has its own, kept hidden once visited. */
+/** The project column on screen. Each project page has its own, kept hidden once visited. */
 export const shownDoc = (scope: ParentNode = document) =>
   [...scope.querySelectorAll<HTMLElement>("article.pdoc")].find((a) => a.checkVisibility());
-/** What scrolls in the project details, where they scroll inside their card. */
-export const scrollerOf = (doc: HTMLElement) => doc.querySelector<HTMLElement>(".pd-scroll") ?? doc;
-export const shownScroller = () => {
-  const doc = shownDoc();
-  return doc && scrollerOf(doc);
-};
+/** The title card beside a project column. It stays from project to project. */
+const titleOf = (doc: HTMLElement) => doc.closest("main")?.querySelector<HTMLElement>("#p-title");
+const swapsOf = (card: HTMLElement | null | undefined) => [
+  ...(card?.querySelectorAll<HTMLElement>("[data-swap]") ?? []),
+];
 
 const tilesOf = (scope: ParentNode) => [...scope.querySelectorAll<HTMLElement>(".tile")];
 const onScreen = (el: HTMLElement) => {
@@ -113,15 +112,17 @@ export function playBentoExit(last?: HTMLElement | null): Promise<void> {
   return Promise.all(runs).then(() => undefined);
 }
 
-/** What changes between projects: everything in the details card except its top row. */
-const switching = (doc: HTMLElement) => [...doc.querySelectorAll<HTMLElement>(".tile > :not(.head)")];
-
-/** Project → another project: the text fades out, and the new project's rises in. */
+/** Project → another project: the column and the title card's text fade out, the new ones rise in. */
 export function leaveForSwitch(): Promise<void> {
   const doc = shownDoc();
   if (!doc || reduced() || !canAnimate()) return Promise.resolve();
-  const runs = switching(doc).map(
-    (el) => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, easing: "ease-in", fill: "forwards" }).finished,
+  const runs = [doc, ...swapsOf(titleOf(doc))].map(
+    (el) =>
+      el.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-0.5rem)" }], {
+        duration: 150,
+        easing: "ease-in",
+        fill: "forwards",
+      }).finished,
   );
   return Promise.all(runs).then(() => undefined);
 }
@@ -209,18 +210,26 @@ export function enterTiles(scope: HTMLElement, { offScreenOnly = false } = {}): 
 /** Another project arriving in the split view (or on a phone, from Next project). */
 export function arriveSwitch(doc: HTMLElement) {
   scrollTo(0, 0);
-  scrollerOf(doc).scrollTop = 0;
-  refocus(doc.querySelector<HTMLElement>("h1"));
+  doc.scrollTop = 0;
+  const card = titleOf(doc);
+  const swaps = swapsOf(card);
+  refocus(card?.querySelector<HTMLElement>("h1"));
   if (!canAnimate()) return;
-  if (reduced()) return void fade(doc);
-  switching(doc).forEach((el, i) =>
-    el.animate([{ opacity: 0, transform: "translateY(1rem)" }, { opacity: 1, transform: "none" }], {
-      ...spring(0.5, 0),
-      delay: i * 50,
-      fill: "backwards",
-    }),
+  if (card) dropScripted(card);
+  if (reduced()) return [doc, ...swaps].forEach(fade);
+  swaps.forEach((el) =>
+    el.animate([{ opacity: 0, transform: "translateY(0.5rem)" }, { opacity: 1, transform: "none" }], spring(0.5, 0)),
   );
-  doc.querySelectorAll<HTMLElement>("h1 .wd > span").forEach((s, i) =>
+  tilesOf(doc)
+    .filter(onScreen)
+    .forEach((t, i) =>
+      t.animate([{ opacity: 0, transform: "translateY(1rem)" }, { opacity: 1, transform: "none" }], {
+        ...spring(0.5, 0),
+        delay: i * 50,
+        fill: "backwards",
+      }),
+    );
+  card?.querySelectorAll<HTMLElement>("h1 .wd > span").forEach((s, i) =>
     s.animate([{ transform: "translateY(105%)" }, { transform: "none" }], {
       ...spring(0.5, 0),
       delay: 80 + i * 60,

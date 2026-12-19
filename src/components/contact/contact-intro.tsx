@@ -1,12 +1,12 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { ArrowLeft } from "lucide-react";
 
 import { BentoLink } from "@/components/bento/bento-link";
+import { EdgeGlow } from "@/components/bento/edge-glow";
 import { Tile } from "@/components/bento/tile";
 import { contact, offer, work } from "@/content/site";
-import { useSquircle } from "@/hooks/use-squircle";
 
 import { ClientQuotes, type QuotedProject } from "./client-quotes";
 
@@ -19,19 +19,10 @@ const QUOTED = work.filter((p): p is QuotedProject => Boolean(p.quote));
  */
 export function ContactIntro() {
   const [at, setAt] = useState(0);
-  const glowRef = useRef<HTMLDivElement>(null);
-  useSquircle(glowRef, "tile-clip");
 
   return (
     <Tile id="contact-intro" className="justify-between">
-      {QUOTED.length > 0 && (
-        <div
-          ref={glowRef}
-          className="ci-glow"
-          aria-hidden="true"
-          style={{ "--glow": QUOTED[at].color } as React.CSSProperties}
-        />
-      )}
+      {QUOTED.length > 0 && <EdgeGlow color={QUOTED[at].color} />}
 
       <div className="ci-top">
         <div className="head">

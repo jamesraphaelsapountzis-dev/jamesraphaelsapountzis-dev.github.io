@@ -50,22 +50,19 @@ function ArtLight({ color }: { color: string }) {
 
 /**
  * A project's drawn preview on its colour backdrop, with continuous corners. Decorative.
- * `light` adds the slow shader light behind it, for the project page's display; `fill` gives it the
- * rounded shape of the card it fills.
+ * `light` adds the slow shader light behind it (one per page: the big preview on project pages).
  */
 export function ProjectStage({
   project,
   light,
-  fill,
   className,
 }: {
   project: Project;
   light?: boolean;
-  fill?: boolean;
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  useSquircle(ref, fill ? "tile-clip" : "clip");
+  useSquircle(ref, "clip");
   return (
     <div
       ref={ref}

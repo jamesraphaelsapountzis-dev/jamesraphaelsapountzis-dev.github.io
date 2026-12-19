@@ -11,13 +11,11 @@ export const nav = {
   homeScroll: 0,
   /** A leaving transition is playing; further clicks wait for it. */
   busy: false,
-  /** The last move was from one project to another, inside the split view. */
-  switching: false,
-  /** When the split view arrived from home before its details had loaded (0 if not). */
+  /** When the split view arrived from home before its project column had loaded (0 if not). */
   docPending: 0,
 };
 
-/** True once, if project details that load now should still play the entrance from home. */
+/** True once, if a project column that loads now should still play the entrance from home. */
 export function takeDocPending(): boolean {
   const pending = nav.docPending > 0 && performance.now() - nav.docPending < 2000;
   nav.docPending = 0;
@@ -49,7 +47,6 @@ export function arrive(view: View): View | null {
   if (last.view === view && now - last.at < 100) return last.from;
   last = { view, from: last.view, at: now };
   nav.busy = false;
-  nav.switching = false;
   return last.from;
 }
 

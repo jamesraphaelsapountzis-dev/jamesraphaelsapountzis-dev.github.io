@@ -13,18 +13,12 @@ export type Move = "open" | "home" | "switch";
 
 /**
  * Plays the leaving half of a transition, then navigates: the cards deflate, `from` (the clicked
- * element's card) last, as on the way to contact. Switching project only fades the
- * details' text, and replaces the address instead of adding to history, so Back always goes home.
+ * element's card) last, as on the way to contact. Switching project only fades the project's
+ * column and title, and replaces the address instead of adding to history, so Back always goes home.
  */
-export function goTo(
-  router: Router,
-  move: Move,
-  href: string,
-  { from }: { from?: Element | null } = {},
-) {
+export function goTo(router: Router, move: Move, href: string, { from }: { from?: Element | null } = {}) {
   if (nav.busy) return;
   nav.busy = true;
-  nav.switching = move === "switch";
   // Never stay stuck if the new view doesn't report in (arrive() clears it).
   setTimeout(() => (nav.busy = false), 1500);
   cue("go");
