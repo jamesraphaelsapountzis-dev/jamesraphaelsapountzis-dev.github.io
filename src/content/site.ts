@@ -98,7 +98,7 @@ export type Project = {
   mock: MockKind;
   /**
    * A screenshot of the live site under /public, such as "/work/northwind.jpg", shown in a browser
-   * window in place of the drawn preview. Take it 1440 wide and about 3200 tall, from the top of
+   * window in place of the drawn preview. Take it 1440 wide and about 2000 tall, from the top of
    * the page: the window fits it to its width and cuts it off at the bottom, like a real browser.
    */
   image?: string;

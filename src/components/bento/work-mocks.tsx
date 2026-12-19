@@ -71,7 +71,7 @@ function DashMock({ p }: { p: Project }) {
               <Ln key={i} w={w} />
             ))}
           </div>
-          {/* A table under the charts, in the tall preview */}
+          {/* A table under the charts, in the big preview */}
           <div className="bx mk-more" style={{ gridColumn: "1 / -1", gap: 0, padding: "0 .5rem" }}>
             {[70, 55, 80, 60, 75, 50, 65, 85, 60, 70, 45, 75].map((w, i) => (
               <div
@@ -193,7 +193,7 @@ function WebMock({ p }: { p: Project }) {
           />
         </div>
         <div className="ac" style={{ borderRadius: ".4rem", aspectRatio: "4/5", opacity: 0.85 }} />
-        {/* The shop further down the page, in the tall preview */}
+        {/* The shop further down the page, in the big preview */}
         {[34, 20, 16, 40, 26, 12].map((k, i) => (
           <div key={i} className="mk-more" style={{ flexDirection: "column", gap: ".45rem" }}>
             <i

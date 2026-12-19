@@ -225,10 +225,10 @@ html.intro .tile {
 html.intro :is(#bg > .tile:first-child, #p-role, #contact-form, #lost-work) {
   --d: 150ms;
 }
-html.intro :is(#contact, #p-preview) {
+html.intro :is(#contact, #p-results) {
   --d: 220ms;
 }
-html.intro :is(#wt, #p-results) {
+html.intro :is(#wt, #p-preview) {
   --d: 290ms;
 }
 html.intro :is(#about, #p-story, #p-details, #p-quote) {
@@ -532,8 +532,7 @@ html.intro .tile h1 > :nth-child(n + 5) {
   /* Above the other cards while it slides between home and the split view */
   z-index: 1;
 }
-.wt-glow,
-.edge-glow {
+.wt-glow {
   --glow-c: var(--glow);
   position: absolute;
   inset: 0;
@@ -545,8 +544,7 @@ html.intro .tile h1 > :nth-child(n + 5) {
 /* In dark mode a very dark project colour would only darken the card, so lift its lightness
    (--glow-l is 0 in light mode, which leaves the colour as it is). */
 @supports (color: oklch(from red max(l, 0.5) c h)) {
-  .wt-glow,
-  .edge-glow {
+  .wt-glow {
     --glow-c: oklch(from var(--glow) max(l, var(--glow-l)) c h);
   }
 }
@@ -574,49 +572,6 @@ html.intro .tile h1 > :nth-child(n + 5) {
   to {
     opacity: 1;
     transform: scale(1.04);
-  }
-}
-/* The project title card: the project's colour lights all four edges and fades in toward
-   the middle, like Siri's edge glow. The colour fills the card; a blurred shape in the card's
-   own colour over the middle leaves the soft band (a gradient would show where it starts). The
-   middle breathes, so the band slowly swells and settles. */
-#p-title {
-  position: relative;
-  isolation: isolate;
-}
-.edge-glow::before,
-.edge-glow::after {
-  content: "";
-  position: absolute;
-  will-change: transform, opacity;
-  animation: 8s ease-in-out infinite alternate;
-}
-.edge-glow::before {
-  inset: 0;
-  background: color-mix(in oklab, var(--glow-c) var(--glow-k), transparent);
-  animation-name: edge-light;
-}
-.edge-glow::after {
-  inset: 1.5rem;
-  border-radius: 2.25rem;
-  background: var(--background);
-  filter: blur(1.35rem);
-  animation-name: edge-calm;
-}
-@keyframes edge-light {
-  from {
-    opacity: 0.75;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes edge-calm {
-  from {
-    transform: scale(1.015);
-  }
-  to {
-    transform: scale(0.975);
   }
 }
 .stage,
@@ -662,11 +617,10 @@ html.intro .tile h1 > :nth-child(n + 5) {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-/* Grey needs more weight on the project glow */
 .cap-t span {
   font-size: max(0.875rem, 12px);
   font-weight: 500;
-  color: color-mix(in oklab, var(--foreground) 62%, transparent);
+  color: var(--muted-foreground);
 }
 .cap-go {
   display: grid;
@@ -979,7 +933,7 @@ html.intro .tile h1 > :nth-child(n + 5) {
   overflow: hidden;
 }
 /* The big preview on a project page covers its whole card. The window keeps the light around it, and
-   its art gets more content where the card is tall. */
+   its art gets more content where the card is two by two. */
 .stage-fill {
   position: absolute;
   inset: 0;
@@ -992,21 +946,25 @@ html.intro .tile h1 > :nth-child(n + 5) {
 .mk-more {
   display: none;
 }
-@container art (max-aspect-ratio: 3 / 4) {
+@container art (min-width: 560px) {
   .mk-more {
     display: flex;
   }
   .stage-fill .mk {
-    padding: 18% 12% 0;
+    padding: 7% 9% 0;
+  }
+  /* Drawn at a size that suits the bigger window */
+  .stage-fill .win,
+  .stage-fill .phone {
+    zoom: 1.3;
   }
   /* Room for the whole phone, so it floats instead of running off the card */
   .stage-fill .mk:has(.phone) {
-    padding: 0 16%;
+    padding: 0;
   }
   .stage-fill .phone {
-    width: 100%;
-    height: auto;
-    max-height: 90%;
+    width: auto;
+    height: 86%;
     aspect-ratio: 9 / 19.5;
     border-bottom: 1px solid var(--border);
     border-radius: 2rem;
@@ -1083,10 +1041,6 @@ html.intro .tile h1 > :nth-child(n + 5) {
   border-radius: 1rem;
 }
 
-/* Grey needs more weight where the line runs out over the glow */
-#p-title .ci-offer {
-  color: color-mix(in oklab, var(--foreground) 62%, transparent);
-}
 /* The next project, at the bottom of the title card. A row rather than a card, so the one beside it
    keeps the attention. */
 .pt-next {
@@ -1278,29 +1232,31 @@ html.intro .tile h1 > :nth-child(n + 5) {
   .pdoc::-webkit-scrollbar {
     display: none;
   }
-  /* Cards come in the home page's sizes: one cell, or two cells tall. Each is at least that size,
-     so every two rows fill the window; a card whose content needs more room grows. */
-  .pdoc > .tile {
+  /* Cards come in the home page's sizes: one cell, two cells tall, or two by two. Each is at least
+     that size, so every two rows fill the window; a card whose content needs more room grows. */
+  :where(.pdoc) > .tile {
     min-height: var(--home-row);
   }
-  /* Your role and the results beside the preview, then the case study beside the details and quote */
+  /* Your role beside the results, the preview under them, then the case study beside the details
+     and quote */
   #p-role {
     grid-area: 1 / 1;
   }
   #p-results {
-    grid-area: 2 / 1;
+    grid-area: 1 / 2;
   }
   #p-preview {
-    grid-area: 1 / 2 / span 2;
+    grid-area: 2 / 1 / span 2 / span 2;
+    min-height: calc(var(--home-row) * 2 + var(--spacing) * 2.5);
   }
   #p-story {
-    grid-area: 3 / 1 / span 2;
+    grid-area: 4 / 1 / span 2;
   }
   #p-details {
-    grid-area: 3 / 2;
+    grid-area: 4 / 2;
   }
   #p-quote {
-    grid-area: 4 / 2;
+    grid-area: 5 / 2;
   }
   /* The title card has the next project here. */
   #p-next {
@@ -2569,14 +2525,14 @@ textarea.in {
   #lost-intro {
     min-height: 0;
   }
-  /* Project: title and role; the results and details beside the tall preview; the tall case study
+  /* Project: title and role; the preview under them; the results and details; the tall case study
      beside the quote and the next project. The title card sits outside .pdoc, so .pdoc borrows the
      page's rows and columns and leaves the first cell to it. */
   .pdoc {
     /* A cell is a square, or lower where two of them would be taller than the window. */
     --cell: min(calc(50vw - 0.9375rem), max(20rem, calc(50dvh - 0.9375rem)));
     display: grid;
-    grid-area: 1 / 1 / span 5 / span 2;
+    grid-area: 1 / 1 / span 6 / span 2;
     grid-template: subgrid / subgrid;
   }
   #p-title {
@@ -2592,29 +2548,30 @@ textarea.in {
   #p-next {
     aspect-ratio: auto;
   }
-  .pdoc > .tile {
+  :where(.pdoc) > .tile {
     min-height: var(--cell);
   }
   #p-role {
     grid-area: 1 / 2;
   }
+  #p-preview {
+    grid-area: 2 / 1 / span 2 / span 2;
+    min-height: calc(var(--cell) * 2 + var(--spacing) * 2.5);
+  }
   #p-results {
-    grid-area: 2 / 1;
+    grid-area: 4 / 1;
   }
   #p-details {
-    grid-area: 3 / 1;
-  }
-  #p-preview {
-    grid-area: 2 / 2 / span 2;
-  }
-  #p-story {
-    grid-area: 4 / 1 / span 2;
-  }
-  #p-quote {
     grid-area: 4 / 2;
   }
-  #p-next {
+  #p-story {
+    grid-area: 5 / 1 / span 2;
+  }
+  #p-quote {
     grid-area: 5 / 2;
+  }
+  #p-next {
+    grid-area: 6 / 2;
   }
 }
 

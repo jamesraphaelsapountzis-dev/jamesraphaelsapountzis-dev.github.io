@@ -9,10 +9,10 @@ import { ProjectStage } from "./project-stage";
 
 /**
  * One project, as the right-hand side of the split view (the work layout puts its title card
- * beside it), in the order a recruiter reads it. The first two rows fill the window: your role
- * with the stack, the results, and a tall preview. The next two hold the case study, the details,
- * and what the client said with the ways to get in touch. Where the page scrolls instead, the
- * next project comes last; beside the title card, that card has it.
+ * beside it), in the order a recruiter reads it: your role with the stack beside the results, then
+ * the preview, two by two, whose top half shows when the page opens. Under it come the case study,
+ * the details, and what the client said with the ways to get in touch. Where the page scrolls
+ * instead, the next project comes last; beside the title card, that card has it.
  */
 export function ProjectView({ index }: { index: number }) {
   const p = work[index];

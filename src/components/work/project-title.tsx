@@ -4,16 +4,15 @@ import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { useParams } from "next/navigation";
 
 import { shownDoc } from "@/components/bento/bento-motion";
-import { EdgeGlow } from "@/components/bento/edge-glow";
 import { Tile } from "@/components/bento/tile";
 import { ViewLink } from "@/components/bento/view-link";
 import { work } from "@/content/site";
 
 /**
  * Left card of the split view, laid out like the one on /contact: a way back, the open project's
- * title and live link at the top, the next project at the bottom, and its edges glowing in the
- * project's colour. It stays put while the project scrolls beside it, and while the visitor moves
- * from one project to the next: only what's marked `data-swap` changes (bento-motion.ts).
+ * title and live link at the top, and the next project at the bottom. It stays put while the
+ * project scrolls beside it, and while the visitor moves from one project to the next: only what's
+ * marked `data-swap` changes (bento-motion.ts).
  */
 export function ProjectTitle() {
   const { slug } = useParams<{ slug: string }>();
@@ -36,8 +35,6 @@ export function ProjectTitle() {
         shownDoc()?.scrollBy({ top: e.deltaY * (e.deltaMode === 1 ? 33 : 1), behavior: "instant" });
       }}
     >
-      <EdgeGlow color={p.color} />
-
       <div className="ci-top">
         <div className="head">
           <ViewLink href="/" move="home" className="back-link">
