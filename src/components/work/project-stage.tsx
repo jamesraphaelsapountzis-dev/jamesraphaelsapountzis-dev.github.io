@@ -50,27 +50,28 @@ function ArtLight({ color }: { color: string }) {
 
 /**
  * A project's drawn preview on its colour backdrop, with continuous corners. Decorative.
- * `light` adds the slow shader light behind it (one per page: the big preview on project pages).
+ * `fill` is the big preview on project pages: it covers its whole card, with the slow shader
+ * light behind it (one per page).
  */
 export function ProjectStage({
   project,
-  light,
+  fill,
   className,
 }: {
   project: Project;
-  light?: boolean;
+  fill?: boolean;
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  useSquircle(ref, "clip");
+  useSquircle(ref, fill ? "tile-clip" : "clip");
   return (
     <div
       ref={ref}
-      className={cn("stage", className)}
+      className={cn("stage", fill && "stage-fill", className)}
       style={{ "--c": project.color } as React.CSSProperties}
       aria-hidden="true"
     >
-      {light ? <ArtLight color={project.color} /> : null}
+      {fill ? <ArtLight color={project.color} /> : null}
       <div className="mk">
         <ProjectMock project={project} />
       </div>

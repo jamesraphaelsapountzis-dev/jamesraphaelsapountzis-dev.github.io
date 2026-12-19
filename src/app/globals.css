@@ -232,16 +232,16 @@ html.intro .tile {
     intro-bubble var(--pop-t) var(--pop) var(--d) backwards,
     intro-show 180ms cubic-bezier(0.23, 1, 0.32, 1) var(--d) backwards;
 }
-html.intro :is(#bg > .tile:first-child, #p-preview, #contact-form, #lost-work) {
+html.intro :is(#bg > .tile:first-child, #p-role, #contact-form, #lost-work) {
   --d: 150ms;
 }
-html.intro :is(#contact, #p-overview) {
+html.intro :is(#contact, #p-preview) {
   --d: 220ms;
 }
-html.intro #wt {
+html.intro :is(#wt, #p-results) {
   --d: 290ms;
 }
-html.intro :is(#about, #p-details, #p-quote) {
+html.intro :is(#about, #p-story, #p-details, #p-quote) {
   --d: 360ms;
 }
 html.intro #p-next {
@@ -280,10 +280,10 @@ html.intro .tile h1 > :nth-child(n + 5) {
   html.intro :is(#wt, #p-preview) {
     --d: 150ms;
   }
-  html.intro #contact {
+  html.intro :is(#contact, #p-role) {
     --d: 220ms;
   }
-  html.intro :is(#bg > .tile:first-child, #p-overview) {
+  html.intro #bg > .tile:first-child {
     --d: 290ms;
   }
 }
@@ -354,14 +354,16 @@ html.intro .tile h1 > :nth-child(n + 5) {
   margin: 0 0.4em;
 }
 
-/* Plain text links under the About text, like Apple's "Learn more" */
+/* Plain text links under the About text, like Apple's "Learn more"; a project page has one for the
+   CV (.quiet-link) */
 .elsewhere {
   display: flex;
   flex-wrap: wrap;
   gap: 0 1.5rem;
   margin: 0.6rem 0 0;
 }
-.elsewhere a {
+.elsewhere a,
+.quiet-link {
   display: inline-flex;
   align-items: center;
   gap: 0.15rem;
@@ -376,10 +378,12 @@ html.intro .tile h1 > :nth-child(n + 5) {
   text-underline-offset: 0.22em;
   transition: text-decoration-color 0.2s ease;
 }
-.elsewhere a:hover {
+.elsewhere a:hover,
+.quiet-link:hover {
   text-decoration-color: color-mix(in oklab, var(--foreground) 45%, transparent);
 }
-.elsewhere svg {
+.elsewhere svg,
+.quiet-link svg {
   width: 1em;
   height: 1em;
   color: var(--muted-foreground);
@@ -387,20 +391,24 @@ html.intro .tile h1 > :nth-child(n + 5) {
     transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
     color 0.2s ease;
 }
-.elsewhere a:hover svg {
+.elsewhere a:hover svg,
+.quiet-link:hover svg {
   color: var(--foreground);
   transform: translate(0.1em, -0.1em);
 }
-.elsewhere a.dl:hover svg {
+.elsewhere a.dl:hover svg,
+.quiet-link.dl:hover svg {
   transform: translateY(0.12em);
 }
-.elsewhere a:focus-visible {
+.elsewhere a:focus-visible,
+.quiet-link:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
   border-radius: 0.25rem;
 }
 @media (pointer: coarse) {
-  .elsewhere a {
+  .elsewhere a,
+  .quiet-link {
     min-height: 44px;
   }
 }
@@ -1009,42 +1017,93 @@ html.intro .tile h1 > :nth-child(n + 5) {
   border-radius: 0.75rem;
   overflow: hidden;
 }
-/* Preview with its results in a row below it */
-.pv {
-  display: flex;
-  flex: 1 1 0%;
-  flex-direction: column;
-  min-height: 0;
-  gap: 1.5rem;
-  margin-top: 1rem;
+/* The big preview on a project page covers its whole card. The window keeps the light around it, and
+   its art gets more content where the card is tall. */
+.stage-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 0;
+  container: art / size;
 }
-.stats {
-  display: grid;
-  flex: none;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.75rem;
+#p-preview {
+  position: relative;
+}
+.mk-more {
+  display: none;
+}
+@container art (max-aspect-ratio: 3 / 4) {
+  .mk-more {
+    display: flex;
+  }
+  .stage-fill .mk {
+    padding: 18% 12% 0;
+  }
+  /* Room for the whole phone, so it floats instead of running off the card */
+  .stage-fill .mk:has(.phone) {
+    padding: 0 16%;
+  }
+  .stage-fill .phone {
+    width: 100%;
+    height: auto;
+    max-height: 90%;
+    aspect-ratio: 9 / 19.5;
+    border-bottom: 1px solid var(--border);
+    border-radius: 2rem;
+    overflow: hidden;
+  }
+  .mk-logo {
+    align-content: center;
+  }
+}
+/* Results: a figure per row, with what it measures on the right */
+.figs {
   margin: 0;
 }
-.stats > div {
+.figs > div {
   display: flex;
-  flex-direction: column-reverse;
-  justify-content: flex-end;
-  gap: 0.4rem;
-  padding-top: 0.75rem;
+  flex-direction: row-reverse;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 0;
   border-top: 1px solid var(--border);
 }
-.stats dt {
-  font-size: max(0.875rem, 12px);
+.figs > div:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.figs > div:last-child {
+  padding-bottom: 0;
+}
+.figs dt {
+  font-size: max(0.9375rem, 12px);
   line-height: 1.3;
+  text-align: right;
   color: var(--muted-foreground);
 }
-.stats dd {
+.figs dd {
   margin: 0;
-  font-size: 2.4rem;
+  font-size: 2.6rem;
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.04em;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
+}
+/* Your role, what you did yourself, and the stack (.spec) */
+.role {
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.role-part {
+  margin-top: 0.7rem;
+  font-size: 1.125rem;
+  line-height: 1.4;
+  letter-spacing: -0.012em;
+  text-wrap: pretty;
 }
 /* Next project: the whole preview and title are one link */
 .nx {
@@ -1085,14 +1144,13 @@ html.intro .tile h1 > :nth-child(n + 5) {
 
 /* ─── Project page: the case study and the client's quote ────────────────── */
 .story {
-  display: grid;
-  /* Two columns where there's room, one on phones */
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-  gap: 1.75rem 2.5rem;
-  margin-top: 1.5rem;
-}
-.story-wide {
-  grid-column: 1 / -1;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  /* Centred under the title, like the other cards, however many decisions there are */
+  justify-content: center;
+  gap: 2.25rem;
+  padding: 1.25rem 0 0.5rem;
 }
 .story h3 {
   margin: 0 0 0.4rem;
@@ -1111,8 +1169,7 @@ html.intro .tile h1 > :nth-child(n + 5) {
 }
 .story ul {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-  gap: 1rem 2.5rem;
+  gap: 1rem;
   margin: 0.35rem 0 0;
   padding: 0;
   list-style: none;
@@ -1135,7 +1192,7 @@ html.intro .tile h1 > :nth-child(n + 5) {
   color: var(--muted-foreground);
   text-wrap: pretty;
 }
-.story-link {
+.text-link {
   display: inline-flex;
   align-items: center;
   gap: 0.2rem;
@@ -1144,7 +1201,7 @@ html.intro .tile h1 > :nth-child(n + 5) {
   text-decoration-color: color-mix(in oklab, currentColor, transparent 70%);
   text-underline-offset: 0.2em;
 }
-.story-link svg {
+.text-link svg {
   width: 1rem;
   height: 1rem;
 }
@@ -1260,17 +1317,29 @@ html.intro .tile h1 > :nth-child(n + 5) {
   .pdoc::-webkit-scrollbar {
     display: none;
   }
-  /* Cards come in the home page's sizes: one cell, two cells tall, or two by two. Each is at least
-     that size, so every two rows fill the window; a card whose content needs more room grows. */
+  /* Cards come in the home page's sizes: one cell, or two cells tall. Each is at least that size,
+     so every two rows fill the window; a card whose content needs more room grows. */
   .pdoc > .tile {
     min-height: var(--home-row);
   }
-  #p-preview {
-    grid-column: span 2;
-    min-height: calc(var(--home-row) * 2 + var(--spacing) * 2.5);
+  /* Your role and the results beside the preview, then the case study beside the details and quote */
+  #p-role {
+    grid-area: 1 / 1;
   }
-  #p-overview {
-    grid-row: span 2;
+  #p-results {
+    grid-area: 2 / 1;
+  }
+  #p-preview {
+    grid-area: 1 / 2 / span 2;
+  }
+  #p-story {
+    grid-area: 3 / 1 / span 2;
+  }
+  #p-details {
+    grid-area: 3 / 2;
+  }
+  #p-quote {
+    grid-area: 4 / 2;
   }
   /* The title card has the next project here. */
   #p-next {
@@ -2464,8 +2533,11 @@ textarea.in {
   #bg ol .grid {
     grid-template-columns: 5.5rem 1fr;
   }
-  /* project page: title, preview, case study, details, quote, next */
+  /* project page: title, preview, role, results, case study, details, quote, next */
   #p-title,
+  #p-preview,
+  #p-role,
+  #p-results,
   #p-details,
   #p-quote,
   #p-next {
@@ -2481,41 +2553,15 @@ textarea.in {
     flex: none;
     justify-content: flex-start;
   }
-  #p-preview {
-    order: 2;
-    aspect-ratio: 4 / 5;
-  }
-  #p-overview {
-    order: 3;
-    min-height: 22rem;
-  }
-  #p-details {
-    order: 4;
-  }
-  #p-quote {
-    order: 5;
-  }
   #p-details dl > div {
     grid-template-columns: 5.5rem 1fr;
-  }
-  #p-next {
-    order: 6;
-  }
-  .pv {
-    gap: 1.25rem;
-  }
-  .stats {
-    gap: 1rem;
-  }
-  .stats dd {
-    font-size: 1.9rem;
   }
 }
 
 /* ─── Compact and 700px wide or more (tablets, phones held sideways): two columns ─ */
 /* Home: the intro, Experience and About on the left; Selected work and Let's talk on the
    right, so the cards read down each column in the page's own order. Contact and the 404 page put
-   their two cards side by side, and a project page pairs its title card with the details. No card
+   their two cards side by side, and a project page pairs its title card with your role. No card
    is two columns wide and only one row tall, here or on wide screens. */
 @media (min-width: 700px) and (max-width: 900px), (min-width: 700px) and (orientation: portrait), (min-width: 700px) and (max-width: 1200px) and (max-height: 500px), (min-width: 700px) and (max-height: 33em) {
   html {
@@ -2566,9 +2612,9 @@ textarea.in {
   #lost-intro {
     min-height: 0;
   }
-  /* Project: title and details; the preview, two by two; the case study, two tall, beside the
-     quote and the next project. The title card sits outside .pdoc, so .pdoc borrows the page's
-     rows and columns and leaves the first cell to it. */
+  /* Project: title and role; the results and details beside the tall preview; the tall case study
+     beside the quote and the next project. The title card sits outside .pdoc, so .pdoc borrows the
+     page's rows and columns and leaves the first cell to it. */
   .pdoc {
     /* A cell is a square, or lower where two of them would be taller than the window. */
     --cell: min(calc(50vw - 0.9375rem), max(20rem, calc(50dvh - 0.9375rem)));
@@ -2581,6 +2627,8 @@ textarea.in {
     grid-area: 1 / 1;
   }
   #p-title,
+  #p-role,
+  #p-results,
   #p-details,
   #p-preview,
   #p-quote,
@@ -2590,14 +2638,19 @@ textarea.in {
   .pdoc > .tile {
     min-height: var(--cell);
   }
-  #p-details {
+  #p-role {
     grid-area: 1 / 2;
   }
-  #p-preview {
-    grid-area: 2 / 1 / span 2 / span 2;
-    min-height: calc(var(--cell) * 2 + 0.625rem);
+  #p-results {
+    grid-area: 2 / 1;
   }
-  #p-overview {
+  #p-details {
+    grid-area: 3 / 1;
+  }
+  #p-preview {
+    grid-area: 2 / 2 / span 2;
+  }
+  #p-story {
     grid-area: 4 / 1 / span 2;
   }
   #p-quote {
@@ -2605,12 +2658,6 @@ textarea.in {
   }
   #p-next {
     grid-area: 5 / 2;
-  }
-  .stats {
-    gap: 1.75rem;
-  }
-  .stats dd {
-    font-size: 2.4rem;
   }
 }
 

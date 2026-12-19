@@ -71,6 +71,25 @@ function DashMock({ p }: { p: Project }) {
               <Ln key={i} w={w} />
             ))}
           </div>
+          {/* A table under the charts, in the tall preview */}
+          <div className="bx mk-more" style={{ gridColumn: "1 / -1", gap: 0, padding: "0 .5rem" }}>
+            {[70, 55, 80, 60, 75, 50, 65, 85, 60, 70, 45, 75].map((w, i) => (
+              <div
+                key={i}
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "2fr 1fr 1fr",
+                  gap: ".8rem",
+                  padding: ".6rem 0",
+                  borderTop: i ? "1px solid var(--border)" : undefined,
+                }}
+              >
+                <Ln w={w} accent={i === 0} />
+                <Ln w={60} />
+                <Ln w={w / 1.5} />
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </div>
@@ -109,6 +128,7 @@ function BrandMock({ p }: { p: Project }) {
       <WindowBar />
       <div style={{ flex: 1, display: "grid", gridTemplateColumns: "1.4fr 1fr" }}>
         <div
+          className="mk-logo"
           style={{
             display: "grid",
             placeItems: "center",
@@ -173,6 +193,20 @@ function WebMock({ p }: { p: Project }) {
           />
         </div>
         <div className="ac" style={{ borderRadius: ".4rem", aspectRatio: "4/5", opacity: 0.85 }} />
+        {/* The shop further down the page, in the tall preview */}
+        {[34, 20, 16, 40, 26, 12].map((k, i) => (
+          <div key={i} className="mk-more" style={{ flexDirection: "column", gap: ".45rem" }}>
+            <i
+              style={{
+                aspectRatio: "1",
+                borderRadius: ".4rem",
+                background: `color-mix(in srgb, var(--c) ${k}%, var(--muted))`,
+              }}
+            />
+            <Ln w={70} />
+            <Ln w={35} />
+          </div>
+        ))}
       </div>
     </div>
   );

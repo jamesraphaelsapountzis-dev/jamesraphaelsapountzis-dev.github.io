@@ -98,7 +98,7 @@ export type Project = {
   mock: MockKind;
   /**
    * A screenshot of the live site under /public, such as "/work/northwind.jpg", shown in a browser
-   * window in place of the drawn preview. Take it 1440 wide and about 1800 tall, from the top of
+   * window in place of the drawn preview. Take it 1440 wide and about 3200 tall, from the top of
    * the page: the window fits it to its width and cuts it off at the bottom, like a real browser.
    */
   image?: string;
@@ -123,7 +123,7 @@ export type Project = {
   };
   /** Where to see the code: a link, or a note such as "Private; I can walk you through it on a call." */
   code?: { href: string; label: string } | { note: string };
-  /** Three [figure, label] pairs under the preview. */
+  /** Three [figure, label] pairs, on the Results card. Keep each label to about 22 characters, so it shares a line with its figure. */
   results: [[string, string], [string, string], [string, string]];
   /** The live site or store page. The project page shows a View live button when it's set. */
   live?: string;
