@@ -232,20 +232,17 @@ html.intro .tile {
     intro-bubble var(--pop-t) var(--pop) var(--d) backwards,
     intro-show 180ms cubic-bezier(0.23, 1, 0.32, 1) var(--d) backwards;
 }
-html.intro :is(#bg > .tile:first-child, #p-intro, #contact-form, #lost-work) {
+html.intro :is(#bg > .tile:first-child, #p-display, #contact-form, #lost-work) {
   --d: 150ms;
 }
-html.intro :is(#contact, #p-preview) {
+html.intro #contact {
   --d: 220ms;
 }
-html.intro :is(#wt, #p-overview) {
+html.intro #wt {
   --d: 290ms;
 }
-html.intro :is(#about, #p-details, #p-quote) {
+html.intro #about {
   --d: 360ms;
-}
-html.intro #p-next {
-  --d: 500ms;
 }
 html.intro .tile > * {
   animation: intro-content var(--soft-t) var(--soft) calc(var(--d) + 155ms + var(--i, 0ms)) backwards;
@@ -277,13 +274,16 @@ html.intro .tile h1 > :nth-child(n + 5) {
 /* compact */
 @media (max-width: 900px), (orientation: portrait), (max-width: 1200px) and (max-height: 500px), (max-height: 33em) {
   /* Stacked layouts read top to bottom. */
-  html.intro :is(#wt, #p-preview) {
+  html.intro #p-display {
+    --d: 80ms;
+  }
+  html.intro :is(#wt, #p-details) {
     --d: 150ms;
   }
   html.intro #contact {
     --d: 220ms;
   }
-  html.intro :is(#bg > .tile:first-child, #p-overview) {
+  html.intro #bg > .tile:first-child {
     --d: 290ms;
   }
 }
@@ -849,14 +849,14 @@ html.intro .tile h1 > :nth-child(n + 5) {
   opacity: var(--sh, 0);
   pointer-events: none;
 }
-/* Same framing and hover lift as the Next project card's stage */
+/* The same framing as the stage on the shelf and the project page */
 .rface .mk,
 .stage .mk {
   padding: 9% 11% 0;
   transform-origin: 50% 100%;
   transition: transform 0.7s var(--ease);
 }
-/* The preview with its glass caption, like the Next project card */
+/* The preview with its glass caption */
 .wk {
   position: relative;
   display: flex;
@@ -870,28 +870,20 @@ html.intro .tile h1 > :nth-child(n + 5) {
   min-height: 0;
   margin-top: 0;
 }
-:is(.wk, .nx):hover :is(.rface, .stage) .mk {
+.wk:hover .rface .mk {
   transform: scale(1.035);
 }
-:is(.wk, .nx):hover .cap-go,
-.cap:focus-visible .cap-go {
+:is(.wk, .pd-next):hover .cap-go,
+:is(.cap, .pd-next):focus-visible .cap-go {
   transform: scale(1.08);
 }
-:is(.wk, .nx):hover .cap-go svg,
-.cap:focus-visible .cap-go svg {
+:is(.wk, .pd-next):hover .cap-go svg,
+:is(.cap, .pd-next):focus-visible .cap-go svg {
   transform: translateX(0.12rem);
 }
 .cap:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 3px;
-}
-/* Split view: the open project's caption points up, to scroll back to its top */
-.cap[data-here] .cap-go svg {
-  transform: rotate(-90deg);
-}
-.wk:hover .cap[data-here] .cap-go svg,
-.cap[data-here]:focus-visible .cap-go svg {
-  transform: rotate(-90deg) translateX(0.12rem);
 }
 
 /* ─── Work card: shelf ───────────────────────────────────────────────────── */
@@ -1027,18 +1019,50 @@ html.intro .tile h1 > :nth-child(n + 5) {
   border-radius: 0.75rem;
   overflow: hidden;
 }
-/* Preview with its results in a column beside it (below it on phones) */
-.pv {
-  display: flex;
-  flex: 1 1 0%;
-  min-height: 0;
-  gap: 1.75rem;
-  margin-top: 1rem;
+
+/* ─── Project page: the details card ─────────────────────────────────────── */
+/* The way back and the live link, the text, and the next project. Beside the display only the text scrolls (the
+   wide rules under "Split view"); elsewhere the page does. */
+#p-details .head .pill {
+  height: max(2.25rem, 40px);
+  font-size: max(0.9375rem, 14px);
 }
+.pd-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  padding-top: 1.25rem;
+}
+.pd-scroll > * {
+  flex: none;
+}
+.pd-scroll h1 {
+  font-size: 3rem;
+  font-weight: 600;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  outline: none;
+}
+.pd-scroll h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+.pd-sum {
+  margin-top: 0.9rem;
+  max-width: 28rem;
+  font-size: 1.0625rem;
+  line-height: 1.375;
+  color: var(--muted-foreground);
+  text-wrap: pretty;
+}
+/* Three results side by side: the figure over what it counts */
 .stats {
   display: grid;
-  flex: 0 0 11rem;
-  grid-auto-rows: 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
   margin: 0;
 }
 .stats > div {
@@ -1056,27 +1080,98 @@ html.intro .tile h1 > :nth-child(n + 5) {
 }
 .stats dd {
   margin: 0;
-  font-size: 2.4rem;
+  font-size: 1.9rem;
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
 }
-/* Next project: the whole preview and title are one link */
-.nx {
-  position: relative;
+/* Client, role, type, year, stack */
+.facts {
+  margin: 0;
+}
+.facts > div {
+  display: grid;
+  grid-template-columns: 5rem 1fr;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.45rem 0;
+  border-top: 1px solid var(--border);
+}
+.facts > div:last-child {
+  padding-bottom: 0;
+}
+.facts dt {
+  font-size: max(0.875rem, 12px);
+  color: var(--muted-foreground);
+}
+.facts dd {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.012em;
+}
+/* The next project, always at the foot of the card */
+.pd-next {
   display: flex;
-  flex: 1 1 0%;
-  flex-direction: column;
-  min-height: 0;
-  margin-top: 1rem;
-  color: inherit;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.75rem;
+  padding: 0.65rem 0.65rem 0.65rem 1.15rem;
+  border-radius: 1.15rem;
+  background: var(--tray);
+  color: var(--foreground);
   text-decoration: none;
 }
-.nx:focus-visible {
+.pd-next:focus-visible {
   outline: 2px solid var(--ring);
-  outline-offset: 4px;
-  border-radius: 1rem;
+  outline-offset: 3px;
+}
+@supports (corner-shape: squircle) {
+  .pd-next {
+    corner-shape: squircle;
+    border-radius: 1.75rem;
+  }
+}
+
+/* ─── Project page: the display ──────────────────────────────────────────── */
+/* The project's art fills the card to its edges. */
+#p-display {
+  position: relative;
+  padding: 0;
+  background: none !important;
+}
+#p-display .layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+#p-display .stage {
+  border-radius: 0;
+}
+/* Drawn and framed at home-card size, so it's enlarged to suit a card twice as wide. */
+#p-display .mk {
+  zoom: var(--mk-zoom, 1);
+}
+/* Another project: it fades in over the last one while its window rises into place. */
+#p-display .layer[data-in] {
+  animation: display-in 0.5s cubic-bezier(0.23, 1, 0.32, 1) backwards;
+}
+#p-display .layer[data-in] .mk {
+  animation: display-rise 0.75s cubic-bezier(0.23, 1, 0.32, 1) backwards;
+}
+@keyframes display-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes display-rise {
+  from {
+    transform: translateY(7%);
+  }
 }
 
 /* ─── Project page: the case study and the client's quote ────────────────── */
@@ -1084,8 +1179,7 @@ html.intro .tile h1 > :nth-child(n + 5) {
   display: grid;
   /* Two columns where there's room, one on phones */
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-  gap: 1.75rem 2.5rem;
-  margin-top: 1.5rem;
+  gap: 1.5rem 2.5rem;
 }
 .story-wide {
   grid-column: 1 / -1;
@@ -1201,11 +1295,13 @@ html.intro .tile h1 > :nth-child(n + 5) {
 }
 
 /* ─── Split view (/work/[slug]) ──────────────────────────────────────────── */
-/* The project column, beside the work card. On phones it is simply the page. */
+/* The details, beside the display. Everywhere else they're under it, and simply the page. */
 .pdoc {
   display: flex;
   flex-direction: column;
-  gap: calc(var(--spacing) * 2.5);
+}
+.pdoc > .tile {
+  flex: 1 1 auto;
 }
 /* wide: not compact */
 @media (orientation: landscape) and (min-width: 1201px) and (min-height: 33.01em), (orientation: landscape) and (min-width: 901px) and (min-height: 501px) and (min-height: 33.01em) {
@@ -1231,35 +1327,37 @@ html.intro .tile h1 > :nth-child(n + 5) {
   main > #wt {
     grid-area: 1 / 3 / span 2;
   }
-  .split > #wt {
-    grid-column: 1;
-    grid-row: 1 / -1;
+  /* A home card's width for the details, as long as that suits reading, and the rest to the display */
+  main.split {
+    grid-template-columns: minmax(0, min(33.333%, 34rem)) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
   }
   .pdoc {
-    display: grid;
-    grid-column: 2 / -1;
-    grid-row: 1 / -1;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    /* A row of the home grid: the window less the page padding and one gap, halved. */
-    --home-row: calc((100dvh - var(--spacing) * 7.5) / 2);
-    /* Rows fit their cards. The column is taller than the window, so the grid has no free space
-       to grow rows into: a minimum on the row would hold every card at it, cutting text off. */
-    grid-auto-rows: max-content;
-    align-content: start;
+    min-height: 0;
+  }
+  #p-details {
+    min-height: 0;
+  }
+  .pd-scroll {
+    flex: 1 1 0%;
+    min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: none;
-    /* Scroll to the window's top and bottom edges, not to a line inside the page padding */
-    margin-block: calc(var(--spacing) * -2.5);
-    padding-block: calc(var(--spacing) * 2.5);
+    /* Out to the card's edges, so focus rings have room */
+    margin-inline: -2rem;
+    padding: 1.25rem 2rem 2.25rem;
+    -webkit-mask-image: linear-gradient(transparent, #000 1rem, #000 calc(100% - 2.25rem), transparent);
+    mask-image: linear-gradient(transparent, #000 1rem, #000 calc(100% - 2.25rem), transparent);
   }
-  .pdoc::-webkit-scrollbar {
+  .pd-scroll::-webkit-scrollbar {
     display: none;
   }
-  /* Each card is at least as tall as a home card, so the title card matches one and every two
-     rows fill the window; a card whose content needs more room grows instead. */
-  .pdoc > .tile {
-    min-height: var(--home-row);
+  .pd-next {
+    margin: 0 -0.75rem -0.75rem;
+  }
+  #p-display {
+    --mk-zoom: 1.5;
   }
   /* Text cards on the one-screen home scroll inside themselves rather than cut text off, if a
      large text setting makes them overflow. */
@@ -1267,12 +1365,6 @@ html.intro .tile h1 > :nth-child(n + 5) {
   #bg .tile {
     overflow-y: auto;
     scrollbar-width: none;
-  }
-}
-/* compact */
-@media (max-width: 900px), (orientation: portrait), (max-width: 1200px) and (max-height: 500px), (max-height: 33em) {
-  .split #wt {
-    display: none;
   }
 }
 
@@ -2446,53 +2538,17 @@ textarea.in {
   #bg ol .grid {
     grid-template-columns: 5.5rem 1fr;
   }
-  /* project page: title, preview, case study, details, quote, next */
-  #p-intro {
-    order: 1;
+  /* project page: the display, then the details */
+  #p-display {
+    order: -1;
     aspect-ratio: 1 / 1;
-  }
-  #p-preview {
-    order: 2;
-    aspect-ratio: 4 / 5;
-  }
-  #p-overview {
-    order: 3;
-    min-height: 22rem;
-  }
-  #p-details {
-    order: 4;
-  }
-  #p-quote {
-    order: 5;
-  }
-  #p-details dl > div {
-    grid-template-columns: 5.5rem 1fr;
-  }
-  #p-next {
-    order: 6;
-    aspect-ratio: 1 / 1;
-  }
-  #p-intro h1 {
-    font-size: clamp(2.5rem, 11vw, 3.6rem);
-  }
-  .pv {
-    flex-direction: column;
-    gap: 1.25rem;
-  }
-  .stats {
-    flex: none;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1rem;
-  }
-  .stats dd {
-    font-size: 1.9rem;
   }
 }
 
 /* ─── Compact and 700px wide or more (tablets, phones held sideways): two columns ─ */
 /* Home: the intro, Experience and About on the left; Selected work and Let's talk on the
    right, so the cards read down each column in the page's own order. Contact stacks its two
-   cards at full width; a project page lays its cards out as it does beside the work card. */
+   cards at full width, and so does a project page. */
 @media (min-width: 700px) and (max-width: 900px), (min-width: 700px) and (orientation: portrait), (min-width: 700px) and (max-width: 1200px) and (max-height: 500px), (min-width: 700px) and (max-height: 33em) {
   html {
     font-size: clamp(15px, calc(7.6px + 0.9vw), 22px);
@@ -2534,43 +2590,30 @@ textarea.in {
   #lost-work {
     grid-column: 1 / -1;
   }
-  .pdoc {
-    display: grid;
-    grid-column: 1 / -1;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  #p-intro,
-  #p-preview,
-  #p-overview,
-  #p-next {
+  /* Project page: the display across the top, then the details. */
+  .pdoc,
+  #p-display {
     grid-column: 1 / -1;
   }
-  #p-intro {
-    aspect-ratio: auto;
-    min-height: 20rem;
+  #p-display {
+    --mk-zoom: 1.3;
+    aspect-ratio: 4 / 3;
   }
-  #p-preview {
-    aspect-ratio: auto;
-    height: 30rem;
-  }
-  #p-overview {
-    min-height: 20rem;
-  }
-  #p-next {
-    aspect-ratio: auto;
-    height: 26rem;
-  }
-  .pv {
-    flex-direction: row;
-    gap: 1.75rem;
-  }
-  .stats {
-    flex: 0 0 11rem;
-    grid-template-columns: none;
-    gap: 0;
-  }
-  .stats dd {
-    font-size: 2.4rem;
+  /* Wider than tall, the display would fill the first screen on its own, so they sit side by side
+     as on a desktop. The page scrolls the details and the display stays in view. */
+  @media (orientation: landscape) {
+    .pdoc {
+      grid-column: 1;
+    }
+    #p-display {
+      --mk-zoom: 1;
+      order: 0;
+      position: sticky;
+      top: 0.625rem;
+      grid-column: 2;
+      height: calc(100dvh - 1.25rem);
+      aspect-ratio: auto;
+    }
   }
 }
 

@@ -3,7 +3,7 @@
 import { useLayoutEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { arrive, nav, wheelPos, type View } from "@/lib/work-nav";
-import { dropScripted, enterTiles, refocus, shownDoc } from "./bento-motion";
+import { dropScripted, enterTiles, refocus, scrollerOf, shownDoc } from "./bento-motion";
 
 /**
  * Runs before first paint (in <head>): turns on the CSS version of the bubble intro (globals.css,
@@ -53,10 +53,10 @@ export function BentoGrid({
       if (view === "project") {
         const doc = shownDoc(main);
         if (doc) {
-          doc.scrollTop = 0;
+          scrollerOf(doc).scrollTop = 0;
           refocus(doc.querySelector<HTMLElement>("h1"));
         } else {
-          // The project column loads after the grid this time: it plays its own entrance.
+          // The details load after the grid this time: it plays its own entrance.
           nav.docPending = performance.now();
         }
       } else if (from === "project") {

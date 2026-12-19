@@ -1,7 +1,7 @@
 /**
- * State shared by the bento views. Next keeps visited pages mounted but hidden, so the home
- * page and the project view each have their own work card; this keeps both wheels on the same
- * project and tells each view where the visitor came from, to pick the right transition.
+ * State shared by the bento views. Next keeps visited pages mounted but hidden; this keeps the
+ * home page's wheel on the last open project, and tells each view where the visitor came from,
+ * to pick the right transition.
  */
 /** Which page a bento belongs to; "lost" is the 404 and error pages. */
 export type View = "home" | "project" | "contact" | "lost";
@@ -11,11 +11,13 @@ export const nav = {
   homeScroll: 0,
   /** A leaving transition is playing; further clicks wait for it. */
   busy: false,
-  /** When the split view arrived from home before its project column had loaded (0 if not). */
+  /** The last move was from one project to another, inside the split view. */
+  switching: false,
+  /** When the split view arrived from home before its details had loaded (0 if not). */
   docPending: 0,
 };
 
-/** True once, if a project column that loads now should still play the entrance from home. */
+/** True once, if project details that load now should still play the entrance from home. */
 export function takeDocPending(): boolean {
   const pending = nav.docPending > 0 && performance.now() - nav.docPending < 2000;
   nav.docPending = 0;
@@ -47,10 +49,11 @@ export function arrive(view: View): View | null {
   if (last.view === view && now - last.at < 100) return last.from;
   last = { view, from: last.view, at: now };
   nav.busy = false;
+  nav.switching = false;
   return last.from;
 }
 
-/* The project centred on the work wheels. */
+/* The project centred on the home page's wheel: the last one turned to, or opened. */
 let wheel = 0;
 export const wheelPos = {
   get: () => wheel,

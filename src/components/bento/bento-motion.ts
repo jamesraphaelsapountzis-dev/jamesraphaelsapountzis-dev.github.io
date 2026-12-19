@@ -7,7 +7,8 @@ import { nav } from "@/lib/work-nav";
  * Moving between pages (home, a project, contact): every card on screen deflates into a bubble,
  * the clicked card last, then the new page's cards inflate from bubbles in reading order, as on
  * first load. Cards further down a scrolling page inflate as they come into view. Switching
- * project in the split view only swaps the project column: it fades out and the new one rises in.
+ * project in the split view leaves both cards where they are: the text fades out and the new
+ * project's rises in, while the display fades from one to the other (project-display.tsx).
  * With reduced motion, every change is a short crossfade.
  *
  * Leaving functions play and resolve; the caller then navigates. Arriving functions run in the
@@ -22,9 +23,15 @@ const ease = "cubic-bezier(.55,0,.75,.4)"; // ease-in: leave quickly, out of the
 /** The grid on screen; Next keeps visited pages mounted but hidden for an instant back. */
 const shownMain = () =>
   [...document.querySelectorAll<HTMLElement>("main[data-bento]")].find((m) => m.checkVisibility());
-/** The project column on screen. Each project page has its own, kept hidden once visited. */
+/** The project details on screen. Each project page has its own, kept hidden once visited. */
 export const shownDoc = (scope: ParentNode = document) =>
   [...scope.querySelectorAll<HTMLElement>("article.pdoc")].find((a) => a.checkVisibility());
+/** What scrolls in the project details, where they scroll inside their card. */
+export const scrollerOf = (doc: HTMLElement) => doc.querySelector<HTMLElement>(".pd-scroll") ?? doc;
+export const shownScroller = () => {
+  const doc = shownDoc();
+  return doc && scrollerOf(doc);
+};
 
 const tilesOf = (scope: ParentNode) => [...scope.querySelectorAll<HTMLElement>(".tile")];
 const onScreen = (el: HTMLElement) => {
@@ -106,17 +113,17 @@ export function playBentoExit(last?: HTMLElement | null): Promise<void> {
   return Promise.all(runs).then(() => undefined);
 }
 
-/** Project → another project: the column fades out, the new one rises in. */
+/** What changes between projects: everything in the details card except its top row. */
+const switching = (doc: HTMLElement) => [...doc.querySelectorAll<HTMLElement>(".tile > :not(.head)")];
+
+/** Project → another project: the text fades out, and the new project's rises in. */
 export function leaveForSwitch(): Promise<void> {
   const doc = shownDoc();
   if (!doc || reduced() || !canAnimate()) return Promise.resolve();
-  return doc
-    .animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-0.5rem)" }], {
-      duration: 150,
-      easing: "ease-in",
-      fill: "forwards",
-    })
-    .finished.then(() => undefined);
+  const runs = switching(doc).map(
+    (el) => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, easing: "ease-in", fill: "forwards" }).finished,
+  );
+  return Promise.all(runs).then(() => undefined);
 }
 
 /* ─── Arriving ────────────────────────────────────────────────────────────── */
@@ -202,19 +209,17 @@ export function enterTiles(scope: HTMLElement, { offScreenOnly = false } = {}): 
 /** Another project arriving in the split view (or on a phone, from Next project). */
 export function arriveSwitch(doc: HTMLElement) {
   scrollTo(0, 0);
-  doc.scrollTop = 0;
+  scrollerOf(doc).scrollTop = 0;
   refocus(doc.querySelector<HTMLElement>("h1"));
   if (!canAnimate()) return;
   if (reduced()) return void fade(doc);
-  tilesOf(doc)
-    .filter(onScreen)
-    .forEach((t, i) =>
-      t.animate([{ opacity: 0, transform: "translateY(1rem)" }, { opacity: 1, transform: "none" }], {
-        ...spring(0.5, 0),
-        delay: i * 50,
-        fill: "backwards",
-      }),
-    );
+  switching(doc).forEach((el, i) =>
+    el.animate([{ opacity: 0, transform: "translateY(1rem)" }, { opacity: 1, transform: "none" }], {
+      ...spring(0.5, 0),
+      delay: i * 50,
+      fill: "backwards",
+    }),
+  );
   doc.querySelectorAll<HTMLElement>("h1 .wd > span").forEach((s, i) =>
     s.animate([{ transform: "translateY(105%)" }, { transform: "none" }], {
       ...spring(0.5, 0),

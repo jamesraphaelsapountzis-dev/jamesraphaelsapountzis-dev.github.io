@@ -7,8 +7,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { work } from "@/content/site";
 import { useSquircle } from "@/hooks/use-squircle";
 import { cue } from "@/lib/feedback";
-import { nav, wheelPos } from "@/lib/work-nav";
-import { shownDoc } from "./bento-motion";
+import { wheelPos } from "@/lib/work-nav";
 import { goTo } from "./view-link";
 import { ProjectMock } from "./work-mocks";
 import { WorkShelf } from "./work-shelf";
@@ -25,17 +24,12 @@ const wrap = (i: number, from: number) => {
 /**
  * Selected work as a 3D roller: titles sit on a drum seen from the front,
  * previews turn on a matching reel underneath, with the project's title and type
- * in a glass caption on it, like the Next project card. Scroll, drag, arrow keys or click.
+ * in a glass caption on it. Scroll, drag, arrow keys or click.
  * Clicking the centred title, the preview or the caption, or pressing Enter, opens the project.
  * Where the home page scrolls (phones, short windows), CSS swaps the roller for the cards in
  * `WorkShelf`, so nothing here competes with the page for a swipe.
- *
- * In the project view (`mode="project"`) the same card sits on the left of the split. There the
- * wheel turns only by drag, click or arrow keys, never by scrolling, so reading can't change
- * the project by accident; scrolling over it scrolls the project instead. Once the wheel has
- * rested on another project for a moment, that project replaces the open one.
  */
-export function WorkCard({ mode = "home", open = 0 }: { mode?: "home" | "project"; open?: number }) {
+export function WorkCard() {
   const router = useRouter();
   const uid = useId();
   const drumRef = useRef<HTMLDivElement>(null);
@@ -45,12 +39,8 @@ export function WorkCard({ mode = "home", open = 0 }: { mode?: "home" | "project
   const openRef = useRef<HTMLAnchorElement>(null);
   const glowRef = useRef<HTMLDivElement>(null);
   const wkRef = useRef<HTMLDivElement>(null);
-  // The project open beside the wheel, and one the wheel asked for that hasn't arrived yet.
-  const openIdx = useRef(open);
-  const asked = useRef(-1);
-  const api = useRef<{ to: (i: number) => void; open: () => void } | null>(null);
-  // Both wheels (home and project view) start where the visitor left the other one.
-  const [current, setCurrent] = useState(() => (mode === "project" ? open : wheelPos.get()));
+  // Starts on the project the visitor last turned to or opened.
+  const [current, setCurrent] = useState(wheelPos.get);
   useSquircle(reelRef, "clip");
   useSquircle(glowRef, "tile-clip");
 
@@ -63,29 +53,9 @@ export function WorkCard({ mode = "home", open = 0 }: { mode?: "home" | "project
     const rfaces = [...rcyl.children] as HTMLElement[];
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const project = mode === "project";
-    let r = project ? open : wheelPos.get(), target = r, vel = 0, raf = 0;
+    let r = wheelPos.get(), target = r, vel = 0, raf = 0;
     let rh = 60, R = 150, step = 0.4, RR = 200, shown = -1;
-    let switchTimer: ReturnType<typeof setTimeout> | undefined;
-    // Pointer state, read by the switch timer below.
     let sy = 0, sr = 0, ly = 0, lt = 0, v = 0, moved = 0, down = false;
-
-    const switchTo = (i: number) => {
-      asked.current = i;
-      goTo(router, "switch", `/work/${work[i].slug}/`, { sound: false });
-    };
-    // In the split view: once the wheel rests on another project for a moment, open it.
-    // Waiting keeps a fast spin past three projects from flashing three pages.
-    const rested = () => {
-      if (!project) return;
-      clearTimeout(switchTimer);
-      if (shown === openIdx.current) return;
-      switchTimer = setTimeout(() => {
-        if (raf || down || shown === openIdx.current || shown === asked.current) return;
-        if (nav.busy) return rested();
-        switchTo(shown);
-      }, 220);
-    };
 
     const draw = () => {
       faces.forEach((f, i) => {
@@ -110,13 +80,9 @@ export function WorkCard({ mode = "home", open = 0 }: { mode?: "home" | "project
         setCurrent(cur);
       }
     };
-    // Home: the caption is the link that plays the exit and navigates; everything that opens a
-    // project clicks it. Split view: the open project scrolls back to its top, another one opens.
-    const openShown = () => {
-      if (!project) return openRef.current?.click();
-      if (shown !== openIdx.current) return switchTo(shown);
-      shownDoc()?.scrollTo({ top: 0, behavior: "smooth" });
-    };
+    // The caption is the link that plays the exit and navigates; everything that opens a project
+    // clicks it.
+    const openShown = () => openRef.current?.click();
 
     let seen = true;
     const layout = () => {
@@ -127,7 +93,7 @@ export function WorkCard({ mode = "home", open = 0 }: { mode?: "home" | "project
       }
       if (!seen) {
         seen = true;
-        if (!project) r = target = shown = wheelPos.get();
+        r = target = shown = wheelPos.get();
       }
       const fs = parseFloat(getComputedStyle(document.documentElement).fontSize);
       rh = fs * 4.4;
@@ -148,7 +114,6 @@ export function WorkCard({ mode = "home", open = 0 }: { mode?: "home" | "project
         r = target;
         raf = 0;
         draw();
-        rested();
         return;
       }
       draw();
@@ -158,7 +123,6 @@ export function WorkCard({ mode = "home", open = 0 }: { mode?: "home" | "project
       if (still) {
         r = target;
         draw();
-        rested();
         return;
       }
       if (!raf) raf = requestAnimationFrame(spin);
@@ -172,7 +136,6 @@ export function WorkCard({ mode = "home", open = 0 }: { mode?: "home" | "project
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
       const k = e.deltaMode === 1 ? 33 : 1;
-      if (project) return void shownDoc()?.scrollBy({ top: e.deltaY * k, behavior: "instant" });
       target += (e.deltaY * k) / 110;
       clearTimeout(wheelTimer);
       wheelTimer = setTimeout(() => {
@@ -263,7 +226,6 @@ export function WorkCard({ mode = "home", open = 0 }: { mode?: "home" | "project
     drum.addEventListener("keydown", onKey);
     drum.addEventListener("click", onDrumClick);
     reel.addEventListener("click", onReelClick);
-    api.current = { to, open: openShown };
     const ro = new ResizeObserver(layout);
     ro.observe(drum);
     layout();
@@ -271,7 +233,6 @@ export function WorkCard({ mode = "home", open = 0 }: { mode?: "home" | "project
     return () => {
       cancelAnimationFrame(raf);
       clearTimeout(wheelTimer);
-      clearTimeout(switchTimer);
       ro.disconnect();
       for (const el of [drum, reel]) {
         el.removeEventListener("wheel", onWheel);
@@ -284,8 +245,6 @@ export function WorkCard({ mode = "home", open = 0 }: { mode?: "home" | "project
       drum.removeEventListener("click", onDrumClick);
       reel.removeEventListener("click", onReelClick);
     };
-    // Set up once per showing; `open` is read through openIdx after that.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // The glow fades out just above the preview: tell it where the preview starts.
@@ -303,17 +262,6 @@ export function WorkCard({ mode = "home", open = 0 }: { mode?: "home" | "project
     place();
     return () => ro.disconnect();
   }, []);
-
-  // A project opened some other way (Next project, a link): turn the wheel to it.
-  useEffect(() => {
-    openIdx.current = open;
-    if (mode !== "project") return;
-    if (asked.current === open) {
-      asked.current = -1;
-      return;
-    }
-    api.current?.to(open);
-  }, [open, mode]);
 
   return (
     <Tile id="wt" className="row-span-2 compact:row-span-1" aria-labelledby={`${uid}-title`}>
@@ -334,11 +282,7 @@ export function WorkCard({ mode = "home", open = 0 }: { mode?: "home" | "project
         className="drum mt-3"
         tabIndex={0}
         role="listbox"
-        aria-label={
-          mode === "project"
-            ? "Selected work. Use the arrow keys or drag to switch project."
-            : "Selected work. Use the arrow keys, scroll or drag to browse, and Enter to open a project."
-        }
+        aria-label="Selected work. Use the arrow keys, scroll or drag to browse, and Enter to open a project."
         aria-activedescendant={`${uid}-${current}`}
       >
         <div className="band" aria-hidden="true" />
@@ -367,7 +311,7 @@ export function WorkCard({ mode = "home", open = 0 }: { mode?: "home" | "project
         </div>
       </div>
 
-      {/* Preview with a glass caption, like the Next project card on project pages. */}
+      {/* Preview with a glass caption. */}
       <div ref={wkRef} className="wk">
         <div ref={reelRef} id="reel" className="reel" aria-hidden="true">
           <div ref={rcylRef} className="cyl">
@@ -380,22 +324,15 @@ export function WorkCard({ mode = "home", open = 0 }: { mode?: "home" | "project
             ))}
           </div>
         </div>
-        {/* In the split view, the open project's caption points up: it scrolls back to the top. */}
         <Link
           ref={openRef}
           href={`/work/${work[current].slug}/`}
           className="cap glass"
-          data-here={mode === "project" && current === open ? "" : undefined}
-          aria-label={
-            mode === "project" && current === open
-              ? `${work[current].title}: back to the top`
-              : `Open ${work[current].title}`
-          }
+          aria-label={`Open ${work[current].title}`}
           onClick={(e) => {
             if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
             e.preventDefault();
-            if (mode === "project") api.current?.open();
-            else goTo(router, "open", `/work/${work[current].slug}/`, { from: e.currentTarget });
+            goTo(router, "open", `/work/${work[current].slug}/`, { from: e.currentTarget });
           }}
         >
           <span className="cap-t">
@@ -408,7 +345,7 @@ export function WorkCard({ mode = "home", open = 0 }: { mode?: "home" | "project
         </Link>
       </div>
 
-      {mode === "home" && <WorkShelf current={current} onCurrent={setCurrent} labelledBy={`${uid}-title`} />}
+      <WorkShelf current={current} onCurrent={setCurrent} labelledBy={`${uid}-title`} />
     </Tile>
   );
 }
