@@ -47,10 +47,6 @@
   --input: var(--border);
   --ring: hsl(0 0% 3.9%);
   --signal: hsl(4 84% 52%);
-  /* Glass: a translucent material that floats over imagery, never over plain surfaces */
-  --glass: rgb(255 255 255 / 0.62);
-  --glass-edge: rgb(255 255 255 / 0.7);
-  --glass-shade: 0 0.75rem 2rem -0.75rem rgb(0 0 0 / 0.28);
   /* The tray a selected item sits in: wheel band, segmented control */
   --tray: hsl(0 0% 95.5%);
   --thumb: hsl(0 0% 100%);
@@ -69,9 +65,6 @@
     --muted-foreground: hsl(0 0% 62%);
     --border: hsl(0 0% 16%);
     --ring: hsl(0 0% 83.1%);
-    --glass: rgb(38 38 38 / 0.55);
-    --glass-edge: rgb(255 255 255 / 0.14);
-    --glass-shade: 0 0.75rem 2rem -0.75rem rgb(0 0 0 / 0.6);
     --tray: hsl(0 0% 13.5%);
     --thumb: hsl(0 0% 24%);
     color-scheme: dark;
@@ -88,9 +81,6 @@
   --muted-foreground: hsl(0 0% 62%);
   --border: hsl(0 0% 16%);
   --ring: hsl(0 0% 83.1%);
-  --glass: rgb(38 38 38 / 0.55);
-  --glass-edge: rgb(255 255 255 / 0.14);
-  --glass-shade: 0 0.75rem 2rem -0.75rem rgb(0 0 0 / 0.6);
   --tray: hsl(0 0% 13.5%);
   --thumb: hsl(0 0% 24%);
   color-scheme: dark;
@@ -644,42 +634,16 @@ html.intro .tile h1 > :nth-child(n + 5) {
   pointer-events: none;
 }
 
-/* ─── Glass: a translucent material for things that float over the art ────── */
-.glass {
-  background: var(--glass);
-  -webkit-backdrop-filter: blur(1.25rem) saturate(1.8);
-  backdrop-filter: blur(1.25rem) saturate(1.8);
-  box-shadow:
-    inset 0 0 0 0.5px var(--glass-edge),
-    inset 0 1px 0 var(--glass-edge),
-    var(--glass-shade);
-}
-@media (prefers-reduced-transparency: reduce) {
-  .glass {
-    background: var(--background);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-}
-@media (prefers-contrast: more) {
-  .glass {
-    background: var(--background);
-    box-shadow: inset 0 0 0 1px var(--foreground);
-  }
-}
-/* A caption bar on the art: the project, its type, and a round go button */
+/* ─── Preview captions ───────────────────────────────────────────────────── */
+/* The row under a preview: the project, its type, and a round go button */
 .cap {
-  position: absolute;
-  left: 0.75rem;
-  right: 0.75rem;
-  bottom: 0.75rem;
-  z-index: 1;
   display: flex;
+  flex: none;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.65rem 0.65rem 0.65rem 1.15rem;
-  border-radius: 1.15rem;
+  margin-top: 1rem;
+  border-radius: 0.75rem;
   color: var(--foreground);
   text-decoration: none;
 }
@@ -698,7 +662,7 @@ html.intro .tile h1 > :nth-child(n + 5) {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-/* Grey on glass needs more weight to stay legible over moving colour */
+/* Grey needs more weight on the project glow */
 .cap-t span {
   font-size: max(0.875rem, 12px);
   font-weight: 500;
@@ -719,12 +683,6 @@ html.intro .tile h1 > :nth-child(n + 5) {
   width: 1.1rem;
   height: 1.1rem;
   transition: transform 0.45s var(--ease);
-}
-@supports (corner-shape: squircle) {
-  .cap {
-    corner-shape: squircle;
-    border-radius: 1.75rem;
-  }
 }
 
 /* ─── Work card: 3D roller ───────────────────────────────────────────────── */
@@ -853,7 +811,7 @@ html.intro .tile h1 > :nth-child(n + 5) {
   transform-origin: 50% 100%;
   transition: transform 0.7s var(--ease);
 }
-/* The preview with its glass caption, like the Next project card */
+/* The preview with its name under it, like the Next project card */
 .wk {
   position: relative;
   display: flex;
@@ -866,6 +824,10 @@ html.intro .tile h1 > :nth-child(n + 5) {
   flex: 1 1 0%;
   min-height: 0;
   margin-top: 0;
+}
+/* Sits on the glow at its strongest, so it's darker than other grey text. */
+.wk .cap-t span {
+  color: color-mix(in oklab, var(--foreground) 92%, transparent);
 }
 :is(.wk, .nx):hover :is(.rface, .stage) .mk {
   transform: scale(1.035);
@@ -880,7 +842,7 @@ html.intro .tile h1 > :nth-child(n + 5) {
 }
 .cap:focus-visible {
   outline: 2px solid var(--ring);
-  outline-offset: 3px;
+  outline-offset: 4px;
 }
 
 /* ─── Work card: shelf ───────────────────────────────────────────────────── */
@@ -2411,14 +2373,12 @@ textarea.in {
 .toast-card {
   width: 20rem;
   border-radius: 1.15rem;
-  background: var(--glass);
-  -webkit-backdrop-filter: blur(1.25rem) saturate(1.8);
-  backdrop-filter: blur(1.25rem) saturate(1.8);
+  background: var(--background);
   color: var(--foreground);
   padding: 1rem 1.15rem;
   box-shadow:
-    inset 0 0 0 0.5px var(--glass-edge),
-    var(--glass-shade);
+    0 0 0 1px var(--border),
+    0 0.75rem 2rem -0.75rem rgb(0 0 0 / 0.28);
 }
 .toast-card [data-title] {
   font-size: 1.0625rem;

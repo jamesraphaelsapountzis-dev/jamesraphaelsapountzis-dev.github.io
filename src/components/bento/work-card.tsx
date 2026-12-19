@@ -24,7 +24,7 @@ const wrap = (i: number, from: number) => {
 /**
  * Selected work as a 3D roller: titles sit on a drum seen from the front,
  * previews turn on a matching reel underneath, with the project's title and type
- * in a glass caption on it. Scroll, drag, arrow keys or click.
+ * under it. Scroll, drag, arrow keys or click.
  * Clicking the centred title, the preview or the caption, or pressing Enter, opens the project.
  * Where the home page scrolls (phones, short windows), CSS swaps the roller for the cards in
  * `WorkShelf`, so nothing here competes with the page for a swipe.
@@ -311,7 +311,7 @@ export function WorkCard() {
         </div>
       </div>
 
-      {/* Preview with a glass caption. */}
+      {/* The preview, with the project's name under it. */}
       <div ref={wkRef} className="wk">
         <div ref={reelRef} id="reel" className="reel" aria-hidden="true">
           <div ref={rcylRef} className="cyl">
@@ -327,7 +327,7 @@ export function WorkCard() {
         <Link
           ref={openRef}
           href={`/work/${work[current].slug}/`}
-          className="cap glass"
+          className="cap"
           aria-label={`Open ${work[current].title}`}
           onClick={(e) => {
             if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;

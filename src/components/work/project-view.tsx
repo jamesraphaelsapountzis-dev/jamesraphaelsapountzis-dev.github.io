@@ -167,7 +167,7 @@ export function ProjectView({ index }: { index: number }) {
           aria-label={`Next project: ${next.title}`}
         >
           <ProjectStage project={next} />
-          <span className="cap glass">
+          <span className="cap">
             <span className="cap-t">
               <b>{next.title}</b>
               <span>{next.kind}</span>
