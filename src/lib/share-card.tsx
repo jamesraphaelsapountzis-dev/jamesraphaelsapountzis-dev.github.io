@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
-import { profile } from "@/content/site";
+import { experience, profile } from "@/content/site";
 
 /*
  * The preview card shown when a page's link is shared (LinkedIn, Slack, iMessage, X): 1200×630,
@@ -66,7 +66,9 @@ export async function siteCard() {
             <span style={{ fontSize: 92, fontWeight: 600, lineHeight: 0.98, letterSpacing: -4, color: INK }}>
               {profile.headline}
             </span>
-            <span style={{ fontSize: 28, fontWeight: 500, color: GREY }}>{profile.status.join("  ·  ")}</span>
+            <span style={{ fontSize: 28, fontWeight: 500, color: GREY }}>
+              {[...profile.status, experience.total].join("  ·  ")}
+            </span>
           </div>
         </div>
       </div>

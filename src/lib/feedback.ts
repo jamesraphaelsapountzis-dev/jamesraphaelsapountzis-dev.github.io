@@ -16,7 +16,7 @@ const TAP = [{ duration: 16, intensity: 1 }];
 const CUES = {
   turn: { sound: "glint", haptic: TICK }, // the roller lands on a project
   go: { sound: "glide", haptic: TAP }, // a link that changes page
-  pick: { sound: "latch", haptic: TICK }, // a tab, day or time
+  pick: { sound: "latch", haptic: TICK }, // a tab, day or time, or the Experience card opening
   copy: { sound: "plop", haptic: TAP },
   done: { sound: "landed", haptic: "success" }, // a form goes through
   error: { sound: "buzz", haptic: "error" }, // a form is missing something

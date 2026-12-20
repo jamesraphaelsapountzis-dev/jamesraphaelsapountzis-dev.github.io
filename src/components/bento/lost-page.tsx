@@ -68,7 +68,7 @@ export function LostPage({
         <div className="head">
           <h2 id="lost-work-title">Selected work</h2>
         </div>
-        {/* Centred in the space under the title, like the Experience list. */}
+        {/* Centred in the space under the title, like the About text. */}
         <div className="flex flex-1 flex-col justify-center py-4">
           <ul className="lost-list">
             {work.map((p) => (

@@ -6,7 +6,7 @@ export const profile = {
   headline: "Developer with a finance edge.",
   // One grey line under the headline: what you're looking for, and the facts recruiters screen on.
   // TODO: drafts. Add a start date ("Available from March 2027") and "UK right to work" if they apply.
-  status: ["Open to front-end roles", "London", "6 years"],
+  status: ["Open to front-end roles", "London"],
   avatar: "/avatar.jpg",
   // The site's own address, with no slash at the end. The sitemap, canonical links and structured
   // data are built from it. Change it here if you move the site to a domain of your own.
@@ -32,39 +32,22 @@ export const enquiry = {
   callOn: ["Google Meet", "Zoom", "Microsoft Teams"],
 };
 
-export type TimelineItem = {
+export type Job = {
   from: string;
-  to?: string;
+  to: string;
   title: string;
-  org?: string;
-  /** What the work was. Shares one grey line with the organisation: "Freelance · Web apps and dashboards". */
-  detail?: string;
+  org: string;
 };
 
-// TODO: the `detail` lines are drafts. Say what you did in each role in about 25 characters, so it shares one line with the organisation.
-export const experience: { items: TimelineItem[] } = {
-  items: [
-    {
-      from: "2024",
-      to: "Now",
-      title: "Front-end Developer",
-      org: "Freelance",
-      detail: "Web apps and dashboards",
-    },
-    {
-      from: "2023",
-      to: "2024",
-      title: "Front-end Developer",
-      org: "AI Media Group",
-      detail: "Web products",
-    },
-    {
-      from: "2020",
-      to: "2023",
-      title: "Web Developer",
-      org: "Freelance",
-      detail: "Small-business sites",
-    },
+// The Experience card: `total` as one big number with `focus` under it, then `jobs` behind the plus button.
+// TODO: a recruiter will look for the fintech work in the jobs, so make sure they back the line up.
+export const experience: { total: string; focus: string; jobs: Job[] } = {
+  total: "6 years",
+  focus: "Building landing pages and dashboards in fintech.",
+  jobs: [
+    { from: "2024", to: "Now", title: "Front-end Developer", org: "Freelance" },
+    { from: "2023", to: "2024", title: "Front-end Developer", org: "AI Media Group" },
+    { from: "2020", to: "2023", title: "Web Developer", org: "Freelance" },
   ],
 };
 
