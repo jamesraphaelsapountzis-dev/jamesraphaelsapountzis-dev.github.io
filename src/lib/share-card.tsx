@@ -63,7 +63,16 @@ export async function siteCard() {
         >
           <Byline src={src} />
           <div style={{ display: "flex", flexDirection: "column", gap: 26 }}>
-            <span style={{ fontSize: 92, fontWeight: 600, lineHeight: 0.98, letterSpacing: -4, color: INK }}>
+            <span
+              style={{
+                fontSize: 92,
+                fontWeight: 600,
+                lineHeight: 0.98,
+                letterSpacing: -4,
+                color: INK,
+                textWrap: "balance",
+              }}
+            >
               {profile.headline}
             </span>
             <span style={{ fontSize: 28, fontWeight: 500, color: GREY }}>
