@@ -452,11 +452,12 @@ html.intro .tile h1 > :nth-child(n + 5) {
 /* Each preview sits on a soft light in its project's own colour (--c). */
 :root {
   --mix: white;
-  /* How much of the project's colour shows: the big preview on a project page, then the home card,
-     which matches how strong Apple's colour is behind its products (the MacBook Air page in light
-     mode, Apple Arcade's in dark), so the project stands out more than the colour behind it */
-  --glow-k: 55%;
-  --wt-k: 13.5%;
+  /* How much of the project's colour shows, on the home card and the project pages: as much as Apple
+     shows behind its products (the MacBook Air page in light mode, Apple Arcade's in dark), so the
+     project stands out more than the colour behind it. --stage-k scales the Next project card's
+     backdrop down to match. */
+  --glow-k: 13.5%;
+  --stage-k: 0.245;
   --glow-pale: 85%;
   --glow-l: 0;
   /* Fine noise, used as a mask for the grain over the glows */
@@ -466,16 +467,16 @@ html.intro .tile h1 > :nth-child(n + 5) {
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --mix: rgb(24 24 24);
-    --glow-k: 64%;
-    --wt-k: 25%;
+    --glow-k: 25%;
+    --stage-k: 0.39;
     --glow-pale: 60%;
     --glow-l: 0.5;
   }
 }
 :root[data-theme="dark"] {
   --mix: rgb(24 24 24);
-  --glow-k: 64%;
-  --wt-k: 25%;
+  --glow-k: 25%;
+  --stage-k: 0.39;
   --glow-pale: 60%;
   --glow-l: 0.5;
 }
@@ -527,7 +528,7 @@ html.intro .tile h1 > :nth-child(n + 5) {
   right: -5rem;
   bottom: -5rem;
   border-radius: 4rem;
-  background: color-mix(in oklab, var(--glow-c) var(--wt-k), transparent);
+  background: color-mix(in oklab, var(--glow-c) var(--glow-k), transparent);
   filter: blur(2.5rem);
   transform-origin: 50% 100%;
   will-change: transform, opacity;
@@ -567,10 +568,10 @@ html.intro .tile h1 > :nth-child(n + 5) {
 }
 .stage {
   background:
-    radial-gradient(75% 65% at 14% 8%, color-mix(in oklab, var(--c) 12%, var(--mix)) 0%, transparent 70%),
-    radial-gradient(85% 75% at 94% 100%, color-mix(in oklab, var(--c) 82%, var(--mix)) 0%, transparent 72%),
-    radial-gradient(60% 55% at 72% 28%, color-mix(in oklab, var(--c) 46%, var(--mix)) 0%, transparent 70%),
-    color-mix(in oklab, var(--c) 32%, var(--mix));
+    radial-gradient(75% 65% at 14% 8%, color-mix(in oklab, var(--c) calc(12% * var(--stage-k)), var(--mix)) 0%, transparent 70%),
+    radial-gradient(85% 75% at 94% 100%, color-mix(in oklab, var(--c) calc(82% * var(--stage-k)), var(--mix)) 0%, transparent 72%),
+    radial-gradient(60% 55% at 72% 28%, color-mix(in oklab, var(--c) calc(46% * var(--stage-k)), var(--mix)) 0%, transparent 70%),
+    color-mix(in oklab, var(--c) calc(32% * var(--stage-k)), var(--mix));
 }
 /* The big preview on a project page: the light of the Selected work card, over the whole card. The
    project's colour fills it, as it does behind the preview on home, and a pale light, like the plain
