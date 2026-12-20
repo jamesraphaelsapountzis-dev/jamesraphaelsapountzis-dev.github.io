@@ -47,7 +47,7 @@
   --input: var(--border);
   --ring: hsl(0 0% 3.9%);
   --signal: hsl(4 84% 52%);
-  /* The tray a selected item sits in: wheel band, segmented control */
+  /* The tray a selected item sits in, such as the segmented control */
   --tray: hsl(0 0% 95.5%);
   --thumb: hsl(0 0% 100%);
   color-scheme: light;
@@ -646,6 +646,8 @@ html.intro .tile h1 > :nth-child(n + 5) {
 .drum {
   position: relative;
   flex: 1 1 50%;
+  /* Wider than the names, which line up with the card's text, so the focus ring has room around them */
+  margin-inline: -0.75rem;
   perspective: 1200px;
   cursor: grab;
   /* The wheel only shows where the page doesn't scroll, so a touch drag is all its own. */
@@ -658,16 +660,15 @@ html.intro .tile h1 > :nth-child(n + 5) {
 .drum:active {
   cursor: grabbing;
 }
+/* The place of the centred name, only seen as the keyboard's focus ring */
 .band {
   position: absolute;
-  left: 0;
-  right: 0;
+  left: 2px;
+  right: 2px;
   top: 50%;
-  height: var(--rh, 4.4rem);
+  height: var(--rh, 4rem);
   transform: translateY(-50%);
   border-radius: 1.1rem;
-  background: var(--tray);
-  transition: box-shadow 0.2s;
 }
 .drum:focus-visible .band {
   box-shadow: 0 0 0 2px var(--ring);
@@ -682,13 +683,11 @@ html.intro .tile h1 > :nth-child(n + 5) {
   left: 0;
   right: 0;
   top: 50%;
-  height: var(--rh, 4.4rem);
-  margin-top: calc(var(--rh, 4.4rem) / -2);
-  display: grid;
-  grid-template-columns: 2.25rem 1fr auto;
+  height: var(--rh, 4rem);
+  margin-top: calc(var(--rh, 4rem) / -2);
+  display: flex;
   align-items: center;
-  gap: 1rem;
-  padding-inline: 1.1rem;
+  padding-inline: 0.75rem;
   backface-visibility: hidden;
   cursor: pointer;
   color: var(--muted-foreground);
@@ -701,37 +700,15 @@ html.intro .tile h1 > :nth-child(n + 5) {
 .face.on {
   color: var(--foreground);
 }
+/* As big as the headline on the About card */
 .face .t {
-  font-size: 2.2rem;
+  font-size: 2.9rem;
   font-weight: 600;
-  letter-spacing: -0.04em;
-  line-height: 1;
+  letter-spacing: -0.045em;
+  line-height: 1.15;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-/* The title with the project type under it */
-.face .tt {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  min-width: 0;
-}
-.face .k {
-  font-size: max(0.875rem, 12px);
-  line-height: 1.1;
-  color: var(--muted-foreground);
-  white-space: nowrap;
-}
-.face .n,
-.face .y {
-  font-size: max(0.875rem, 12px);
-  font-weight: 500;
-  color: var(--muted-foreground);
-  font-variant-numeric: tabular-nums;
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
 }
 .reel {
   position: relative;
@@ -768,7 +745,7 @@ html.intro .tile h1 > :nth-child(n + 5) {
   transform-origin: 50% 100%;
   transition: transform 0.7s var(--ease);
 }
-/* The preview with its name under it, like the Next project card */
+/* The preview with the project's type under it */
 .wk {
   position: relative;
   display: flex;
@@ -781,10 +758,6 @@ html.intro .tile h1 > :nth-child(n + 5) {
   flex: 1 1 0%;
   min-height: 0;
   margin-top: 0;
-}
-/* Sits on the glow at its strongest, so it's darker than other grey text. */
-.wk .cap-t span {
-  color: color-mix(in oklab, var(--foreground) 92%, transparent);
 }
 :is(.wk, .nx):hover :is(.rface, .stage) .mk {
   transform: scale(1.035);
@@ -1392,7 +1365,7 @@ html.intro .tile h1 > :nth-child(n + 5) {
   margin: 0;
   padding: 0;
 }
-/* Rows like the wheel's: the project on a grey band when pointed at, its colour as the icon. */
+/* One row per project: a grey band when pointed at, its colour as the icon. */
 .lost-list a {
   display: flex;
   align-items: center;
@@ -2348,9 +2321,6 @@ textarea.in {
   }
   .wt-glow::before {
     top: calc(var(--wk-t, 55%) - 1.5rem);
-  }
-  .face .t {
-    font-size: 1.9rem;
   }
 }
 

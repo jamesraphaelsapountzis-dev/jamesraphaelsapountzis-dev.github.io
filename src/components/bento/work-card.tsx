@@ -15,7 +15,6 @@ import { WorkShelf } from "./work-shelf";
 import { Tile } from "./tile";
 
 const N = work.length;
-const pad = (i: number) => String(i + 1).padStart(2, "0");
 /** Shortest signed distance from `from` to item `i` on a ring of N items. */
 const wrap = (i: number, from: number) => {
   const d = (((i - from) % N) + N) % N;
@@ -24,8 +23,8 @@ const wrap = (i: number, from: number) => {
 
 /**
  * Selected work as a 3D roller: titles sit on a drum seen from the front,
- * previews turn on a matching reel underneath, with the project's title and type
- * under it. Scroll, drag, arrow keys or click.
+ * previews turn on a matching reel underneath, with the project's type under it.
+ * Scroll, drag, arrow keys or click.
  * Clicking the centred title, the preview or the caption, or pressing Enter, opens the project.
  * Where the home page scrolls (phones, short windows), CSS swaps the roller for the cards in
  * `WorkShelf`, so nothing here competes with the page for a swipe.
@@ -63,7 +62,8 @@ export function WorkCard() {
         const d = wrap(i, r), a = d * step, vis = Math.abs(a) < Math.PI / 2;
         f.style.visibility = vis ? "visible" : "hidden";
         f.style.transform = `rotateX(${-a}rad) translateZ(${R}px)`;
-        f.style.opacity = String(vis ? Math.max(0, Math.cos(a)) ** 1.5 : 0);
+        // Gone by the point where a name moves from one end of the ring to the other.
+        f.style.opacity = String(vis ? Math.max(0, 1 - (Math.abs(d) / (N / 2)) ** 1.6) : 0);
         f.classList.toggle("on", Math.abs(d) < 0.5);
       });
       rfaces.forEach((f, i) => {
@@ -97,7 +97,7 @@ export function WorkCard() {
         r = target = shown = wheelPos.get();
       }
       const fs = parseFloat(getComputedStyle(document.documentElement).fontSize);
-      rh = fs * 4.4;
+      rh = fs * 4;
       drum.style.setProperty("--rh", `${rh}px`);
       R = (drum.clientHeight / 2) * 0.95;
       step = 2 * Math.atan(rh / 2 / R);
@@ -297,18 +297,13 @@ export function WorkCard() {
               tabIndex={-1}
               draggable={false}
             >
-              <span className="n">{pad(i)}</span>
-              <span className="tt">
-                <span className="t">{p.title}</span>
-                <span className="k">{p.kind}</span>
-              </span>
-              <span className="y">{p.year}</span>
+              <span className="t">{p.title}</span>
             </a>
           ))}
         </div>
       </div>
 
-      {/* The preview, with the project's name under it. */}
+      {/* The preview, with the project's type under it. Its name is already in the wheel. */}
       <div ref={wkRef} className="wk">
         <div ref={reelRef} id="reel" className="reel" aria-hidden="true">
           <div ref={rcylRef} className="cyl">
@@ -325,17 +320,14 @@ export function WorkCard() {
           ref={openRef}
           href={`/work/${work[current].slug}/`}
           className="cap"
-          aria-label={`Open ${work[current].title}`}
+          aria-label={`Open ${work[current].title}, ${work[current].kind}`}
           onClick={(e) => {
             if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
             e.preventDefault();
             goTo(router, "open", `/work/${work[current].slug}/`, { from: e.currentTarget });
           }}
         >
-          <span className="cap-t">
-            <b>{work[current].title}</b>
-            <span>{work[current].kind}</span>
-          </span>
+          <span className="text-[1.3rem] font-medium leading-snug tracking-[-0.02em]">{work[current].kind}</span>
           <span className="cap-go">
             <ArrowRight strokeWidth={2.25} aria-hidden="true" />
           </span>
