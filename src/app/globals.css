@@ -278,29 +278,7 @@ html.intro .tile h1 > :nth-child(n + 5) {
   }
 }
 
-/* ─── Intro card ─────────────────────────────────────────────────────────── */
-.av {
-  border-radius: 30%;
-  box-shadow:
-    0 0 0 1px var(--border),
-    0 0 0 4px var(--background),
-    0 0 0 5px var(--border);
-}
-.av img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-.av.sq {
-  box-shadow: none;
-  border-radius: 0;
-  background: transparent no-repeat 0 0 / 100% 100%;
-  padding: 5px;
-}
-.av.sq img {
-  border-radius: 0;
-}
+/* A line of text in a card, like the last question on a project page */
 .about {
   font-size: 1.35rem;
   font-weight: 500;
@@ -308,20 +286,6 @@ html.intro .tile h1 > :nth-child(n + 5) {
   letter-spacing: -0.022em;
   max-width: 30rem;
   text-wrap: pretty;
-}
-
-/* What you're looking for, under the intro headline */
-.status {
-  margin: 0.9rem 0 0;
-  text-wrap: balance;
-  font-size: max(0.9375rem, 12px);
-  line-height: 1.45;
-  letter-spacing: -0.008em;
-  color: var(--muted-foreground);
-}
-.status span span,
-.status > span:last-child {
-  white-space: nowrap;
 }
 
 /* The stack, as one grey spec line under the About text */

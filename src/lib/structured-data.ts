@@ -1,4 +1,4 @@
-import { about, contact, elsewhere, experience, profile, type Project } from "@/content/site";
+import { about, contact, elsewhere, experience, place, profile, type Project } from "@/content/site";
 
 // Structured data (schema.org JSON-LD) tells search engines and AI tools who the site is
 // about and what each project is. Validate it with https://validator.schema.org.
@@ -11,7 +11,7 @@ const person = {
   "@id": PERSON_ID,
   name: profile.name,
   jobTitle: profile.role,
-  description: `${profile.role} in ${contact.city}, ${contact.country.name}. ${experience.focus} ${about.fact}`,
+  description: `${profile.role} in ${place}. ${experience.focus} ${about.fact}`,
   url: profile.url,
   image: `${profile.url}${profile.avatar}`,
   address: { "@type": "PostalAddress", addressLocality: contact.city, addressCountry: contact.country.code },

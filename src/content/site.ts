@@ -4,9 +4,9 @@ export const profile = {
   name: "Dimitris Sapountzis",
   role: "Front-end web developer",
   headline: "Developer with a finance edge.",
-  // One grey line under the headline: what you're looking for, and the facts recruiters screen on.
-  // TODO: say whether you work remotely or would relocate ("Remote or relocating"), and keep "Available now" true.
-  status: ["Open to front-end roles", "Thessaloniki, Greece", "Available now"],
+  // The line under the headline, above where you are (`place`): when you can start, and what you want.
+  // TODO: keep "Available now" true.
+  status: "Available now for front-end roles",
   avatar: "/avatar.jpg",
   // The site's own address, with no slash at the end. The sitemap, canonical links and structured
   // data are built from it. Change it here if you move the site to a domain of your own.
@@ -24,6 +24,10 @@ export const contact = {
   // Times offered for intro calls, in `timeZone`.
   slots: ["09:30", "11:00", "12:30", "14:00", "15:30", "17:00"],
 };
+
+// Where you are, as the intro card, the search description and the link preview say it.
+// TODO: say whether you work remotely or would relocate.
+export const place = `${contact.city}, ${contact.country.name}`;
 
 // Optional choices on the contact form. They are added to the email.
 export const enquiry = {

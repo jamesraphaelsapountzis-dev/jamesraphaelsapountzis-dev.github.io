@@ -1,6 +1,6 @@
-import { profile } from "@/content/site";
+import Image from "next/image";
+import { place, profile } from "@/content/site";
 import { SoundToggle } from "./sound-toggle";
-import { SquircleAvatar } from "./squircle-avatar";
 import { Tile } from "./tile";
 
 export function IntroCard() {
@@ -9,7 +9,15 @@ export function IntroCard() {
     <Tile id="intro" className="justify-between">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <SquircleAvatar src={profile.avatar} alt={`Portrait of ${profile.name}`} />
+          <Image
+            src={profile.avatar}
+            alt={`Portrait of ${profile.name}`}
+            width={320}
+            height={320}
+            priority
+            sizes="104px"
+            className="size-[4.75rem] shrink-0 rounded-full bg-muted object-cover"
+          />
           <div className="leading-tight">
             <div className="text-[1.25rem] font-medium tracking-[-0.02em]">{profile.name}</div>
             <div className="text-[length:max(0.95rem,12px)] text-muted-foreground">{profile.role}</div>
@@ -17,10 +25,11 @@ export function IntroCard() {
         </div>
         <SoundToggle />
       </div>
-      <div>
-        {/* Each word sits in a mask so the intro animation can raise it into place. */}
+      <div className="@container">
+        {/* Each word sits in a mask so the intro animation can raise it into place. In a short
+            window the headline is sized to stay on two lines, so the card doesn't have to scroll. */}
         <h1
-          className="max-w-[34rem] text-[3.35rem] font-semibold leading-[0.98] tracking-[-0.045em]"
+          className="max-w-[34rem] text-[3.35rem] font-semibold leading-[0.98] tracking-[-0.045em] [@media(max-height:49em)_and_(min-width:901px)]:text-[min(3.35rem,14.6cqi)]"
           aria-label={profile.headline}
         >
           {words.map((w, i) => (
@@ -32,17 +41,9 @@ export function IntroCard() {
             </span>
           ))}
         </h1>
-        {/* Each fact stays whole when the line wraps; the dot sits at the end of the one before. */}
-        <p className="status">
-          {profile.status.map((s, i) =>
-            i < profile.status.length - 1 ? (
-              <span key={s}>
-                <span>{s} ·</span>{" "}
-              </span>
-            ) : (
-              <span key={s}>{s}</span>
-            ),
-          )}
+        {/* Set like the line on the Experience card: what matters in black, the place in grey. */}
+        <p className="mt-5 text-balance text-[1.3rem] font-medium leading-snug tracking-[-0.02em] [@media(max-height:36em)_and_(min-width:901px)]:mt-2 [@media(max-height:49em)_and_(min-width:901px)]:text-[min(1.3rem,6cqi)]">
+          {profile.status}. <span className="block text-muted-foreground">{place}.</span>
         </p>
       </div>
     </Tile>
