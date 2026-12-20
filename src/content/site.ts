@@ -5,8 +5,8 @@ export const profile = {
   role: "Front-end web developer",
   headline: "Developer with a finance edge.",
   // One grey line under the headline: what you're looking for, and the facts recruiters screen on.
-  // TODO: drafts. Add a start date ("Available from March 2027") and "UK right to work" if they apply.
-  status: ["Open to front-end roles", "London"],
+  // TODO: say whether you work remotely or would relocate ("Remote or relocating"), and keep "Available now" true.
+  status: ["Open to front-end roles", "Thessaloniki, Greece", "Available now"],
   avatar: "/avatar.jpg",
   // The site's own address, with no slash at the end. The sitemap, canonical links and structured
   // data are built from it. Change it here if you move the site to a domain of your own.
@@ -15,8 +15,9 @@ export const profile = {
 
 export const contact = {
   email: "hello@sapountzis.dev",
-  timeZone: "Europe/London",
-  city: "London",
+  timeZone: "Europe/Athens",
+  city: "Thessaloniki",
+  country: { name: "Greece", code: "GR" },
   // Under the contact page's headline, before the email address.
   // TODO: only promise a reply time you can keep.
   invite: "Have a role in mind? Send me a message or book a 30-minute call. I reply within one working day.",
@@ -40,10 +41,9 @@ export type Job = {
 };
 
 // The Experience card: `total` as one big number with `focus` under it, then `jobs` behind the plus button.
-// TODO: a recruiter will look for the fintech work in the jobs, so make sure they back the line up.
 export const experience: { total: string; focus: string; jobs: Job[] } = {
   total: "6 years",
-  focus: "Building landing pages and dashboards in fintech.",
+  focus: "Building landing pages and dashboards in fintech and SaaS.",
   jobs: [
     { from: "2024", to: "Now", title: "Front-end Developer", org: "Freelance" },
     { from: "2023", to: "2024", title: "Front-end Developer", org: "AI Media Group" },
@@ -52,10 +52,9 @@ export const experience: { total: string; focus: string; jobs: Job[] } = {
 };
 
 // The About card: `statement` in large type, then `fact` in grey. Keep both to what the other cards don't say.
-// TODO: add the year you finish, which recruiters look for ("I'm finishing a BSc in ... in 2027.").
 export const about = {
   statement: "Numbers feel familiar.",
-  fact: "I'm finishing a BSc in Accounting & Information Systems.",
+  fact: "I have a BSc in Accounting & Information Systems.",
   // The grey spec line under the text. Keep it to about five, the tools you'd want to be hired for.
   stack: ["React", "TypeScript", "Next.js", "React Native", "Figma"],
   // TODO: add your CV as public/cv.pdf. The link downloads it under `cvName`.

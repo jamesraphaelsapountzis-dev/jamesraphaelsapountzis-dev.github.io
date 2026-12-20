@@ -313,6 +313,7 @@ html.intro .tile h1 > :nth-child(n + 5) {
 /* What you're looking for, under the intro headline */
 .status {
   margin: 0.9rem 0 0;
+  text-wrap: balance;
   font-size: max(0.9375rem, 12px);
   line-height: 1.45;
   letter-spacing: -0.008em;

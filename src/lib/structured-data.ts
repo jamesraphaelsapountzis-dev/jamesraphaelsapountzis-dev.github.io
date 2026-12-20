@@ -11,10 +11,10 @@ const person = {
   "@id": PERSON_ID,
   name: profile.name,
   jobTitle: profile.role,
-  description: `${profile.role} in ${contact.city}. ${experience.focus} ${about.fact}`,
+  description: `${profile.role} in ${contact.city}, ${contact.country.name}. ${experience.focus} ${about.fact}`,
   url: profile.url,
   image: `${profile.url}${profile.avatar}`,
-  address: { "@type": "PostalAddress", addressLocality: contact.city, addressCountry: "GB" },
+  address: { "@type": "PostalAddress", addressLocality: contact.city, addressCountry: contact.country.code },
   knowsAbout: about.stack,
   sameAs: elsewhere.map((l) => l.href),
 };

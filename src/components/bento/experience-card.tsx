@@ -29,7 +29,7 @@ export function ExperienceCard({ className }: { className?: string }) {
           <p className="whitespace-nowrap text-[29cqi] font-semibold leading-[0.9] tracking-[-0.05em]">
             {experience.total}
           </p>
-          <p className="mt-5 max-w-[17em] pr-14 text-[1.3rem] font-medium leading-snug tracking-[-0.02em]">
+          <p className="mt-5 max-w-[20em] text-balance pr-14 text-[1.3rem] font-medium leading-snug tracking-[-0.02em]">
             {experience.focus}
           </p>
         </div>
