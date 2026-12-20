@@ -453,10 +453,10 @@ html.intro .tile h1 > :nth-child(n + 5) {
 :root {
   --mix: white;
   /* How much of the project's colour shows: the big preview on a project page, then the home card,
-     which is paler in light mode so the project stands out more than the colour behind it */
+     which matches how strong Apple's colour is behind its products (the MacBook Air page in light
+     mode, Apple Arcade's in dark), so the project stands out more than the colour behind it */
   --glow-k: 55%;
-  --wt-k: 30%;
-  --wt-k-soft: 23%;
+  --wt-k: 13.5%;
   --glow-pale: 85%;
   --glow-l: 0;
   /* Fine noise, used as a mask for the grain over the glows */
@@ -467,8 +467,7 @@ html.intro .tile h1 > :nth-child(n + 5) {
   :root:not([data-theme="light"]) {
     --mix: rgb(24 24 24);
     --glow-k: 64%;
-    --wt-k: 64%;
-    --wt-k-soft: 52%;
+    --wt-k: 25%;
     --glow-pale: 60%;
     --glow-l: 0.5;
   }
@@ -476,8 +475,7 @@ html.intro .tile h1 > :nth-child(n + 5) {
 :root[data-theme="dark"] {
   --mix: rgb(24 24 24);
   --glow-k: 64%;
-  --wt-k: 64%;
-  --wt-k-soft: 52%;
+  --wt-k: 25%;
   --glow-pale: 60%;
   --glow-l: 0.5;
 }
@@ -2163,10 +2161,8 @@ textarea.in {
   .shelf {
     display: flex;
   }
-  /* The names sit on the glow here, so it's a little softer, and it starts behind the cards to
-     leave the heading on the plain card. */
+  /* The light starts behind the cards, to leave the heading on the plain card. */
   .wt-glow {
-    --wt-k: var(--wt-k-soft);
     --gt: calc(var(--wk-t, 4rem) + 1.5rem);
   }
   /* small tiles stay square; the work tile is as tall as its cards */
@@ -2364,7 +2360,6 @@ textarea.in {
     display: none;
   }
   .wt-glow {
-    --wt-k: inherit;
     --gt: calc(var(--wk-t, 55%) - 1.5rem);
   }
 }
