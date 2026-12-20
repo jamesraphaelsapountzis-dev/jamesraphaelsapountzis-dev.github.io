@@ -51,10 +51,11 @@ export const experience: { total: string; focus: string; jobs: Job[] } = {
   ],
 };
 
-// The About card: `lead` in full colour, then `rest` in grey.
+// The About card: `statement` in large type, then `fact` in grey. Keep both to what the other cards don't say.
+// TODO: add the year you finish, which recruiters look for ("I'm finishing a BSc in ... in 2027.").
 export const about = {
-  lead: "Front-end developer based in London.",
-  rest: "Freelancing since 2020, with a spell at AI Media Group. I'm finishing a BSc in Accounting & Information Systems, so numbers feel familiar.",
+  statement: "Numbers feel familiar.",
+  fact: "I'm finishing a BSc in Accounting & Information Systems.",
   // The grey spec line under the text. Keep it to about five, the tools you'd want to be hired for.
   stack: ["React", "TypeScript", "Next.js", "React Native", "Figma"],
   // TODO: add your CV as public/cv.pdf. The link downloads it under `cvName`.

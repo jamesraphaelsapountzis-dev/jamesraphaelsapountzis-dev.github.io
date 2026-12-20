@@ -8,10 +8,14 @@ export function AboutCard() {
       <div className="head">
         <h2 id="about-title">About</h2>
       </div>
-      {/* Centred in the space under the title, like the Let's talk button. */}
-      <div className="flex flex-1 flex-col justify-center py-4">
-        <p className="about m-0">
-          {about.lead} <span className="text-muted-foreground">{about.rest}</span>
+      {/* At the bottom of the card, like the Experience card above it. */}
+      <div className="@container mt-auto">
+        {/* In a short window the statement is sized to fit one line, so the card doesn't have to scroll. */}
+        <p className="text-balance text-[2.9rem] font-semibold leading-[1] tracking-[-0.045em] [@media(max-height:42em)_and_(min-width:901px)]:text-[min(2.9rem,9.4cqi)]">
+          {about.statement}
+        </p>
+        <p className="mt-4 max-w-[20em] text-pretty text-[1.3rem] font-medium leading-snug tracking-[-0.02em] text-muted-foreground">
+          {about.fact}
         </p>
         {/* A spec line, like the tech specs under a product on apple.com. */}
         <ul className="spec" role="list" aria-label="Tools">
