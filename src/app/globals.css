@@ -1492,8 +1492,7 @@ html.intro .tile h1 > :nth-child(n + 5) {
   flex-direction: column;
   gap: 1.75rem;
 }
-/* Under the headline: how to get in touch, with the email address as text; on a project
-   page, its summary */
+/* A project's summary, under its title */
 .ci-offer {
   margin: -0.5rem 0 0;
   max-width: 30rem;
@@ -1503,17 +1502,23 @@ html.intro .tile h1 > :nth-child(n + 5) {
   color: var(--muted-foreground);
   text-wrap: pretty;
 }
-.ci-offer a {
+/* The address on the contact page's first card */
+.ci-mail {
+  display: inline-block;
+  margin-top: 1.25rem;
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: -0.008em;
   color: var(--foreground);
   text-decoration: underline;
   text-decoration-color: color-mix(in oklab, currentColor, transparent 70%);
   text-underline-offset: 0.2em;
   transition: text-decoration-color 0.2s;
 }
-.ci-offer a:hover {
+.ci-mail:hover {
   text-decoration-color: currentColor;
 }
-.ci-offer a:focus-visible {
+.ci-mail:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
   border-radius: 0.25rem;
@@ -1624,35 +1629,11 @@ html.intro .tile h1 > :nth-child(n + 5) {
     transform: translateX(0.2rem);
   }
 }
-/* Client quotes, one at a time: quiet and grey, so the headline leads.
-   They share one cell, so the card doesn't jump between them. */
-.quotes {
-  display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
-  max-width: 26rem;
-  /* the least room between the headline and the quotes, when the card is only as tall as both */
-  margin-top: 2.5rem;
-}
-.q-stack {
-  display: grid;
-  touch-action: pan-y;
-}
+/* What a client said: quiet and grey, so the headline leads. */
 .q {
-  grid-area: 1 / 1;
-  /* shorter quotes sit at the bottom, so the attribution stays just above the dots */
-  align-self: end;
-  margin: 0;
-  opacity: 0;
-  transform: translateY(0.3rem);
-  transition:
-    opacity 0.35s var(--ease),
-    transform 0.35s var(--ease);
-}
-.q[data-on="true"] {
-  opacity: 1;
-  transform: none;
-  transition-delay: 0.06s;
+  max-width: 26rem;
+  /* at least this far from the text above, when the card is only as tall as both */
+  margin: 2.5rem 0 0;
 }
 .q blockquote {
   margin: 0;
@@ -1679,13 +1660,7 @@ html.intro .tile h1 > :nth-child(n + 5) {
 .q figcaption span {
   color: var(--muted-foreground);
 }
-/* The page dots, then the play/pause button. */
-.q-ctrl {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-/* Page dots, as on iPhone. The current one stretches into a short pill. */
+/* Page dots under the work cards on phones, as on iPhone. The current one stretches into a short pill. */
 .q-dots {
   display: flex;
   margin-left: -0.45rem;
@@ -1700,10 +1675,6 @@ html.intro .tile h1 > :nth-child(n + 5) {
   border: 0;
   background: none;
   cursor: pointer;
-}
-.q-dots button::before,
-.q-bar {
-  grid-area: 1 / 1;
 }
 .q-dots button::before {
   content: "";
@@ -1722,71 +1693,15 @@ html.intro .tile h1 > :nth-child(n + 5) {
   width: 1.1rem;
   background: var(--foreground);
 }
-/* While the quotes play, the current pill is a track that fills, as on apple.com; when it's
-   full the next quote shows (client-quotes.tsx runs the fill). */
-.q-dots[data-playing] button[aria-current="true"]::before {
-  background: color-mix(in oklab, var(--foreground) 22%, transparent);
-}
-.q-bar {
-  width: 1.1rem;
-  height: 0.45rem;
-  border-radius: 999px;
-  overflow: hidden;
-}
-.q-bar i {
-  display: block;
-  height: 100%;
-  background: var(--foreground);
-  transform: translateX(-100%);
-}
 .q-dots button:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: -2px;
   border-radius: 999px;
 }
-.q-play {
-  display: grid;
-  place-items: center;
-  width: 1.6rem;
-  height: 1.6rem;
-  padding: 0;
-  border: 0;
-  border-radius: 999px;
-  background: var(--tray);
-  color: var(--foreground);
-  cursor: pointer;
-  transition:
-    background-color 0.2s,
-    transform 0.2s var(--ease);
-}
-.q-play svg {
-  width: 0.6rem;
-  height: 0.6rem;
-}
-.q-play:hover {
-  background: color-mix(in oklab, var(--tray), var(--foreground) 7%);
-}
-.q-play:active {
-  transform: scale(0.92);
-}
-.q-play:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
-}
 @media (pointer: coarse) {
   .q-dots button {
     width: 28px;
     height: 44px;
-  }
-  /* a 44px target around the small button */
-  .q-play {
-    position: relative;
-    margin-left: 0.5rem;
-  }
-  .q-play::after {
-    content: "";
-    position: absolute;
-    inset: calc((1.6rem - 44px) / 2);
   }
 }
 /* The three panes share one grid cell and cross-fade. On phones the cell, and the card, grow to the tallest. */
@@ -2023,14 +1938,6 @@ textarea.in {
 }
 
 /* ─── Contact form: one question at a time ──────────────────────────────── */
-/* Progress segments and "2 of 4" sit in one row above each question. */
-.sbar {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 1rem;
-  height: 2rem;
-}
 /* Back sits at the left of the footer, opposite Continue. */
 .sback {
   display: inline-flex;
@@ -2064,31 +1971,12 @@ textarea.in {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
-.prog {
-  display: flex;
-  gap: 0.3rem;
-}
-.prog i {
-  flex: 1;
-  height: 0.25rem;
-  border-radius: 999px;
-  background: var(--tray);
-  transition: background-color 0.4s var(--ease);
-}
-.prog i.on {
-  background: var(--foreground);
-}
-.scount {
-  font-size: max(0.8125rem, 12px);
-  color: var(--muted-foreground);
-  font-variant-numeric: tabular-nums;
-}
 /* Each question slides in from the side it was reached from. */
 .step {
   display: flex;
   flex-direction: column;
   gap: 1.1rem;
-  padding-top: 0.6rem;
+  padding-top: 1.1rem;
 }
 .step.fill {
   flex: 1;
@@ -2112,18 +2000,26 @@ textarea.in {
     transform: translateX(-1.75rem);
   }
 }
-.step-q {
-  margin: 0;
+/* The question in black and its hint in grey, as one line of large type. */
+.ask {
+  margin-bottom: 0.4rem;
   font-size: 2.25rem;
   font-weight: 600;
-  line-height: 1.05;
+  line-height: 1.08;
   letter-spacing: -0.04em;
-  outline: none;
   text-wrap: balance;
 }
+.step-q,
 .sh {
-  margin: 0.45rem 0 0;
-  font-size: max(1rem, 14px);
+  display: inline;
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
+}
+.step-q {
+  outline: none;
+}
+.sh {
   color: var(--muted-foreground);
 }
 /* Answers are a list of large grey tiles that fill in, with a tick, when picked. */

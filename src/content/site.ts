@@ -18,9 +18,10 @@ export const contact = {
   timeZone: "Europe/Athens",
   city: "Thessaloniki",
   country: { name: "Greece", code: "GR" },
-  // Under the contact page's headline, before the email address.
+  // Under the contact page's headline: how to get in touch, then in grey how fast you reply.
+  invite: "Message me or book a 30-minute call.",
   // TODO: only promise a reply time you can keep.
-  invite: "Have a role in mind? Send me a message or book a 30-minute call. I reply within one working day.",
+  reply: "I reply within one working day.",
   // Times offered for intro calls, in `timeZone`.
   slots: ["09:30", "11:00", "12:30", "14:00", "15:30", "17:00"],
 };

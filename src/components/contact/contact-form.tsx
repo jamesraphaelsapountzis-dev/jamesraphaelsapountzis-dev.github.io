@@ -52,22 +52,6 @@ function validate(form: HTMLFormElement, setInvalid: (s: Record<string, boolean>
   return failed.length === 0;
 }
 
-/** The progress segments and "2 of 4", above each step. */
-function StepBar({ at, count }: { at: number; count: number }) {
-  return (
-    <div className="sbar">
-      <div className="prog" aria-hidden="true">
-        {Array.from({ length: count }, (_, i) => (
-          <i key={i} className={i <= at ? "on" : undefined} />
-        ))}
-      </div>
-      <span className="scount" aria-hidden="true">
-        {at + 1} of {count}
-      </span>
-    </div>
-  );
-}
-
 /** Back to the previous step, at the left of the footer. */
 function BackButton({ onClick }: { onClick: () => void }) {
   return (
@@ -78,16 +62,19 @@ function BackButton({ onClick }: { onClick: () => void }) {
   );
 }
 
-/** A step's question. Focus moves here when the step changes, so screen readers read it out. */
+/**
+ * A step's question, with its hint running on in grey, as Apple's store asks you to choose.
+ * Focus moves here when the step changes, so screen readers read it out.
+ */
 function Question({ id, at, count, title, hint }: { id: string; at: number; count: number; title: string; hint?: string }) {
   return (
-    <div>
+    <div className="ask">
       <h2 id={id} className="step-q" tabIndex={-1}>
         <span className="sr-only">
           Step {at + 1} of {count}:{" "}
         </span>
         {title}
-      </h2>
+      </h2>{" "}
       {hint ? <p className="sh">{hint}</p> : null}
     </div>
   );
@@ -348,7 +335,6 @@ export function ContactForm() {
   const bookStep = STEPS.book[b];
   const bookCount = STEPS.book.length;
   const day = pick.d === null ? null : days[pick.d];
-  const showsYourTime = contact.slots.some((t) => yourTime(t));
 
   return (
     <Tabs value={mode} onValueChange={(v) => open(v as Mode)} className="panes">
@@ -374,8 +360,6 @@ export function ContactForm() {
           onSubmit={sendMessage}
           onInput={clearInvalid}
         >
-          <StepBar at={m} count={msgCount} />
-
           <div key={msgStep} className={cn("step", msgStep === "you" && "fill")} data-dir={dir || undefined}>
             {msgStep === "reason" && (
               <>
@@ -454,8 +438,6 @@ export function ContactForm() {
           onSubmit={requestCall}
           onInput={clearInvalid}
         >
-          <StepBar at={b} count={bookCount} />
-
           <div key={bookStep} className={cn("step", bookStep === "you" && "fill")} data-dir={dir || undefined}>
             {bookStep === "day" && (
               <>
@@ -487,7 +469,7 @@ export function ContactForm() {
                   at={b}
                   count={bookCount}
                   title={`What time on ${day?.toLocaleDateString("en-GB", { weekday: "long" }) ?? "that day"}?`}
-                  hint={`Times are in ${city}${showsYourTime ? ", with yours underneath" : ""}.`}
+                  hint={`${city} time.`}
                 />
                 <div className="slots" role="group" aria-labelledby="q-time">
                   {contact.slots.map((t) => (
