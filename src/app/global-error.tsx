@@ -23,7 +23,9 @@ export default function GlobalError({ error, retry }: { error: unknown; retry: (
         <title>{`Something went wrong — ${profile.name}`}</title>
         <LostPage
           title="Something went wrong."
-          text="The site didn't load. Try again, or come back in a moment."
+          text="The site didn't load."
+          next="Try again, or come back in a moment."
+          help="Still not working?"
           action={
             <button type="button" className="pill mt-6" onClick={() => retry()}>
               Try again

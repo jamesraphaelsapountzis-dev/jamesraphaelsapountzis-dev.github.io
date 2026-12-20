@@ -1161,33 +1161,6 @@ html.intro .tile h1 > :nth-child(n + 5) {
 .pq-by span {
   color: var(--muted-foreground);
 }
-/* The way to /contact under the 404 and error text */
-.lost-help {
-  margin: 1.5rem 0 0;
-  font-size: max(0.9375rem, 12px);
-  color: var(--muted-foreground);
-}
-.lost-help a {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.2rem;
-  color: var(--foreground);
-  font-weight: 500;
-  text-decoration: none;
-}
-.lost-help a svg {
-  width: 0.95rem;
-  height: 0.95rem;
-  transition: transform 0.35s var(--ease);
-}
-.lost-help a:hover svg {
-  transform: translateX(0.15rem);
-}
-.lost-help a:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
-  border-radius: 0.25rem;
-}
 
 /* ─── Split view (/work/[slug]) ──────────────────────────────────────────── */
 /* The project column, beside the title card. On phones it is simply the page. */
@@ -1524,22 +1497,36 @@ html.intro .tile h1 > :nth-child(n + 5) {
   border-radius: 0.25rem;
 }
 /* ─── 404 and error pages (lost-page.tsx), laid out like /contact ────────── */
-/* The status code, large, fading out toward the headline under it */
-.lost-code {
-  margin: 0 0 1.25rem;
-  font-size: 10rem;
-  font-weight: 600;
-  line-height: 0.82;
-  letter-spacing: -0.065em;
-  font-variant-numeric: tabular-nums;
-  background: linear-gradient(
-    180deg,
-    var(--foreground) 15%,
-    color-mix(in oklab, var(--foreground) 14%, var(--background))
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+/* The way to /contact, at the bottom of the card where the contact page has its quote */
+.lost-help {
+  /* at least this far from the text above, when the card is only as tall as both */
+  margin: 2.5rem 0 0;
+  font-size: 1.2rem;
+  font-weight: 500;
+  line-height: 1.38;
+  letter-spacing: -0.015em;
+  color: var(--muted-foreground);
+}
+.lost-help a {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  width: fit-content;
+  color: var(--foreground);
+  text-decoration: none;
+}
+.lost-help a svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  transition: transform 0.35s var(--ease);
+}
+.lost-help a:hover svg {
+  transform: translateX(0.15rem);
+}
+.lost-help a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 0.25rem;
 }
 .pill svg.again {
   transition: transform 0.5s var(--ease);
@@ -1581,6 +1568,12 @@ html.intro .tile h1 > :nth-child(n + 5) {
   border-radius: 1.2rem;
   background: linear-gradient(140deg, color-mix(in oklab, var(--c) 55%, white), var(--c));
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 6%, transparent);
+}
+/* In a very short window the rows sit closer, so all five fit. */
+@media (max-height: 36em) and (min-width: 901px) {
+  .lost-list a {
+    padding-block: 0.8rem;
+  }
 }
 @supports (corner-shape: squircle) {
   .lost-list a,
@@ -2321,9 +2314,6 @@ textarea.in {
   }
   #lost-intro {
     min-height: min(calc(100vw - 1rem), 26rem);
-  }
-  .lost-code {
-    font-size: min(10rem, 30vw);
   }
   .lost-list a {
     gap: 1.1rem;

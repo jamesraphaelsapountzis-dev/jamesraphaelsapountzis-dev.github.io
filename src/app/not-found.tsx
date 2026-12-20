@@ -9,6 +9,11 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <LostPage code="404" title="Page not found." text="The link may be out of date, or the address mistyped." />
+    <LostPage
+      title="Page not found."
+      text="The link may be old or mistyped."
+      next="Here's my work instead."
+      help="Looking for something specific?"
+    />
   );
 }
