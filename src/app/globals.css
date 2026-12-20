@@ -452,17 +452,23 @@ html.intro .tile h1 > :nth-child(n + 5) {
 /* Each preview sits on a soft light in its project's own colour (--c). */
 :root {
   --mix: white;
+  /* How much of the project's colour shows: the big preview on a project page, then the home card,
+     which is paler in light mode so the project stands out more than the colour behind it */
   --glow-k: 55%;
-  --glow-k-soft: 42%;
+  --wt-k: 30%;
+  --wt-k-soft: 23%;
   --glow-pale: 85%;
   --glow-l: 0;
+  /* Fine noise, used as a mask for the grain over the glows */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3 0 0 0 -1'/%3E%3C/filter%3E%3Crect width='128' height='128' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 /* Dark mode mixes toward a lifted black, so very dark project colours still read as colour */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --mix: rgb(24 24 24);
     --glow-k: 64%;
-    --glow-k-soft: 52%;
+    --wt-k: 64%;
+    --wt-k-soft: 52%;
     --glow-pale: 60%;
     --glow-l: 0.5;
   }
@@ -470,7 +476,8 @@ html.intro .tile h1 > :nth-child(n + 5) {
 :root[data-theme="dark"] {
   --mix: rgb(24 24 24);
   --glow-k: 64%;
-  --glow-k-soft: 52%;
+  --wt-k: 64%;
+  --wt-k-soft: 52%;
   --glow-pale: 60%;
   --glow-l: 0.5;
 }
@@ -495,6 +502,9 @@ html.intro .tile h1 > :nth-child(n + 5) {
   --glow-c: var(--glow);
 }
 .wt-glow {
+  /* Where the light starts: just above the preview, whose top (--wk-t) is measured in
+     work-card.tsx; the fallback roughly matches it until then. */
+  --gt: calc(var(--wk-t, 55%) - 1.5rem);
   position: absolute;
   inset: 0;
   z-index: -1;
@@ -510,21 +520,42 @@ html.intro .tile h1 > :nth-child(n + 5) {
     --glow-c: oklch(from var(--glow) max(l, var(--glow-l)) c h);
   }
 }
-/* The light. Its top edge sits just above the preview, whose top (--wk-t) is measured in
-   work-card.tsx; the fallback roughly matches it until then. */
+/* The light */
 .wt-glow::before {
   content: "";
   position: absolute;
-  top: calc(var(--wk-t, 55%) - 1.5rem);
+  top: var(--gt);
   left: -5rem;
   right: -5rem;
   bottom: -5rem;
   border-radius: 4rem;
-  background: color-mix(in oklab, var(--glow-c) var(--glow-k), transparent);
+  background: color-mix(in oklab, var(--glow-c) var(--wt-k), transparent);
   filter: blur(2.5rem);
   transform-origin: 50% 100%;
   will-change: transform, opacity;
   animation: wt-breathe 8s ease-in-out infinite alternate;
+}
+/* A still grain over the glows, too faint to see. A screen has only 256 shades of each colour, and a
+   soft fade crosses few of them, so it breaks into flat stripes; the grain mixes neighbouring shades
+   so the fade reads as smooth. On home it covers only the light, so the plain card stays clean. */
+.wt-glow::after,
+.art-glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--foreground);
+  opacity: 0.016;
+  -webkit-mask: var(--grain) 0 0 / 128px 128px;
+  mask: var(--grain) 0 0 / 128px 128px;
+  pointer-events: none;
+}
+.wt-glow::after {
+  /* Starts well above the light, so the first shade of colour comes in gradually too */
+  --grain-from: linear-gradient(transparent calc(var(--gt) - 11rem), #000 var(--gt));
+  -webkit-mask: var(--grain) 0 0 / 128px 128px, var(--grain-from);
+  -webkit-mask-composite: source-in;
+  mask: var(--grain) 0 0 / 128px 128px, var(--grain-from);
+  mask-composite: intersect;
 }
 @keyframes wt-breathe {
   from {
@@ -2135,10 +2166,8 @@ textarea.in {
   /* The names sit on the glow here, so it's a little softer, and it starts behind the cards to
      leave the heading on the plain card. */
   .wt-glow {
-    --glow-k: var(--glow-k-soft);
-  }
-  .wt-glow::before {
-    top: calc(var(--wk-t, 4rem) + 1.5rem);
+    --wt-k: var(--wt-k-soft);
+    --gt: calc(var(--wk-t, 4rem) + 1.5rem);
   }
   /* small tiles stay square; the work tile is as tall as its cards */
   #intro,
@@ -2335,10 +2364,8 @@ textarea.in {
     display: none;
   }
   .wt-glow {
-    --glow-k: inherit;
-  }
-  .wt-glow::before {
-    top: calc(var(--wk-t, 55%) - 1.5rem);
+    --wt-k: inherit;
+    --gt: calc(var(--wk-t, 55%) - 1.5rem);
   }
 }
 
