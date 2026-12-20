@@ -41,7 +41,6 @@ export function WorkCard() {
   const wkRef = useRef<HTMLDivElement>(null);
   // Starts on the project the visitor last turned to or opened.
   const [current, setCurrent] = useState(wheelPos.get);
-  useSquircle(reelRef, "clip");
   useSquircle(glowRef, "tile-clip");
 
   useEffect(() => {
@@ -68,9 +67,9 @@ export function WorkCard() {
       });
       rfaces.forEach((f, i) => {
         const d = wrap(i, r), a = (d * Math.PI) / 3;
-        f.style.visibility = Math.abs(d) < 1.5 ? "visible" : "hidden";
+        f.style.visibility = Math.abs(d) < 1 ? "visible" : "hidden";
+        f.style.opacity = String(Math.max(0, 1 - Math.abs(d) ** 1.5));
         f.style.transform = `rotateX(${-a}rad) translateZ(${RR}px)`;
-        f.style.setProperty("--sh", String(Math.min(0.55, Math.abs(d) * 0.6)));
       });
       const cur = ((Math.round(r) % N) + N) % N;
       if (cur !== shown) {
@@ -303,7 +302,7 @@ export function WorkCard() {
         </div>
       </div>
 
-      {/* The preview, with the project's type under it. Its name is already in the wheel. */}
+      {/* The preview, straight on the glow, with the project's type under it. Its name is already in the wheel. */}
       <div ref={wkRef} className="wk">
         <div ref={reelRef} id="reel" className="reel" aria-hidden="true">
           <div ref={rcylRef} className="cyl">

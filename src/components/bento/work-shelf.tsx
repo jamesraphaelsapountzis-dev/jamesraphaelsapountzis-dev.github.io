@@ -2,7 +2,6 @@
 
 import { useLayoutEffect, useRef } from "react";
 import { work, type Project } from "@/content/site";
-import { useSquircle } from "@/hooks/use-squircle";
 import { cue } from "@/lib/feedback";
 import { wheelPos } from "@/lib/work-nav";
 import { ViewLink } from "./view-link";
@@ -21,12 +20,10 @@ function scrollToCard(track: HTMLElement, i: number, behavior: ScrollBehavior) {
 }
 
 function ShelfCard({ project }: { project: Project }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useSquircle(ref, "clip");
   return (
     <li>
       <ViewLink href={`/work/${project.slug}/`} move="open">
-        <div ref={ref} className="stage" style={{ "--c": project.color } as React.CSSProperties} aria-hidden="true">
+        <div className="shelf-art" style={{ "--c": project.color } as React.CSSProperties} aria-hidden="true">
           <div className="mk">
             <ProjectMock project={project} />
           </div>

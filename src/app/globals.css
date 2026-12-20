@@ -536,8 +536,7 @@ html.intro .tile h1 > :nth-child(n + 5) {
     transform: scale(1.04);
   }
 }
-.stage,
-.rface {
+.stage {
   background:
     radial-gradient(75% 65% at 14% 8%, color-mix(in oklab, var(--c) 12%, var(--mix)) 0%, transparent 70%),
     radial-gradient(85% 75% at 94% 100%, color-mix(in oklab, var(--c) 82%, var(--mix)) 0%, transparent 72%),
@@ -710,15 +709,21 @@ html.intro .tile h1 > :nth-child(n + 5) {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* Reaches past the window on every side, so its shadow isn't cut off. The windows fade at the top
+   and bottom as they roll. */
 .reel {
+  --reel-fade: linear-gradient(transparent, #000 0.75rem, #000 calc(100% - 1.75rem), transparent 100%);
   position: relative;
-  flex: 1 1 40%;
-  margin-top: 0.75rem;
-  border-radius: 0.75rem;
+  flex: 1 1 0%;
+  min-height: 0;
+  margin: -0.75rem -1.75rem -1.75rem;
   overflow: hidden;
   perspective: 1000px;
-  background: var(--page);
+  -webkit-mask-image: var(--reel-fade);
+  mask-image: var(--reel-fade);
   touch-action: pinch-zoom;
+  -webkit-user-select: none;
+  user-select: none;
   cursor: pointer;
 }
 .reel:active {
@@ -726,24 +731,32 @@ html.intro .tile h1 > :nth-child(n + 5) {
 }
 .rface {
   position: absolute;
-  inset: 0;
+  /* The reel's margins, so the window lines up with the card's text */
+  inset: 0.75rem 1.75rem 1.75rem;
   backface-visibility: hidden;
-  overflow: hidden;
 }
-.rface::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: #000;
-  opacity: var(--sh, 0);
-  pointer-events: none;
-}
-/* Same framing and hover lift as the Next project card's stage */
 .rface .mk,
+.stage .mk {
+  transition: transform 0.7s var(--ease);
+}
 .stage .mk {
   padding: 9% 11% 0;
   transform-origin: 50% 100%;
-  transition: transform 0.7s var(--ease);
+}
+/* On home the glow is the backdrop: each window sits straight on it, whole, with a soft shadow */
+:is(.rface, .shelf-art) .mk {
+  padding: 0;
+}
+:is(.rface, .shelf-art) :is(.win, .phone) {
+  border: 1px solid rgb(0 0 0 / 0.06);
+  border-radius: 0.75rem;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.05),
+    0 1rem 1.75rem -0.75rem rgb(0 0 0 / 0.28);
+}
+:is(.rface, .shelf-art) .phone {
+  border-radius: 1.5rem;
+  overflow: hidden;
 }
 /* The preview with the project's type under it */
 .wk {
@@ -754,10 +767,10 @@ html.intro .tile h1 > :nth-child(n + 5) {
   min-height: 0;
   margin-top: 0.75rem;
 }
-.wk .reel {
-  flex: 1 1 0%;
-  min-height: 0;
-  margin-top: 0;
+.wk .cap {
+  position: relative;
+  z-index: 1;
+  margin-top: 1.1rem;
 }
 :is(.wk, .nx):hover :is(.rface, .stage) .mk {
   transform: scale(1.035);
@@ -824,12 +837,17 @@ html.intro .tile h1 > :nth-child(n + 5) {
   outline: 2px solid var(--ring);
   outline-offset: -2px;
 }
-.shelf-track .stage {
+.shelf-art {
+  position: relative;
   flex: 1 0 auto;
   aspect-ratio: 10 / 11;
   transition: transform 0.45s var(--ease);
 }
-.shelf-track a:active .stage {
+/* A phone lines up with its name, so it shows at the edge when it's the next card */
+.shelf-art .mk {
+  justify-items: start;
+}
+.shelf-track a:active .shelf-art {
   transform: scale(0.98);
 }
 .shelf-track b {
@@ -900,7 +918,7 @@ html.intro .tile h1 > :nth-child(n + 5) {
   outline: 2px solid var(--ring);
   outline-offset: 3px;
 }
-/* The drawn preview, on the same muted surface as the roller's reel */
+/* A drawn preview on a backdrop in its project's colour, on the project pages */
 .stage {
   position: relative;
   flex: 1 1 0%;
