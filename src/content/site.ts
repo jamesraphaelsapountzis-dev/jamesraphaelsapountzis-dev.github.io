@@ -111,11 +111,11 @@ export type Project = {
   };
   /** Where to see the code: a link, or a note such as "Private; I can walk you through it on a call." */
   code?: { href: string; label: string } | { note: string };
-  /** Three [figure, label] pairs, on the Results card. Keep each label to about 22 characters, so it shares a line with its figure. */
+  /** Three [figure, label] pairs, on the Results card. Keep each label to about 22 characters, so it stays on one line under its figure. */
   results: [[string, string], [string, string], [string, string]];
   /** The live site or store page. The project page shows a View live button when it's set. */
   live?: string;
-  /** What the client said. The contact page shows each project's quote, one at a time. */
+  /** What the client said. The project page shows it, and the contact page shows the first one. */
   quote?: { text: string; name: string; role: string };
 };
 

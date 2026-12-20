@@ -4,8 +4,23 @@ import { BentoLink } from "@/components/bento/bento-link";
 import { Tile } from "@/components/bento/tile";
 import { ViewLink } from "@/components/bento/view-link";
 import { about, work } from "@/content/site";
+import { cn } from "@/lib/utils";
 import { ProjectDoc } from "./project-doc";
 import { ProjectStage } from "./project-stage";
+
+// Text is set like the home page's cards: one big line, and one size for everything under it. Short
+// cards keep it at the bottom; the case study, two cells tall, starts at the top.
+const BIG = "text-[2.9rem] font-semibold leading-[1] tracking-[-0.045em]";
+const LINE = "text-[1.3rem] font-medium leading-snug tracking-[-0.02em]";
+
+/** A paragraph of the case study: its point in black, then the rest in grey on the same line. */
+function Point({ lead, children }: { lead: string; children: string }) {
+  return (
+    <div className={cn(LINE, "text-pretty text-muted-foreground")}>
+      <h3 className="inline text-foreground">{lead}.</h3> <p className="inline">{children}</p>
+    </div>
+  );
+}
 
 /**
  * One project, as the right-hand side of the split view (the work layout puts its title card
@@ -51,9 +66,9 @@ export function ProjectView({ index }: { index: number }) {
         <div className="head">
           <h2 id={`${p.slug}-role`}>My role</h2>
         </div>
-        <div className="flex grow flex-col justify-center py-4">
-          <p className="role">{p.role}</p>
-          <p className="role-part">{p.story.part}</p>
+        <div className="mt-auto pt-6">
+          <p className={cn(BIG, "text-balance")}>{p.role}</p>
+          <p className={cn(LINE, "mt-4 text-pretty")}>{p.story.part}</p>
           <ul className="spec" role="list" aria-label="Stack">
             {p.stack.map((t) => (
               <li key={t}>{t}</li>
@@ -66,16 +81,15 @@ export function ProjectView({ index }: { index: number }) {
         <div className="head">
           <h2 id={`${p.slug}-results`}>Results</h2>
         </div>
-        <div className="flex grow flex-col justify-center py-4">
-          <dl className="figs">
-            {p.results.map(([value, label]) => (
-              <div key={label}>
-                <dt>{label}</dt>
-                <dd>{value}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+        {/* The label comes first for screen readers, and shows under its figure. */}
+        <dl className="mt-auto grid gap-4 pt-6">
+          {p.results.map(([value, label]) => (
+            <div key={label} className="flex flex-col-reverse gap-1">
+              <dt className={cn(LINE, "text-muted-foreground")}>{label}</dt>
+              <dd className={cn(BIG, "whitespace-nowrap")}>{value}</dd>
+            </div>
+          ))}
+        </dl>
       </Tile>
 
       {/* The case study: what was wrong, the decisions and what they cost, what changed. */}
@@ -83,26 +97,14 @@ export function ProjectView({ index }: { index: number }) {
         <div className="head">
           <h2 id={`${p.slug}-story`}>Case study</h2>
         </div>
-        <div className="story">
-          <div>
-            <h3>The problem</h3>
-            <p>{p.story.problem}</p>
-          </div>
-          <div>
-            <h3>Decisions</h3>
-            <ul>
-              {p.story.decisions.map(([choice, why]) => (
-                <li key={choice}>
-                  <b>{choice}</b>
-                  <span>{why}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <h3>Result</h3>
-            <p>{p.story.result}</p>
-          </div>
+        <div className="grid gap-6 pt-8">
+          <Point lead="The problem">{p.story.problem}</Point>
+          {p.story.decisions.map(([choice, why]) => (
+            <Point key={choice} lead={choice}>
+              {why}
+            </Point>
+          ))}
+          <Point lead="The result">{p.story.result}</Point>
         </div>
       </Tile>
 
@@ -110,19 +112,14 @@ export function ProjectView({ index }: { index: number }) {
         <div className="head">
           <h2 id={`${p.slug}-details`}>Details</h2>
         </div>
-        <div className="flex grow flex-col justify-center py-4">
-          <dl className="m-0">
-            {details.map(([term, value]) => (
-              <div
-                key={term}
-                className="grid grid-cols-[6.25rem_1fr] gap-4 border-t py-[0.65rem] first:border-t-0 first:pt-0 last:pb-0"
-              >
-                <dt className="text-[length:max(0.875rem,12px)] font-medium leading-7 text-muted-foreground">{term}</dt>
-                <dd className="m-0 text-[1.3rem] font-medium leading-tight tracking-[-0.02em] text-pretty">{value}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+        <dl className={cn(LINE, "mt-auto grid gap-2 pt-6")}>
+          {details.map(([term, value]) => (
+            <div key={term} className="grid grid-cols-[4.75rem_1fr]">
+              <dt className="text-muted-foreground">{term}</dt>
+              <dd className="text-pretty">{value}</dd>
+            </div>
+          ))}
+        </dl>
       </Tile>
 
       {/* What the client said, and the next step: get in touch, or take the CV. */}
@@ -130,17 +127,17 @@ export function ProjectView({ index }: { index: number }) {
         <div className="head">
           <h2 id={`${p.slug}-quote`}>{p.quote ? "What the client said" : "Work together"}</h2>
         </div>
-        <div className="flex grow flex-col justify-center py-4">
+        <div className="mt-auto pt-6">
           {p.quote ? (
-            <figure className="m-0">
-              <blockquote className="pq">{p.quote.text}</blockquote>
-              <figcaption className="pq-by">
-                <b>{p.quote.name}</b>
-                <span>{p.quote.role}</span>
+            <figure className={LINE}>
+              {/* The opening quote mark hangs in the margin, as on the contact page. */}
+              <blockquote className="text-pretty [text-indent:-0.42em]">“{p.quote.text}”</blockquote>
+              <figcaption className="mt-3 text-pretty text-muted-foreground">
+                {p.quote.name}, {p.quote.role}
               </figcaption>
             </figure>
           ) : (
-            <p className="about m-0">Want to know more about this one?</p>
+            <p className={LINE}>Want to know more about this one?</p>
           )}
           <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
             <BentoLink href="/contact/" className="pill">

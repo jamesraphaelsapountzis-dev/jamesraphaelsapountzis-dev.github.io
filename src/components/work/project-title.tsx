@@ -42,7 +42,7 @@ export function ProjectTitle() {
             Portfolio
           </ViewLink>
         </div>
-        <div className="ci-top items-start" data-swap="">
+        <div data-swap="">
           {/* Each word sits in a mask so the intro animation can raise it into place. */}
           {/* Focusable, so keyboard and screen reader users land on the title when a project opens. */}
           <h1 className="say say-xl outline-none" aria-label={p.title} tabIndex={-1}>
@@ -55,9 +55,10 @@ export function ProjectTitle() {
               </span>
             ))}
           </h1>
-          <p className="ci-offer">{p.summary}</p>
+          {/* Set like the line under the home page's headline. */}
+          <p className="mt-5 text-pretty text-[1.3rem] font-medium leading-snug tracking-[-0.02em]">{p.summary}</p>
           {p.live ? (
-            <a className="pill" href={p.live} target="_blank" rel="noreferrer">
+            <a className="pill mt-6" href={p.live} target="_blank" rel="noreferrer">
               View live
               <ArrowUpRight className="out" strokeWidth={2} aria-hidden="true" />
               <span className="sr-only"> (opens in a new tab)</span>

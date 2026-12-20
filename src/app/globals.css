@@ -278,16 +278,6 @@ html.intro .tile h1 > :nth-child(n + 5) {
   }
 }
 
-/* A line of text in a card, like the last question on a project page */
-.about {
-  font-size: 1.35rem;
-  font-weight: 500;
-  line-height: 1.26;
-  letter-spacing: -0.022em;
-  max-width: 30rem;
-  text-wrap: pretty;
-}
-
 /* The stack, as one grey spec line under the About text */
 .spec {
   display: flex;
@@ -987,56 +977,6 @@ html.intro .tile h1 > :nth-child(n + 5) {
     align-content: center;
   }
 }
-/* Results: a figure per row, with what it measures on the right */
-.figs {
-  margin: 0;
-}
-.figs > div {
-  display: flex;
-  flex-direction: row-reverse;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1rem 0;
-  border-top: 1px solid var(--border);
-}
-.figs > div:first-child {
-  padding-top: 0;
-  border-top: 0;
-}
-.figs > div:last-child {
-  padding-bottom: 0;
-}
-.figs dt {
-  font-size: max(0.9375rem, 12px);
-  line-height: 1.3;
-  text-align: right;
-  color: var(--muted-foreground);
-}
-.figs dd {
-  margin: 0;
-  font-size: 2.6rem;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.04em;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-/* Your role, what you did yourself, and the stack (.spec) */
-.role {
-  font-size: 1.75rem;
-  font-weight: 600;
-  line-height: 1.12;
-  letter-spacing: -0.03em;
-  text-wrap: balance;
-}
-.role-part {
-  margin-top: 0.7rem;
-  font-size: 1.125rem;
-  line-height: 1.4;
-  letter-spacing: -0.012em;
-  text-wrap: pretty;
-}
 /* Next project: the whole preview and title are one link */
 .nx {
   position: relative;
@@ -1070,56 +1010,7 @@ html.intro .tile h1 > :nth-child(n + 5) {
   border-radius: 0.5rem;
 }
 
-/* ─── Project page: the case study and the client's quote ────────────────── */
-.story {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  /* Centred under the title, like the other cards, however many decisions there are */
-  justify-content: center;
-  gap: 2.25rem;
-  padding: 1.25rem 0 0.5rem;
-}
-.story h3 {
-  margin: 0 0 0.4rem;
-  font-size: max(0.875rem, 12px);
-  font-weight: 500;
-  letter-spacing: -0.005em;
-  color: var(--muted-foreground);
-}
-.story p {
-  margin: 0;
-  max-width: 34rem;
-  font-size: 1.125rem;
-  line-height: 1.4;
-  letter-spacing: -0.012em;
-  text-wrap: pretty;
-}
-.story ul {
-  display: grid;
-  gap: 1rem;
-  margin: 0.35rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-.story li {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-  padding-top: 0.85rem;
-  border-top: 1px solid var(--border);
-}
-.story li b {
-  font-size: 1.125rem;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-}
-.story li span {
-  font-size: max(0.9375rem, 12px);
-  line-height: 1.45;
-  color: var(--muted-foreground);
-  text-wrap: pretty;
-}
+/* A link inside a line of text: a project's code */
 .text-link {
   display: inline-flex;
   align-items: center;
@@ -1132,34 +1023,6 @@ html.intro .tile h1 > :nth-child(n + 5) {
 .text-link svg {
   width: 1rem;
   height: 1rem;
-}
-/* What the client said, on the project page */
-.pq {
-  margin: 0;
-  font-size: 1.35rem;
-  font-weight: 500;
-  line-height: 1.3;
-  letter-spacing: -0.02em;
-  text-wrap: pretty;
-}
-.pq::before {
-  content: "\201C";
-}
-.pq::after {
-  content: "\201D";
-}
-.pq-by {
-  display: flex;
-  flex-direction: column;
-  margin-top: 1rem;
-  font-size: max(0.9375rem, 12px);
-  line-height: 1.4;
-}
-.pq-by b {
-  font-weight: 500;
-}
-.pq-by span {
-  color: var(--muted-foreground);
 }
 
 /* ─── Split view (/work/[slug]) ──────────────────────────────────────────── */
@@ -1464,16 +1327,6 @@ html.intro .tile h1 > :nth-child(n + 5) {
   display: flex;
   flex-direction: column;
   gap: 1.75rem;
-}
-/* A project's summary, under its title */
-.ci-offer {
-  margin: -0.5rem 0 0;
-  max-width: 30rem;
-  font-size: 1rem;
-  line-height: 1.45;
-  letter-spacing: -0.008em;
-  color: var(--muted-foreground);
-  text-wrap: pretty;
 }
 /* The address on the contact page's first card */
 .ci-mail {
@@ -2357,13 +2210,6 @@ textarea.in {
   #p-title .ci-top {
     flex: 1;
     justify-content: space-between;
-  }
-  #p-title [data-swap] {
-    flex: none;
-    justify-content: flex-start;
-  }
-  #p-details dl > div {
-    grid-template-columns: 5.5rem 1fr;
   }
 }
 
