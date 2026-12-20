@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { preIntroScript } from "@/components/bento/bento-grid";
+import { preIntroScript } from "@/components/bento/pre-intro";
 import { LazyToaster } from "@/components/ui/lazy-toaster";
 import { place, profile } from "@/content/site";
 import { GeistSans } from "@/lib/fonts";

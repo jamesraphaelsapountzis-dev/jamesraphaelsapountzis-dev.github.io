@@ -5,14 +5,6 @@ import { cn } from "@/lib/utils";
 import { arrive, nav, wheelPos, type View } from "@/lib/work-nav";
 import { dropScripted, enterTiles, refocus, shownDoc } from "./bento-motion";
 
-/**
- * Runs before first paint (in <head>): turns on the CSS version of the bubble intro (globals.css,
- * "First load"), so the cards inflate from the first frame instead of after the scripts load.
- * Browsers without `linear()` easing, and reduced motion, just show the page. The grid removes
- * the class when the intro has played; 6s is the fallback.
- */
-export const preIntroScript = `try{var d=document.documentElement;if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&CSS.supports('animation-timing-function','linear(0,1)')){d.classList.add('intro');setTimeout(function(){d.classList.remove('intro')},6000)}}catch(e){}`;
-
 /** Removes `intro` once its CSS animations have played, so later views don't replay them. */
 function endCssIntro() {
   const root = document.documentElement;
