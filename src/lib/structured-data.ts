@@ -11,7 +11,7 @@ const person = {
   "@id": PERSON_ID,
   name: profile.name,
   jobTitle: profile.role,
-  description: `${profile.role} in ${place}. ${experience.focus} ${about.fact}`,
+  description: `${profile.role} working remotely from ${place}. ${experience.focus} ${about.fact}`,
   url: profile.url,
   image: `${profile.url}${profile.avatar}`,
   address: { "@type": "PostalAddress", addressLocality: contact.city, addressCountry: contact.country.code },

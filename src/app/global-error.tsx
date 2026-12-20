@@ -1,11 +1,11 @@
 "use client";
 
-import { GeistSans } from "geist/font/sans";
 import { RotateCw } from "lucide-react";
 import { useEffect } from "react";
 
 import { LostPage } from "@/components/bento/lost-page";
 import { profile } from "@/content/site";
+import { GeistSans } from "@/lib/fonts";
 import "./globals.css";
 
 /**

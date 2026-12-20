@@ -4,9 +4,10 @@ export const profile = {
   name: "Dimitris Sapountzis",
   role: "Front-end web developer",
   headline: "Developer with a finance edge.",
-  // The line under the headline, above where you are (`place`): when you can start, and what you want.
+  // The line under the headline, above where you are (`place`): when you can start, what you want,
+  // and that you work remotely.
   // TODO: keep "Available now" true.
-  status: "Available now for front-end roles",
+  status: "Available now for remote front-end roles",
   avatar: "/avatar.jpg",
   // The site's own address, with no slash at the end. The sitemap, canonical links and structured
   // data are built from it. Change it here if you move the site to a domain of your own.
@@ -27,7 +28,6 @@ export const contact = {
 };
 
 // Where you are, as the intro card, the search description and the link preview say it.
-// TODO: say whether you work remotely or would relocate.
 export const place = `${contact.city}, ${contact.country.name}`;
 
 // Optional choices on the contact form. They are added to the email.

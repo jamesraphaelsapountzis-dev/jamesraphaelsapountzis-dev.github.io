@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { place, profile } from "@/content/site";
 import { SoundToggle } from "./sound-toggle";
 import { Tile } from "./tile";
@@ -9,18 +8,20 @@ export function IntroCard() {
     <Tile id="intro" className="justify-between">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <Image
+          {/* A plain <img>: the static export serves images as they are, so next/image would only
+              add script. */}
+          <img
             src={profile.avatar}
             alt={`Portrait of ${profile.name}`}
             width={320}
             height={320}
-            priority
-            sizes="104px"
+            fetchPriority="high"
+            decoding="async"
             className="size-[4.75rem] shrink-0 rounded-full bg-muted object-cover"
           />
           <div className="leading-tight">
-            <div className="text-[1.25rem] font-medium tracking-[-0.02em]">{profile.name}</div>
-            <div className="text-[length:max(0.95rem,12px)] text-muted-foreground">{profile.role}</div>
+            <div className="text-[1.3rem] font-medium tracking-[-0.02em]">{profile.name}</div>
+            <div className="text-[length:max(1rem,12px)] text-muted-foreground">{profile.role}</div>
           </div>
         </div>
         <SoundToggle />

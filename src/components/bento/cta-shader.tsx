@@ -9,8 +9,8 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 const COLORS = ["#5c5c5c", "#333333", "#4d4d4d", "#262626"];
 const CTA_BACK = "#171717"; // .cta's fill in globals.css, shown until the shader starts
 
-// The shader's code (about 33 KB) loads on its own, after the page has shown.
-const PulsingBorder = dynamic(() => import("@paper-design/shaders-react").then((m) => m.PulsingBorder), {
+// The shader's code loads on its own, after the page has shown.
+const PulsingBorder = dynamic(() => import("./pulsing-border").then((m) => m.PulsingBorder), {
   ssr: false,
 });
 

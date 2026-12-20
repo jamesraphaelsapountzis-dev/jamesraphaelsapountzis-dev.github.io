@@ -17,8 +17,9 @@ export default function Home() {
   return (
     <BentoGrid view="home">
       <JsonLd data={homeData} />
-      {/* Source order is reading and tab order: who, the work, a way to get in touch, then
-          Experience and About. The wide layout places the cards by grid position (globals.css). */}
+      {/* Source order is the phone's reading and tab order: who, the work, a way to get in touch,
+          then Experience and About. Wider layouts place the cards by grid position, and in Chrome
+          and Edge `reading-flow` moves focus through them as placed (globals.css). */}
       <IntroCard />
       <WorkCard />
       <ContactCard />

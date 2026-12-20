@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
-import { GeistSans } from "geist/font/sans";
-
 import { preIntroScript } from "@/components/bento/bento-grid";
-import { Toaster } from "@/components/ui/sonner";
+import { LazyToaster } from "@/components/ui/lazy-toaster";
 import { place, profile } from "@/content/site";
+import { GeistSans } from "@/lib/fonts";
 import { share } from "@/lib/share";
 import "./globals.css";
 
 const title = `${profile.name} — ${profile.role}`;
-const description = `${profile.name}, ${profile.role.toLowerCase()} in ${place}. ${profile.headline}`;
+const description = `${profile.name}, ${profile.role.toLowerCase()} working remotely from ${place}. ${profile.headline}`;
 
 export const metadata: Metadata = {
   // Lets canonical links, the icons and the link previews resolve to full addresses on your domain.
@@ -27,7 +26,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body>
         {children}
-        <Toaster
+        <LazyToaster
           position="bottom-right"
           offset="1.5rem"
           duration={2400}

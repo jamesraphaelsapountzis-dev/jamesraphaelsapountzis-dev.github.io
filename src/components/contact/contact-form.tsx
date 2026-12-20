@@ -2,11 +2,11 @@
 
 import { ArrowRight, ArrowUpRight, Check, ChevronLeft, Pencil } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { toast } from "sonner";
 
 import { contact, enquiry } from "@/content/site";
 import { nextWeekdays, zonedSlot } from "@/lib/time";
 import { cue } from "@/lib/feedback";
+import { loadToasts, toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -256,6 +256,8 @@ export function ContactForm() {
       href: `mailto:${EMAIL}?subject=${encodeURIComponent(d.subject)}&body=${encodeURIComponent(d.details)}`,
     });
     setView("done");
+    // The last step has Copy details, which shows a toast: load Sonner now so it isn't late.
+    void loadToasts();
     cue("done");
     setTimeout(() => mailRef.current?.focus(), 350);
   };
@@ -534,12 +536,12 @@ export function ContactForm() {
       {/* Prepared: hand off to the visitor's email app */}
       <div className={cn("pane done", view === "done" && "on")} inert={view !== "done"} role="status" aria-live="polite">
         <p className="say">{done?.title}</p>
-        <p className="m-0 max-w-[28rem] text-[length:max(0.95rem,12px)] leading-snug text-muted-foreground">{done?.text}</p>
+        <p className="m-0 max-w-[28rem] text-[length:max(1rem,12px)] leading-snug text-muted-foreground">{done?.text}</p>
         <a ref={mailRef} className="pill mt-2 mb-auto self-start" href={done?.href ?? "#"}>
           Open email app
           <ArrowUpRight className="out" strokeWidth={2} aria-hidden="true" />
         </a>
-        <div className="flex items-center justify-between border-t pt-3 text-[length:max(0.8125rem,12px)] text-muted-foreground">
+        <div className="flex items-center justify-between border-t pt-3 text-[length:max(0.875rem,12px)] text-muted-foreground">
           <span>{EMAIL}</span>
           <span className="flex gap-4">
             <Button type="button" variant="plain" size="none" className="lnk" onClick={copyDetails}>

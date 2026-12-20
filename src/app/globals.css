@@ -198,14 +198,17 @@ html.intro {
     transform: none;
   }
 }
+/* The fades start at 1%, which looks the same as 0. Chrome doesn't count anything that starts
+   fully transparent as shown until its fade ends, so from 0 the page's first-paint and
+   largest-paint times (which Google uses to rank pages) came out up to a second late. */
 @keyframes intro-show {
   from {
-    opacity: 0;
+    opacity: 0.01;
   }
 }
 @keyframes intro-content {
   from {
-    opacity: 0;
+    opacity: 0.01;
     transform: translateY(10px);
     filter: blur(4px);
   }
@@ -285,7 +288,7 @@ html.intro .tile h1 > :nth-child(n + 5) {
   margin: 1rem 0 0;
   padding: 0;
   list-style: none;
-  font-size: max(0.9375rem, 12px);
+  font-size: max(0.875rem, 12px);
   line-height: 1.45;
   letter-spacing: -0.008em;
   color: var(--muted-foreground);
@@ -313,7 +316,7 @@ html.intro .tile h1 > :nth-child(n + 5) {
   align-items: center;
   gap: 0.15rem;
   min-height: 2rem;
-  font-size: 1.0625rem;
+  font-size: 1rem;
   font-weight: 500;
   letter-spacing: -0.01em;
   color: var(--foreground);
@@ -917,7 +920,7 @@ html.intro .tile h1 > :nth-child(n + 5) {
   background: var(--foreground);
   color: var(--background);
   font: inherit;
-  font-size: max(0.95rem, 14px);
+  font-size: max(0.875rem, 14px);
   font-weight: 500;
   letter-spacing: -0.01em;
   text-decoration: none;
@@ -1067,6 +1070,12 @@ html.intro .tile h1 > :nth-child(n + 5) {
      middle, the work on the right. */
   #intro {
     grid-area: 1 / 1;
+  }
+  /* Keyboard focus and screen readers follow the cards as laid out rather than the source: across
+     the top (the intro, Experience and About, the work), then Let's talk. Chrome and Edge only;
+     Safari and Firefox keep the source order. */
+  main:has(> #intro) {
+    reading-flow: grid-rows;
   }
   #contact {
     grid-area: 2 / 1;
@@ -1315,7 +1324,7 @@ html.intro .tile h1 > :nth-child(n + 5) {
   padding: 0 0.95rem 0 0.75rem;
   border-radius: 999px;
   background: var(--tray);
-  font-size: max(0.9375rem, 12px);
+  font-size: max(0.875rem, 12px);
   font-weight: 500;
   letter-spacing: -0.01em;
   color: var(--foreground);
@@ -1370,12 +1379,26 @@ html.intro .tile h1 > :nth-child(n + 5) {
   outline-offset: 2px;
   border-radius: 0.25rem;
 }
+/* On touch screens the email link and the 404's Get in touch are one line of text, under 24px
+   tall. An invisible layer around each makes the tap area 44px tall without moving anything. */
+@media (pointer: coarse) {
+  .ci-mail,
+  .lost-help a {
+    position: relative;
+  }
+  .ci-mail::after,
+  .lost-help a::after {
+    content: "";
+    position: absolute;
+    inset: calc((100% - 44px) / 2) -0.5rem;
+  }
+}
 /* ─── 404 and error pages (lost-page.tsx), laid out like /contact ────────── */
 /* The way to /contact, at the bottom of the card where the contact page has its quote */
 .lost-help {
   /* at least this far from the text above, when the card is only as tall as both */
   margin: 2.5rem 0 0;
-  font-size: 1.2rem;
+  font-size: 1rem;
   font-weight: 500;
   line-height: 1.38;
   letter-spacing: -0.015em;
@@ -1489,7 +1512,7 @@ html.intro .tile h1 > :nth-child(n + 5) {
   }
   .lost-name span {
     margin-top: 0.25rem;
-    font-size: 1.1rem;
+    font-size: 1rem;
   }
 }
 .lost-go {
@@ -1520,7 +1543,7 @@ html.intro .tile h1 > :nth-child(n + 5) {
   margin: 0;
   /* the opening quote mark hangs in the margin, so the words line up with the headline */
   text-indent: -0.42em;
-  font-size: 1.2rem;
+  font-size: 1rem;
   font-weight: 500;
   line-height: 1.38;
   letter-spacing: -0.015em;
@@ -1683,7 +1706,7 @@ html.intro .tile h1 > :nth-child(n + 5) {
   background: none;
   box-shadow: none;
   font: inherit;
-  font-size: max(0.9375rem, 12px);
+  font-size: max(0.875rem, 12px);
   font-weight: 500;
   letter-spacing: -0.01em;
   color: var(--muted-foreground);
@@ -1740,7 +1763,7 @@ html[data-input="pointer"] .ctab:focus-visible {
   background: var(--tray);
   padding: 0 1.1rem;
   font: inherit;
-  font-size: max(16px, 1.125rem);
+  font-size: max(16px, 1rem);
   letter-spacing: -0.012em;
   color: inherit;
   box-shadow: none;
@@ -1792,7 +1815,7 @@ textarea.in {
   padding: 0 1.05rem;
   border-radius: 999px;
   background: var(--tray);
-  font-size: max(0.9375rem, 12px);
+  font-size: max(0.875rem, 12px);
   font-weight: 500;
   letter-spacing: -0.01em;
   color: var(--foreground);
@@ -1831,7 +1854,7 @@ textarea.in {
   border-radius: 999px;
   background: none;
   font: inherit;
-  font-size: max(0.95rem, 14px);
+  font-size: max(0.875rem, 14px);
   font-weight: 500;
   color: var(--muted-foreground);
   cursor: pointer;
@@ -1919,7 +1942,7 @@ textarea.in {
   border-radius: 1.15rem;
   background: var(--tray);
   font: inherit;
-  font-size: max(1.125rem, 16px);
+  font-size: max(1rem, 16px);
   font-weight: 500;
   letter-spacing: -0.015em;
   color: var(--foreground);
@@ -2015,7 +2038,7 @@ textarea.in {
   }
 }
 .lbl {
-  font-size: max(0.8125rem, 12px);
+  font-size: max(0.875rem, 12px);
   color: var(--muted-foreground);
   display: flex;
   justify-content: space-between;
@@ -2048,7 +2071,7 @@ textarea.in {
   line-height: 1.1;
 }
 .days button small {
-  font-size: max(0.8125rem, 12px);
+  font-size: max(0.875rem, 12px);
   color: var(--muted-foreground);
   transition: color 0.2s;
 }
@@ -2076,7 +2099,7 @@ textarea.in {
   text-align: left;
 }
 .slots button small {
-  font-size: max(0.8125rem, 12px);
+  font-size: max(0.875rem, 12px);
   font-weight: 400;
   letter-spacing: 0;
   color: var(--muted-foreground);
@@ -2108,7 +2131,7 @@ textarea.in {
 }
 .lnk {
   font: inherit;
-  font-size: max(0.95rem, 12px);
+  font-size: max(0.875rem, 12px);
   color: var(--muted-foreground);
 }
 .lnk:hover {
@@ -2127,11 +2150,11 @@ textarea.in {
     0 0.75rem 2rem -0.75rem rgb(0 0 0 / 0.28);
 }
 .toast-card [data-title] {
-  font-size: 1.0625rem;
+  font-size: 1rem;
   font-weight: 500;
 }
 .toast-card [data-description] {
-  font-size: max(0.95rem, 12px);
+  font-size: max(0.875rem, 12px);
   color: var(--muted-foreground);
 }
 
@@ -2258,6 +2281,11 @@ textarea.in {
   main {
     max-width: none;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* Keyboard focus and screen readers read down the left column, then the right (Chrome and Edge;
+     see the wide layout) */
+  main:has(> #intro) {
+    reading-flow: grid-columns;
   }
   #intro {
     grid-column: 1;

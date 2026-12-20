@@ -33,7 +33,6 @@ const PAGE = "#f5f5f5";
 function Byline({ src }: { src: string }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
-      {/* eslint-disable-next-line @next/next/no-img-element -- drawn by next/og, not the page */}
       <img src={src} width={84} height={84} style={{ borderRadius: 42 }} alt="" />
       <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
         <span style={{ fontSize: 34, fontWeight: 600, letterSpacing: -0.6, color: INK }}>{profile.name}</span>

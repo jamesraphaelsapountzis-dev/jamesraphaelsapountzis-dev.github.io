@@ -1,4 +1,3 @@
-import Image from "next/image";
 import type { Project } from "@/content/site";
 
 /** Placeholder bar used throughout the previews. */
@@ -219,7 +218,7 @@ function ShotMock({ src }: { src: string }) {
     <div className="win">
       <WindowBar />
       <div className="shot">
-        <Image src={src} alt="" fill sizes="(max-width: 900px) 100vw, 60vw" loading="eager" />
+        <img src={src} alt="" decoding="async" className="absolute inset-0 size-full" />
       </div>
     </div>
   );
