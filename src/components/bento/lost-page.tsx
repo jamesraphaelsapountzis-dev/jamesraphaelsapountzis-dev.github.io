@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
 
+import { ProjectStage } from "@/components/work/project-stage";
 import { work } from "@/content/site";
 import { BentoGrid } from "./bento-grid";
 import { BentoLink } from "./bento-link";
@@ -9,7 +10,8 @@ import { ViewLink } from "./view-link";
 /**
  * The 404 and error pages, laid out like /contact: what happened and the way back at the top of
  * the left card, a way to get in touch at the bottom. Every project is on the right, so a broken
- * link still leads somewhere.
+ * link still leads somewhere. Each row shows the project's preview on its colour, like the Next project
+ * card, and is set like the home page's Selected work: the name, with the project's type under it.
  */
 export function LostPage({
   title,
@@ -77,12 +79,12 @@ export function LostPage({
             {work.map((p) => (
               <li key={p.slug}>
                 <ViewLink href={`/work/${p.slug}/`} move="open" style={{ "--c": p.color } as React.CSSProperties}>
-                  <span className="lost-art" aria-hidden="true" />
+                  <span className="lost-thumb">
+                    <ProjectStage project={p} />
+                  </span>
                   <span className="lost-name">
                     <b>{p.title}</b>
-                    <span>
-                      {p.kind} · {p.year}
-                    </span>
+                    <span>{p.kind}</span>
                   </span>
                   <ArrowRight className="lost-go" strokeWidth={2} aria-hidden="true" />
                 </ViewLink>
