@@ -18,7 +18,7 @@ export const profile = {
 };
 
 export const contact = {
-  email: "hello@sapountzis.dev",
+  email: "contact@sapountzis.com",
   timeZone: "Europe/Athens",
   city: "Thessaloniki",
   country: { name: "Greece", code: "GR" },
@@ -61,13 +61,13 @@ export const experience: { total: string; focus: string; jobs: Job[] } = {
 
 // The About card: `statement` in large type, then `fact` in grey. Keep both to what the other cards don't say.
 export const about = {
-  statement: "Numbers feel familiar.",
+  statement: "I speak finance.",
   fact: "I have a BSc in Accounting & Information Systems.",
   // The grey spec line under the text. Keep it to about five, the tools you'd want to be hired for.
-  stack: ["React", "TypeScript", "Next.js", "React Native", "Figma"],
-  // TODO: add your CV as public/cv.pdf. The link downloads it under `cvName`.
-  cv: "/cv.pdf",
-  cvName: "Dimitris Sapountzis CV.pdf",
+  stack: ["React", "Next.js", "Astro", "Figma"],
+  // TODO: add your resume as public/resume.pdf. The link downloads it under `resumeName`.
+  resume: "/resume.pdf",
+  resumeName: "Dimitris Sapountzis Resume.pdf",
 };
 
 // Text links under the About text; they open in a new tab.

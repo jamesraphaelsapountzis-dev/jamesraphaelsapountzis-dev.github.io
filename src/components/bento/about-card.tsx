@@ -31,8 +31,8 @@ export function AboutCard() {
               <span className="sr-only"> (opens in a new tab)</span>
             </a>
           ))}
-          <a className="dl" href={about.cv} download={about.cvName}>
-            CV
+          <a className="dl" href={about.resume} download={about.resumeName}>
+            Resume
             <ArrowDown strokeWidth={2} aria-hidden="true" />
             <span className="sr-only"> (PDF download)</span>
           </a>

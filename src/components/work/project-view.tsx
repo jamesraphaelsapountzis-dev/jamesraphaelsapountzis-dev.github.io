@@ -122,7 +122,7 @@ export function ProjectView({ index }: { index: number }) {
         </dl>
       </Tile>
 
-      {/* What the client said, and the next step: get in touch, or take the CV. */}
+      {/* What the client said, and the next step: get in touch, or take the resume. */}
       <Tile id="p-quote" aria-labelledby={`${p.slug}-quote`}>
         <div className="head">
           <h2 id={`${p.slug}-quote`}>{p.quote ? "What the client said" : "Work together"}</h2>
@@ -144,8 +144,8 @@ export function ProjectView({ index }: { index: number }) {
               Get in touch
               <ArrowRight strokeWidth={2} aria-hidden="true" />
             </BentoLink>
-            <a className="quiet-link dl" href={about.cv} download={about.cvName}>
-              CV
+            <a className="quiet-link dl" href={about.resume} download={about.resumeName}>
+              Resume
               <ArrowDown strokeWidth={2} aria-hidden="true" />
               <span className="sr-only"> (PDF download)</span>
             </a>

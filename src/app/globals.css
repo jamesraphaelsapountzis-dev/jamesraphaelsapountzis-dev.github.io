@@ -303,7 +303,7 @@ html.intro .tile h1 > :nth-child(n + 5) {
 }
 
 /* Plain text links under the About text, like Apple's "Learn more"; a project page has one for the
-   CV (.quiet-link) */
+   resume (.quiet-link) */
 .elsewhere {
   display: flex;
   flex-wrap: wrap;
@@ -666,7 +666,9 @@ html.intro .tile h1 > :nth-child(n + 5) {
   border-radius: 50%;
   background: var(--foreground);
   color: var(--background);
-  transition: transform 0.45s var(--ease);
+  transition:
+    transform 0.2s var(--ease),
+    opacity 0.2s;
 }
 .cap-go svg {
   width: 1.1rem;
@@ -808,13 +810,16 @@ html.intro .tile h1 > :nth-child(n + 5) {
 :is(.wk, .nx):hover :is(.rface, .stage) .mk {
   transform: scale(1.035);
 }
-:is(.wk, .nx, .pt-next):hover .cap-go,
-:is(.cap, .pt-next):focus-visible .cap-go {
-  transform: scale(1.08);
+/* The arrow buttons answer like the pills: a lighter fill and a nudged arrow on hover, a press on click. */
+:is(.wk, .nx, .pt-next):hover .cap-go {
+  opacity: 0.88;
 }
-:is(.wk, .nx, .pt-next):hover .cap-go svg,
-:is(.cap, .pt-next):focus-visible .cap-go svg {
-  transform: translateX(0.12rem);
+:is(.wk, .nx, .pt-next):hover .cap-go svg {
+  transform: translateX(0.15rem);
+}
+:is(.wk .cap, .nx, .pt-next):active .cap-go {
+  transform: scale(0.97);
+  transition-duration: 0.1s;
 }
 .cap:focus-visible {
   outline: 2px solid var(--ring);
