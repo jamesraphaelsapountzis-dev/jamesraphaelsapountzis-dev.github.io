@@ -43,13 +43,13 @@ export function IntroCard() {
           ))}
         </h1>
         {/* Set like the line on the Experience card: what matters in black, then in grey where you
-            are, your time zone and your right to work. No-break spaces keep each dot off a line start.
+            are and your time zone. A no-break space keeps the dot off a line start.
             In a short window the grey part runs on after the black, like the contact page's headings,
             so the card doesn't have to scroll. */}
         <p className="mt-5 text-balance text-[1.3rem] font-medium leading-snug tracking-[-0.02em] [@media(max-height:36em)_and_(min-width:901px)]:mt-2 [@media(max-height:49em)_and_(min-width:901px)]:text-[min(1.3rem,6cqi)]">
           {profile.status}.{" "}
           <span className="block text-muted-foreground [@media(max-height:40em)_and_(min-width:901px)]:inline">
-            {place}&nbsp;· {profile.zone}&nbsp;· {profile.workRights}.
+            {place}&nbsp;· {profile.zone}.
           </span>
         </p>
       </div>

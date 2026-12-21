@@ -8,10 +8,9 @@ export const profile = {
   // and that you work remotely.
   // TODO: keep "Available now" true.
   status: "Available now for remote front-end roles",
-  // After where you are, in grey: your time zone and your right to work, two things remote hiring
-  // checks early. Greece is UTC+2 in winter and UTC+3 from late March to late October.
+  // After where you are, in grey: your time zone, which remote hiring checks early. Greece is UTC+2
+  // in winter and UTC+3 from late March to late October.
   zone: "UTC+2",
-  workRights: "EU citizen",
   avatar: "/avatar.jpg",
   // The site's own address, with no slash at the end. The sitemap, canonical links and structured
   // data are built from it. Change it here if you move the site to a domain of your own.
