@@ -1006,6 +1006,43 @@ html.intro .tile h1 > :nth-child(n + 5) {
     align-content: center;
   }
 }
+/* A project's screenshot (`image` in site.ts) in the big preview: the site itself, flat and large,
+   like the product screens on apple.com. It rises from the bottom of the card on the project's light,
+   and the card's bottom edge cuts it off. On wide cards it keeps to the card's height, so the page
+   isn't blown up past the width it was taken at. A short screenshot is cropped at the sides. */
+.screen {
+  --edge: rgb(0 0 0 / 0.1);
+  --drop: rgb(0 0 0 / 0.35);
+  position: absolute;
+  top: 9cqh;
+  bottom: 0;
+  left: 50%;
+  width: min(84cqw, 110cqh);
+  translate: -50% 0;
+  overflow: hidden;
+  border-radius: clamp(0.5rem, 1.5cqw, 1.125rem) clamp(0.5rem, 1.5cqw, 1.125rem) 0 0;
+  background: var(--background);
+  box-shadow:
+    0 0 0 0.5px var(--edge),
+    0 1px 2px rgb(0 0 0 / 0.06),
+    0 1.75rem 4rem -1.5rem var(--drop);
+}
+.screen img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .screen {
+    --edge: rgb(255 255 255 / 0.12);
+    --drop: rgb(0 0 0 / 0.6);
+  }
+}
+:root[data-theme="dark"] .screen {
+  --edge: rgb(255 255 255 / 0.12);
+  --drop: rgb(0 0 0 / 0.6);
+}
 /* Next project: the whole preview and title are one link */
 .nx {
   position: relative;

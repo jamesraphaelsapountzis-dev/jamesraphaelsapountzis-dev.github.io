@@ -9,7 +9,8 @@ import { cn } from "@/lib/utils";
 /**
  * A project's drawn preview on its colour backdrop, with continuous corners. Decorative.
  * `fill` is the big preview on project pages: it covers its whole card, with the light of the home
- * page's Selected work card turning slowly behind it (`.art-glow` in globals.css).
+ * page's Selected work card turning slowly behind it (`.art-glow` in globals.css). A project with a
+ * screenshot (`image`) shows it there flat and large, without the browser window (`.screen`).
  */
 export function ProjectStage({
   project,
@@ -35,9 +36,15 @@ export function ProjectStage({
           <i />
         </div>
       ) : null}
-      <div className="mk">
-        <ProjectMock project={project} />
-      </div>
+      {fill && project.image ? (
+        <div className="screen">
+          <img src={project.image} alt="" decoding="async" />
+        </div>
+      ) : (
+        <div className="mk">
+          <ProjectMock project={project} />
+        </div>
+      )}
     </div>
   );
 }
