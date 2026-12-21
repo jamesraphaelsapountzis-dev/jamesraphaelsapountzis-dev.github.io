@@ -418,6 +418,31 @@ html.intro .tile h1 > :nth-child(n + 5) {
   border-radius: 50%;
   background: var(--border);
 }
+/* In Selected work the window reads as a real browser window: macOS's coloured buttons, and the page
+   set inside the grey frame as its own card, with the same margin of frame at its sides and bottom.
+   Its corners follow the window's (0.75rem, less that margin). */
+#wt .win {
+  background: var(--muted);
+}
+#wt .bar {
+  border-bottom: 0;
+}
+#wt .bar i:nth-child(1) {
+  background: #ff5f57;
+}
+#wt .bar i:nth-child(2) {
+  background: #febc2e;
+}
+#wt .bar i:nth-child(3) {
+  background: #28c840;
+}
+#wt .win > :last-child {
+  margin: 0 0.35rem 0.35rem;
+  overflow: hidden;
+  border-radius: 0.4rem;
+  background: var(--background);
+  box-shadow: 0 0 0 0.5px var(--border);
+}
 .ln {
   display: block;
   height: 0.38rem;
