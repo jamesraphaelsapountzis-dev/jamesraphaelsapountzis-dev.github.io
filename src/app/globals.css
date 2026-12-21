@@ -418,30 +418,26 @@ html.intro .tile h1 > :nth-child(n + 5) {
   border-radius: 50%;
   background: var(--border);
 }
-/* In Selected work the window reads as a real browser window: macOS's coloured buttons, and the page
-   set inside the grey frame as its own card, with the same margin of frame at its sides and bottom.
-   Its corners follow the window's (0.75rem, less that margin). */
-#wt .win {
-  background: var(--muted);
-}
+/* In Selected work the window is just the page, as in the project page's big preview (.screen): no
+   browser bar or frame, only its rounded corners, a hairline edge and a soft shadow. */
 #wt .bar {
-  border-bottom: 0;
+  display: none;
 }
-#wt .bar i:nth-child(1) {
-  background: #ff5f57;
+#wt .win {
+  --edge: rgb(0 0 0 / 0.1);
+  border: 0;
+  box-shadow:
+    0 0 0 0.5px var(--edge),
+    0 1px 2px rgb(0 0 0 / 0.06),
+    0 1rem 1.75rem -0.75rem rgb(0 0 0 / 0.3);
 }
-#wt .bar i:nth-child(2) {
-  background: #febc2e;
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) #wt .win {
+    --edge: rgb(255 255 255 / 0.12);
+  }
 }
-#wt .bar i:nth-child(3) {
-  background: #28c840;
-}
-#wt .win > :last-child {
-  margin: 0 0.35rem 0.35rem;
-  overflow: hidden;
-  border-radius: 0.4rem;
-  background: var(--background);
-  box-shadow: 0 0 0 0.5px var(--border);
+:root[data-theme="dark"] #wt .win {
+  --edge: rgb(255 255 255 / 0.12);
 }
 .ln {
   display: block;
