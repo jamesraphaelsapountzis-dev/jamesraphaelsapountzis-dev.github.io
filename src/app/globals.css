@@ -418,13 +418,13 @@ html.intro .tile h1 > :nth-child(n + 5) {
   border-radius: 50%;
   background: var(--border);
 }
-/* In Selected work, on home and on the 404 and error pages, the window is just the page, as in the
-   project page's big preview (.screen): no browser bar or frame, only its rounded corners, a hairline
-   edge and a soft shadow. */
-:is(#wt, #lost-work) .bar {
+/* In Selected work on home, in the 404 and error pages' list and in the project page's big preview,
+   the window is just the page, like a screenshot there (.screen): no browser bar or frame, only its
+   rounded corners, a hairline edge and a soft shadow. */
+:is(#wt, #lost-work, #p-preview) .bar {
   display: none;
 }
-:is(#wt, #lost-work) .win {
+:is(#wt, #lost-work, #p-preview) .win {
   --edge: rgb(0 0 0 / 0.1);
   border: 0;
   box-shadow:
@@ -433,11 +433,11 @@ html.intro .tile h1 > :nth-child(n + 5) {
     0 1rem 1.75rem -0.75rem rgb(0 0 0 / 0.3);
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) :is(#wt, #lost-work) .win {
+  :root:not([data-theme="light"]) :is(#wt, #lost-work, #p-preview) .win {
     --edge: rgb(255 255 255 / 0.12);
   }
 }
-:root[data-theme="dark"] :is(#wt, #lost-work) .win {
+:root[data-theme="dark"] :is(#wt, #lost-work, #p-preview) .win {
   --edge: rgb(255 255 255 / 0.12);
 }
 .ln {
