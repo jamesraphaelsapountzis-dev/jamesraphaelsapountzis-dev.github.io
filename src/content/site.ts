@@ -77,7 +77,7 @@ export const elsewhere = [
   { label: "LinkedIn", href: "https://www.linkedin.com" },
 ];
 
-export type MockKind = "dash" | "phone" | "brand" | "web";
+export type MockKind = "dash" | "board" | "notes" | "landing" | "web" | "phone" | "brand";
 
 export type Project = {
   /** URL of the project page: /work/[slug]. */
@@ -175,33 +175,33 @@ export const work: Project[] = [
   {
     slug: "fieldnote",
     title: "Fieldnote 3.0",
-    kind: "Mobile app",
+    kind: "Web app",
     year: 2025,
     color: "#059669",
-    mock: "phone",
+    mock: "notes",
     summary: "Note-taking for researchers, with offline sync and voice capture.",
     client: "Fieldnote",
     role: "Front-end developer",
-    stack: ["React Native", "TypeScript", "SQLite", "Expo"],
+    stack: ["React", "TypeScript", "IndexedDB", "Service workers"],
     story: {
       problem: "Researchers record interviews where the signal is poor, and the old app lost notes whenever a sync failed.",
-      part: "I rebuilt the note editor and the sync layer in React Native, with the product lead and one back-end developer.",
+      part: "I rebuilt the note editor and the sync layer in React, with the product lead and one back-end developer.",
       decisions: [
         [
-          "Save on the phone first",
-          "Every note is written to SQLite and synced later. That meant handling notes edited on two devices at once.",
+          "Save in the browser first",
+          "Every note is written to IndexedDB and synced later. That meant handling notes edited on two devices at once.",
         ],
         [
           "Voice memos inside the note",
           "Memos live in the note they belong to rather than a separate list: bigger files, but the context stays together.",
         ],
       ],
-      result: "The app works fully offline, holds a 4.7 rating on the App Store, and syncs about 12k notes a week.",
+      result: "The app works fully offline, holds a 4.7 rating from its users, and syncs about 12k notes a week.",
     },
     code: { note: "Private. I can walk you through it on a call." },
     results: [
       ["100%", "Usable offline"],
-      ["4.7", "App Store rating"],
+      ["4.7", "User rating"],
       ["12k", "Notes synced weekly"],
     ],
     live: "https://example.com",
@@ -214,11 +214,11 @@ export const work: Project[] = [
   {
     slug: "halcyon-bank",
     title: "Halcyon Bank",
-    kind: "Identity",
+    kind: "Landing page",
     year: 2024,
-    color: "#0f172a",
-    mock: "brand",
-    summary: "Identity and type system for a calm, fee-free challenger bank.",
+    color: "#0284c7",
+    mock: "landing",
+    summary: "Launch site and type system for a calm, fee-free challenger bank.",
     client: "Halcyon",
     role: "Type system and web build",
     stack: ["Figma", "Variable fonts", "Next.js"],
@@ -294,7 +294,7 @@ export const work: Project[] = [
     kind: "Figma library",
     year: 2023,
     color: "#7c3aed",
-    mock: "dash",
+    mock: "board",
     summary: "420 components with light and dark modes, used by 3k designers.",
     stats: ["36.2k", "39.9k", "22.3k"],
     client: "Self-published",
