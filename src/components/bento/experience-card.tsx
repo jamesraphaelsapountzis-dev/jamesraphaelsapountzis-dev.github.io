@@ -42,7 +42,7 @@ export function ExperienceCard() {
           {experience.jobs.map((job) => (
             <li
               key={`${job.from}-${job.title}-${job.org}`}
-              className="py-1.5 text-[1.1rem] font-medium leading-snug tracking-[-0.015em] first:pt-0 last:pb-0 last:pr-14"
+              className="py-1.5 text-[1.1rem] font-medium leading-snug tracking-[-0.015em] first:pt-0 last:pb-0 last:pr-14 [@media(max-height:42em)_and_(min-width:901px)]:py-0.5 [@media(max-height:42em)_and_(min-width:901px)]:text-[1rem] [@media(max-height:42em)_and_(min-width:901px)]:leading-tight"
             >
               {job.title}, {job.org}
               <div className="text-[max(1rem,12px)] text-muted-foreground">

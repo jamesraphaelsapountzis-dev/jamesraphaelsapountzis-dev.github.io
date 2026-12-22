@@ -55,9 +55,9 @@ export const experience: { total: string; focus: string; jobs: Job[] } = {
   total: "6 years",
   focus: "Building landing pages and dashboards in fintech and SaaS.",
   jobs: [
-    { from: "2024", to: "Now", title: "Front-end Developer", org: "Freelance", did: "Dashboards, web apps, and automations in Python, Zapier and Make." },
-    { from: "2023", to: "2024", title: "Front-end Developer", org: "AI Media Group", did: "Long-term contract: an AI image generator for businesses, and internal tools." },
-    { from: "2020", to: "2023", title: "Web Developer", org: "Freelance", did: "Landing pages for app projects and startups." },
+    { from: "2024", to: "Now", title: "Front-end Developer", org: "Freelance", did: "I build dashboards and web apps, and automate work with Python, Zapier and Make." },
+    { from: "2023", to: "2024", title: "Front-end Developer", org: "AI Media Group", did: "As a long-term contractor, I built a business AI image generator and internal tools." },
+    { from: "2020", to: "2023", title: "Web Developer", org: "Freelance", did: "I built landing pages for app projects and established startups." },
   ],
 };
 
