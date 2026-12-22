@@ -29,7 +29,7 @@ function ShelfCard({ project }: { project: Project }) {
           </div>
         </div>
         <b>{project.title}</b>
-        <span>{project.kind}</span>
+        <span>{project.summary}</span>
       </ViewLink>
     </li>
   );

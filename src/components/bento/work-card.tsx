@@ -23,7 +23,7 @@ const wrap = (i: number, from: number) => {
 
 /**
  * Selected work as a 3D roller: titles sit on a drum seen from the front,
- * previews turn on a matching reel underneath, with the project's type under it.
+ * previews turn on a matching reel underneath, with a short description under it.
  * Scroll, drag, arrow keys or click.
  * Clicking the centred title, the preview or the caption, or pressing Enter, opens the project.
  * Where the home page scrolls (phones, short windows), CSS swaps the roller for the cards in
@@ -302,7 +302,7 @@ export function WorkCard() {
         </div>
       </div>
 
-      {/* The preview, straight on the glow, with the project's type under it. Its name is already in the wheel. */}
+      {/* The preview, straight on the glow, with a short description under it. Its name is already in the wheel. */}
       <div ref={wkRef} className="wk">
         <div ref={reelRef} id="reel" className="reel" aria-hidden="true">
           <div ref={rcylRef} className="cyl">
@@ -319,14 +319,14 @@ export function WorkCard() {
           ref={openRef}
           href={`/work/${work[current].slug}/`}
           className="cap"
-          aria-label={`Open ${work[current].title}, ${work[current].kind}`}
+          aria-label={`Open ${work[current].title}. ${work[current].summary}`}
           onClick={(e) => {
             if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
             e.preventDefault();
             goTo(router, "open", `/work/${work[current].slug}/`, { from: e.currentTarget });
           }}
         >
-          <span className="text-[1.3rem] font-medium leading-snug tracking-[-0.02em]">{work[current].kind}</span>
+          <span className="cap-d">{work[current].summary}</span>
           <span className="cap-go">
             <ArrowRight strokeWidth={2.25} aria-hidden="true" />
           </span>

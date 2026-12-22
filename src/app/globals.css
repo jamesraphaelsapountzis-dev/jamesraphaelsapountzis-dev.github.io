@@ -816,7 +816,7 @@ html.intro .tile h1 > :nth-child(n + 5) {
   border-radius: 1.5rem;
   overflow: hidden;
 }
-/* The preview with the project's type under it */
+/* The preview with a short description under it */
 .wk {
   position: relative;
   display: flex;
@@ -829,6 +829,16 @@ html.intro .tile h1 > :nth-child(n + 5) {
   position: relative;
   z-index: 1;
   margin-top: 1.1rem;
+}
+/* Always two lines tall, so the preview keeps its size as the wheel turns */
+.cap-d {
+  display: grid;
+  align-items: center;
+  min-height: 2lh;
+  font-size: max(1rem, 13px);
+  font-weight: 500;
+  line-height: 1.4;
+  text-wrap: pretty;
 }
 :is(.wk, .nx):hover :is(.rface, .stage) .mk {
   transform: scale(1.035);
@@ -920,9 +930,12 @@ html.intro .tile h1 > :nth-child(n + 5) {
 }
 /* Sits on the glow, so it's darker than other grey text. */
 .shelf-track a > span {
-  margin-top: 0.2rem;
+  min-height: 2lh;
+  margin-top: 0.3rem;
   font-size: max(1rem, 13px);
   font-weight: 500;
+  line-height: 1.4;
+  text-wrap: pretty;
   color: color-mix(in oklab, var(--foreground) 86%, transparent);
 }
 .shelf .q-dots {
