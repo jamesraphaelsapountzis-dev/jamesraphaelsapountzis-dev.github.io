@@ -39,7 +39,7 @@ function ShelfCard({ project }: { project: Project }) {
  * Selected work where the home page scrolls (phones, and short or zoomed windows): a row of cards
  * with the next one showing at the edge, so it's clear there are more to swipe to. A wheel there
  * would compete with the page for the same up and down swipe. It scrolls natively, one card per
- * swipe. CSS picks which of the two shows; both keep their place through `wheelPos`.
+ * swipe. In two columns the card is tall, so the projects sit in pairs, one above the other. CSS picks which of the two shows; both keep their place through `wheelPos`.
  */
 export function WorkShelf({
   current,
@@ -101,6 +101,8 @@ export function WorkShelf({
             type="button"
             tabIndex={-1}
             aria-current={i === current || undefined}
+            // Lights this dot for the project under it, where the cards sit in pairs
+            data-pair={i === current - 1 || undefined}
             onClick={() => {
               const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
               scrollToCard(ref.current!, i, still ? "instant" : "smooth");

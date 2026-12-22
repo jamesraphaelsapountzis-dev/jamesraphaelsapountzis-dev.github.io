@@ -46,6 +46,8 @@ export type Job = {
   to: string;
   title: string;
   org: string;
+  /** What you built there, in one short sentence. */
+  did: string;
 };
 
 // The Experience card: `total` as one big number with `focus` under it, then `jobs` behind the plus button.
@@ -53,9 +55,9 @@ export const experience: { total: string; focus: string; jobs: Job[] } = {
   total: "6 years",
   focus: "Building landing pages and dashboards in fintech and SaaS.",
   jobs: [
-    { from: "2024", to: "Now", title: "Front-end Developer", org: "Freelance" },
-    { from: "2023", to: "2024", title: "Front-end Developer", org: "AI Media Group" },
-    { from: "2020", to: "2023", title: "Web Developer", org: "Freelance" },
+    { from: "2024", to: "Now", title: "Front-end Developer", org: "Freelance", did: "Dashboards, web apps, and automations in Python, Zapier and Make." },
+    { from: "2023", to: "2024", title: "Front-end Developer", org: "AI Media Group", did: "Long-term contract: an AI image generator for businesses, and internal tools." },
+    { from: "2020", to: "2023", title: "Web Developer", org: "Freelance", did: "Landing pages for app projects and startups." },
   ],
 };
 
@@ -64,7 +66,7 @@ export const about = {
   statement: "I speak finance.",
   fact: "I have a BSc in Accounting & Information Systems.",
   // The grey spec line under the text. Keep it to about five, the tools you'd want to be hired for.
-  stack: ["React", "Next.js", "Astro", "Figma"],
+  stack: ["React", "Next.js", "Astro", "Python", "Figma"],
   // TODO: add your resume as public/resume.pdf. The link downloads it under `resumeName`.
   resume: "/resume.pdf",
   resumeName: "Dimitris Sapountzis Resume.pdf",

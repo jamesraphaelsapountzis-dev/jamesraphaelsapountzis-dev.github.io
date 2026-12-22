@@ -913,8 +913,9 @@ html.intro .tile h1 > :nth-child(n + 5) {
 }
 .shelf-art {
   position: relative;
-  flex: 1 0 auto;
-  aspect-ratio: 10 / 11;
+  flex: none;
+  /* Wide, like the pages in it */
+  aspect-ratio: 4 / 3;
   transition: transform 0.45s var(--ease);
 }
 /* A phone lines up with its name, so it shows at the edge when it's the next card */
@@ -2375,6 +2376,21 @@ textarea.in {
     /* Two squares tall (a column is half the window, less the gutters), or taller to meet the
        cards beside it. */
     min-height: calc(100vw - 1.875rem);
+  }
+  /* The card is tall here: the projects sit in pairs, one above the other, with a dot for each pair */
+  .shelf-track {
+    display: grid;
+    grid-template-rows: repeat(2, auto);
+    grid-auto-columns: 84%;
+    grid-auto-flow: column;
+    align-content: space-evenly;
+  }
+  .shelf .q-dots button:nth-child(even) {
+    display: none;
+  }
+  .shelf .q-dots button[data-pair]::before {
+    width: 1.1rem;
+    background: var(--foreground);
   }
   #contact {
     grid-column: 2;

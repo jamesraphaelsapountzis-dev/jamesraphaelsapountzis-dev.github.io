@@ -36,17 +36,20 @@ export function ExperienceCard() {
         <ol
           id="experience-jobs"
           role="list"
-          className={cn(LAYER, "list-none p-0 pr-14", !open && `${AWAY} translate-y-3`)}
+          className={cn(LAYER, "list-none p-0", !open && `${AWAY} translate-y-3`)}
           inert={!open}
         >
           {experience.jobs.map((job) => (
             <li
               key={`${job.from}-${job.title}-${job.org}`}
-              className="py-2.5 text-[1.3rem] font-medium leading-snug tracking-[-0.02em] first:pt-0 last:pb-0"
+              className="py-1.5 text-[1.1rem] font-medium leading-snug tracking-[-0.015em] first:pt-0 last:pb-0 last:pr-14"
             >
-              {job.title}
-              <div className="text-muted-foreground">
-                {job.org}, {job.from}–{job.to}
+              {job.title}, {job.org}
+              <div className="text-[max(1rem,12px)] text-muted-foreground">
+                <span className="whitespace-nowrap">
+                  {job.from}–{job.to}.
+                </span>{" "}
+                {job.did}
               </div>
             </li>
           ))}
