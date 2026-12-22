@@ -16,10 +16,10 @@ const AWAY = "pointer-events-none opacity-0 blur-[6px]";
  * One big number and what it was spent on, like a highlight card on apple.com. The plus button
  * swaps it for the jobs; they are in the page's HTML either way, so search engines read them.
  */
-export function ExperienceCard({ className }: { className?: string }) {
+export function ExperienceCard() {
   const [open, setOpen] = useState(false);
   return (
-    <TileDiv className={cn("relative", className)} role="region" aria-labelledby="experience-title">
+    <TileDiv id="experience" className="relative" role="region" aria-labelledby="experience-title">
       <div className="head">
         <h2 id="experience-title">Experience</h2>
       </div>

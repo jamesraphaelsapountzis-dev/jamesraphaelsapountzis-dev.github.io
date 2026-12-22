@@ -11,7 +11,7 @@ export function Tile({ className, ...props }: React.ComponentProps<"section">) {
   return <section ref={ref} className={cn("tile", className)} {...props} />;
 }
 
-/** Same surface on a <div>, for tiles nested inside a column. */
+/** Same surface on a <div>, for cards that set their own role. */
 export function TileDiv({ className, ...props }: React.ComponentProps<"div">) {
   const ref = useRef<HTMLDivElement>(null);
   useSquircle(ref, "tile");

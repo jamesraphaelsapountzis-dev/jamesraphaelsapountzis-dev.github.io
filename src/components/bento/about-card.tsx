@@ -4,7 +4,7 @@ import { TileDiv } from "./tile";
 
 export function AboutCard() {
   return (
-    <TileDiv id="about" className="flex-[1_1_0%]" role="region" aria-labelledby="about-title">
+    <TileDiv id="about" role="region" aria-labelledby="about-title">
       <div className="head">
         <h2 id="about-title">About</h2>
       </div>

@@ -17,16 +17,14 @@ export default function Home() {
   return (
     <BentoGrid view="home">
       <JsonLd data={homeData} />
-      {/* Source order is the phone's reading and tab order: who, the work, a way to get in touch,
-          then Experience and About. Wider layouts place the cards by grid position, and in Chrome
-          and Edge `reading-flow` moves focus through them as placed (globals.css). */}
+      {/* Source order is the phone's order, and the tab order, in the order a recruiter checks:
+          who, the experience, the work, the background with the resume, then a way to get in
+          touch. Wider layouts place the cards by grid position (globals.css). */}
       <IntroCard />
+      <ExperienceCard />
       <WorkCard />
+      <AboutCard />
       <ContactCard />
-      <div id="bg" className="row-span-2 flex flex-col gap-2 compact:row-span-1">
-        <ExperienceCard className="flex-[1_1_0%]" />
-        <AboutCard />
-      </div>
     </BentoGrid>
   );
 }
