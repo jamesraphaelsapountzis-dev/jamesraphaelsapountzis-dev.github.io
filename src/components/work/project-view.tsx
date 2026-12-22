@@ -24,7 +24,7 @@ function Point({ lead, children }: { lead: string; children: string }) {
 
 /**
  * One project, as the right-hand side of the split view (the work layout puts its title card
- * beside it), in the order a recruiter reads it: your role with the stack beside the results, then
+ * beside it), in the order a recruiter reads it: your role with the stack beside the result, then
  * the preview, two by two, whose top half shows when the page opens. Under it come the case study,
  * the details, and what the client said with the ways to get in touch. Where the page scrolls
  * instead, the next project comes last; beside the title card, that card has it.
@@ -79,17 +79,15 @@ export function ProjectView({ index }: { index: number }) {
 
       <Tile id="p-results" aria-labelledby={`${p.slug}-results`}>
         <div className="head">
-          <h2 id={`${p.slug}-results`}>Results</h2>
+          <h2 id={`${p.slug}-results`}>Result</h2>
         </div>
-        {/* The label comes first for screen readers, and shows under its figure. */}
-        <dl className="mt-auto grid gap-4 pt-6">
-          {p.results.map(([value, label]) => (
-            <div key={label} className="flex flex-col-reverse gap-1">
-              <dt className={cn(LINE, "text-muted-foreground")}>{label}</dt>
-              <dd className={cn(BIG, "whitespace-nowrap")}>{value}</dd>
-            </div>
-          ))}
-        </dl>
+        {/* One big figure, like the Experience card on home; sized from the card's width (cqi). */}
+        <div className="@container mt-auto pt-6">
+          <p className="whitespace-nowrap text-[27cqi] font-semibold leading-[0.9] tracking-[-0.05em]">
+            {p.result.figure}
+          </p>
+          <p className={cn(LINE, "mt-5 max-w-[20em] text-balance")}>{p.result.line}</p>
+        </div>
       </Tile>
 
       {/* The case study: what was wrong, the decisions and what they cost, what changed. */}

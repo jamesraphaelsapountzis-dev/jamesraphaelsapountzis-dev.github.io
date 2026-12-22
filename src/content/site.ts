@@ -116,8 +116,11 @@ export type Project = {
   };
   /** Where to see the code: a link, or a note such as "Private; I can walk you through it on a call." */
   code?: { href: string; label: string } | { note: string };
-  /** Three [figure, label] pairs, on the Results card. Keep each label to about 22 characters, so it stays on one line under its figure. */
-  results: [[string, string], [string, string], [string, string]];
+  /**
+   * The one result that matters most, on the Result card: a figure of about seven characters, so it
+   * fits the card in large type, and a short sentence that says what it means.
+   */
+  result: { figure: string; line: string };
   /** The live site or store page. The project page shows a View live button when it's set. */
   live?: string;
   /** What the client said. The project page shows it, and the contact page shows the first one. */
@@ -160,11 +163,7 @@ export const work: Project[] = [
       result: "All 40 screens run on one system, 38% less CSS ships, and a new view takes days instead of weeks.",
     },
     code: { note: "Private. I can walk you through it on a call." },
-    results: [
-      ["40", "Screens on one system"],
-      ["−38%", "CSS shipped"],
-      ["0.8s", "To first chart"],
-    ],
+    result: { figure: "38%", line: "Less CSS shipped, with all 40 screens on one design system." },
     live: "https://example.com",
     // TODO: placeholder quote, like the ones below. Replace each with a real one, with the client's
     // permission, or delete it to take it off the contact page.
@@ -201,11 +200,7 @@ export const work: Project[] = [
       result: "The app works fully offline, holds a 4.7 rating from its users, and syncs about 12k notes a week.",
     },
     code: { note: "Private. I can walk you through it on a call." },
-    results: [
-      ["100%", "Usable offline"],
-      ["4.7", "User rating"],
-      ["12k", "Notes synced weekly"],
-    ],
+    result: { figure: "100%", line: "Usable offline, so a failed sync no longer loses notes." },
     live: "https://example.com",
     quote: {
       text: "Every screen got simpler, and our users noticed the week it shipped.",
@@ -240,11 +235,7 @@ export const work: Project[] = [
       result: "The identity and the site launched six weeks after the brief.",
     },
     code: { note: "Private. I can walk you through it on a call." },
-    results: [
-      ["1", "Typeface family"],
-      ["24", "Colour tokens"],
-      ["6 wk", "Brief to launch"],
-    ],
+    result: { figure: "6 weeks", line: "From the first brief to a live launch site." },
     live: "https://example.com",
     quote: {
       text: "Quick to get the brief, and the identity still fits everything we make.",
@@ -278,11 +269,7 @@ export const work: Project[] = [
       ],
       result: "The site launched three weeks after the brief, monthly enquiries doubled, and it scores 98 on Lighthouse.",
     },
-    results: [
-      ["3 wk", "Brief to launch"],
-      ["2×", "Monthly enquiries"],
-      ["98", "Lighthouse score"],
-    ],
+    result: { figure: "2×", line: "The monthly enquiries, since the new site launched." },
     live: "https://example.com",
     quote: {
       text: "The site finally looks like the work we make, and enquiries are easier to handle.",
@@ -317,11 +304,7 @@ export const work: Project[] = [
       ],
       result: "About 3k designers use it, across light and dark modes and four densities.",
     },
-    results: [
-      ["420", "Components"],
-      ["3k", "Designers using it"],
-      ["4", "Densities"],
-    ],
+    result: { figure: "3k", line: "Designers use the library in their own products." },
     live: "https://example.com",
     quote: {
       text: "The cleanest Figma library I have used. Every component has the states I need.",
