@@ -14,7 +14,7 @@ const TAP = [{ duration: 16, intensity: 1 }];
  * that plays the cue follows. Haptics only fire on touch screens.
  */
 const CUES = {
-  turn: { sound: "glint", haptic: TICK }, // the roller lands on a project
+  turn: { sound: "glint", haptic: TICK }, // a project opens in Selected work
   go: { sound: "glide", haptic: TAP }, // a link that changes page
   pick: { sound: "latch", haptic: TICK }, // a tab, day or time, or the Experience card opening
   copy: { sound: "plop", haptic: TAP },
@@ -39,7 +39,7 @@ export function cue(name: Cue, o: { pitch?: number } = {}) {
   const c = CUES[name];
   if (soundOn()) play(c.sound, { pitch: o.pitch });
   // Phones refuse to vibrate before the first tap (Chrome logs an error each time), and a
-  // drag on the roller is not a tap, so wait until the page has had one.
+  // drag is not a tap, so wait until the page has had one.
   const tapped = navigator.userActivation?.hasBeenActive ?? true;
   if (tapped && matchMedia("(pointer: coarse)").matches) {
     haptics ??= new WebHaptics();

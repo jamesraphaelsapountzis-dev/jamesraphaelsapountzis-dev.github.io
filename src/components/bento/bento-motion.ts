@@ -193,11 +193,13 @@ export function enterTiles(scope: HTMLElement, { offScreenOnly = false } = {}): 
         play(t, 80 + i * 70);
       });
     },
-    { threshold: 0.12 },
+    // A strip, not a share of the card: a tall card that only peeks in would stay blank.
+    { rootMargin: "0px 0px -32px" },
   );
   const raf = requestAnimationFrame(() => {
     if (!offScreenOnly) readingOrder(tiles.filter(onScreen)).forEach((t, i) => play(t, 80 + i * 70));
-    tiles.filter((t) => !onScreen(t)).forEach((t) => io.observe(t));
+    // Whatever hasn't played, including a card that a late layout shift has just brought on screen.
+    tiles.filter((t) => holds.has(t)).forEach((t) => io.observe(t));
   });
   return () => {
     cancelAnimationFrame(raf);

@@ -50,9 +50,11 @@ export type Job = {
   did: string;
 };
 
-// The Experience card: `total` as one big number with `focus` under it, then `jobs` behind the plus button.
-export const experience: { total: string; focus: string; jobs: Job[] } = {
+// The Experience card: `total` as one big number running into `field`, then the `jobs`. `focus` says the
+// same in a sentence, for search engines (structured-data.ts).
+export const experience: { total: string; field: string; focus: string; jobs: Job[] } = {
   total: "6 years",
+  field: "in fintech and SaaS",
   focus: "Building landing pages and dashboards in fintech and SaaS.",
   jobs: [
     { from: "2024", to: "Now", title: "Front-end Developer", org: "Freelance", did: "I build dashboards and web apps, and automate work with Python, Zapier and Make." },
@@ -61,18 +63,18 @@ export const experience: { total: string; focus: string; jobs: Job[] } = {
   ],
 };
 
-// The About card: `statement` in large type, then `fact` in grey. Keep both to what the other cards don't say.
+// The About card: `statement` in black running into `fact` in grey. Keep both to what the other cards don't say.
 export const about = {
-  statement: "I speak finance.",
-  fact: "I have a BSc in Accounting & Information Systems.",
-  // The grey spec line under the text. Keep it to about five, the tools you'd want to be hired for.
-  stack: ["React", "Next.js", "Astro", "Python", "Figma"],
+  statement: "I can read a balance sheet.",
+  fact: "My degree is in Accounting & Information Systems, so I understand the numbers behind the dashboards I build.",
+  // The line at the foot of the card. Keep it to about eight, the tools you'd want to be hired for.
+  stack: ["React", "Next.js", "TypeScript", "Astro", "Python", "Zapier", "Make", "Figma"],
   // TODO: add your resume as public/resume.pdf. The link downloads it under `resumeName`.
   resume: "/resume.pdf",
   resumeName: "Dimitris Sapountzis Resume.pdf",
 };
 
-// Text links under the About text; they open in a new tab.
+// Text links on the home contact card; they open in a new tab.
 // TODO: point these at your own profiles.
 export const elsewhere = [
   { label: "GitHub", href: "https://github.com" },

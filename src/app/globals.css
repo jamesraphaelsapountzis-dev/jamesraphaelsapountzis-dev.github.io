@@ -119,10 +119,15 @@
     box-sizing: border-box;
     min-width: 0;
   }
-  /* Fluid type: the whole one-screen layout scales from the root size. The floor follows the
-     browser's own text size (13px at the usual 16px), so a larger setting still makes text larger. */
+  /* One box is 30rem wide on every screen: the root size comes from the box, so its text, spacing
+     and buttons all scale with it. Here for the one-screen bento, three columns by two rows, from
+     whichever side of the window is the tighter; the compact rules below have theirs. The home
+     page's cards have their own floors for small text, so its root can go lower. */
   html {
-    font-size: clamp(0.8125rem, min(1.95vh, 1.2vw), 1.375rem);
+    font-size: max(0.8125rem, min(100vw / 92.5, 100dvh / 54.875));
+  }
+  html:has(main.home) {
+    font-size: max(0.5rem, min(100vw / 92.5, 100dvh / 54.875));
   }
   body {
     margin: 0;
@@ -225,16 +230,16 @@ html.intro .tile {
     intro-bubble var(--pop-t) var(--pop) var(--d) backwards,
     intro-show 180ms cubic-bezier(0.23, 1, 0.32, 1) var(--d) backwards;
 }
-html.intro :is(#experience, #p-role, #contact-form, #lost-work) {
+html.intro :is(#work, #p-role, #contact-form, #lost-work) {
   --d: 150ms;
 }
-html.intro :is(#contact, #p-results) {
+html.intro :is(#about, #p-results) {
   --d: 220ms;
 }
-html.intro :is(#wt, #p-preview) {
+html.intro :is(#experience, #p-preview) {
   --d: 290ms;
 }
-html.intro :is(#about, #p-story, #p-details, #p-quote) {
+html.intro :is(#quotes, #contact, #p-story, #p-details, #p-quote) {
   --d: 360ms;
 }
 html.intro #p-next {
@@ -270,21 +275,15 @@ html.intro .tile h1 > :nth-child(n + 5) {
 /* compact */
 @media (max-width: 900px), (orientation: portrait), (max-width: 1200px) and (max-height: 500px), (max-height: 33em) {
   /* Stacked layouts read top to bottom. */
-  html.intro :is(#experience, #p-preview) {
+  html.intro :is(#about, #p-preview) {
     --d: 150ms;
   }
-  html.intro :is(#wt, #p-role) {
+  html.intro :is(#work, #p-role) {
     --d: 220ms;
-  }
-  html.intro #about {
-    --d: 290ms;
-  }
-  html.intro #contact {
-    --d: 360ms;
   }
 }
 
-/* The stack, as one grey spec line under the About text */
+/* A project's stack, as one grey spec line on its My role card */
 .spec {
   display: flex;
   flex-wrap: wrap;
@@ -305,15 +304,7 @@ html.intro .tile h1 > :nth-child(n + 5) {
   margin: 0 0.4em;
 }
 
-/* Plain text links under the About text, like Apple's "Learn more"; a project page has one for the
-   resume (.quiet-link) */
-.elsewhere {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1.5rem;
-  margin: 0.6rem 0 0;
-}
-.elsewhere a,
+/* A plain text link, like Apple's "Learn more": the resume on a project page */
 .quiet-link {
   display: inline-flex;
   align-items: center;
@@ -329,11 +320,9 @@ html.intro .tile h1 > :nth-child(n + 5) {
   text-underline-offset: 0.22em;
   transition: text-decoration-color 0.2s ease;
 }
-.elsewhere a:hover,
 .quiet-link:hover {
   text-decoration-color: color-mix(in oklab, var(--foreground) 45%, transparent);
 }
-.elsewhere svg,
 .quiet-link svg {
   width: 1em;
   height: 1em;
@@ -342,24 +331,20 @@ html.intro .tile h1 > :nth-child(n + 5) {
     transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
     color 0.2s ease;
 }
-.elsewhere a:hover svg,
 .quiet-link:hover svg {
   color: var(--foreground);
   transform: translate(0.1em, -0.1em);
 }
-.elsewhere a.dl:hover svg,
 .quiet-link.dl:hover svg {
   transform: translateY(0.12em);
 }
-.elsewhere a:focus-visible,
 .quiet-link:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
   border-radius: 0.25rem;
 }
 @media (pointer: coarse) {
-  .elsewhere a,
-  .quiet-link {
+    .quiet-link {
     min-height: 44px;
   }
 }
@@ -425,10 +410,10 @@ html.intro .tile h1 > :nth-child(n + 5) {
    project page's big preview and Next project card), the window is just the page, like a screenshot
    in the big preview (.screen): no browser bar or frame, only its rounded corners, a hairline edge and
    a soft shadow. */
-:is(#wt, #lost-work, #p-preview, #p-next) .bar {
+:is(#work, #lost-work, #p-preview, #p-next) .bar {
   display: none;
 }
-:is(#wt, #lost-work, #p-preview, #p-next) .win {
+:is(#work, #lost-work, #p-preview, #p-next) .win {
   --edge: rgb(0 0 0 / 0.1);
   border: 0;
   box-shadow:
@@ -437,11 +422,11 @@ html.intro .tile h1 > :nth-child(n + 5) {
     0 1rem 1.75rem -0.75rem rgb(0 0 0 / 0.3);
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) :is(#wt, #lost-work, #p-preview, #p-next) .win {
+  :root:not([data-theme="light"]) :is(#work, #lost-work, #p-preview, #p-next) .win {
     --edge: rgb(255 255 255 / 0.12);
   }
 }
-:root[data-theme="dark"] :is(#wt, #lost-work, #p-preview, #p-next) .win {
+:root[data-theme="dark"] :is(#work, #lost-work, #p-preview, #p-next) .win {
   --edge: rgb(255 255 255 / 0.12);
 }
 .ln {
@@ -509,64 +494,25 @@ html.intro .tile h1 > :nth-child(n + 5) {
   --glow-pale: 60%;
   --glow-l: 0.5;
 }
-/* Selected work: the current project's colour fills the bottom of the card, behind the preview,
-   and fades out into the card just above it. A heavily blurred shape that runs past the card's
-   sides and bottom stays full to those edges, and its blurred top edge gives the smooth fade
-   (a plain gradient would show where it starts). It breathes slowly, the fade rising and
-   settling, and --glow is registered so it can fade from one project to the next. */
+/* --glow is registered so the light can fade from one project's colour to the next. */
 @property --glow {
   syntax: "<color>";
   inherits: true;
   initial-value: transparent;
 }
-#wt {
-  position: relative;
-  isolation: isolate;
-  /* Above the other cards while it slides between home and the split view */
-  z-index: 1;
-}
-.wt-glow,
 .art-glow {
   --glow-c: var(--glow);
-}
-.wt-glow {
-  /* Where the light starts: just above the preview, whose top (--wk-t) is measured in
-     work-card.tsx; the fallback roughly matches it until then. */
-  --gt: calc(var(--wk-t, 55%) - 1.5rem);
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  pointer-events: none;
-  transition: --glow 0.9s var(--ease);
 }
 /* In dark mode a very dark project colour would only darken the card, so lift its lightness
    (--glow-l is 0 in light mode, which leaves the colour as it is). */
 @supports (color: oklch(from red max(l, 0.5) c h)) {
-  .wt-glow,
   .art-glow {
     --glow-c: oklch(from var(--glow) max(l, var(--glow-l)) c h);
   }
 }
-/* The light */
-.wt-glow::before {
-  content: "";
-  position: absolute;
-  top: var(--gt);
-  left: -5rem;
-  right: -5rem;
-  bottom: -5rem;
-  border-radius: 4rem;
-  background: color-mix(in oklab, var(--glow-c) var(--glow-k), transparent);
-  filter: blur(2.5rem);
-  transform-origin: 50% 100%;
-  will-change: transform, opacity;
-  animation: wt-breathe 8s ease-in-out infinite alternate;
-}
 /* A still grain over the glows, too faint to see. A screen has only 256 shades of each colour, and a
    soft fade crosses few of them, so it breaks into flat stripes; the grain mixes neighbouring shades
-   so the fade reads as smooth. On home it covers only the light, so the plain card stays clean. */
-.wt-glow::after,
+   so the fade reads as smooth. */
 .art-glow::after {
   content: "";
   position: absolute;
@@ -577,24 +523,6 @@ html.intro .tile h1 > :nth-child(n + 5) {
   mask: var(--grain) 0 0 / 128px 128px;
   pointer-events: none;
 }
-.wt-glow::after {
-  /* Starts well above the light, so the first shade of colour comes in gradually too */
-  --grain-from: linear-gradient(transparent calc(var(--gt) - 11rem), #000 var(--gt));
-  -webkit-mask: var(--grain) 0 0 / 128px 128px, var(--grain-from);
-  -webkit-mask-composite: source-in;
-  mask: var(--grain) 0 0 / 128px 128px, var(--grain-from);
-  mask-composite: intersect;
-}
-@keyframes wt-breathe {
-  from {
-    opacity: 0.7;
-    transform: scale(0.97);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1.04);
-  }
-}
 .stage {
   background:
     radial-gradient(75% 65% at 14% 8%, color-mix(in oklab, var(--c) calc(12% * var(--stage-k)), var(--mix)) 0%, transparent 70%),
@@ -602,9 +530,8 @@ html.intro .tile h1 > :nth-child(n + 5) {
     radial-gradient(60% 55% at 72% 28%, color-mix(in oklab, var(--c) calc(46% * var(--stage-k)), var(--mix)) 0%, transparent 70%),
     color-mix(in oklab, var(--c) calc(32% * var(--stage-k)), var(--mix));
 }
-/* The big preview on a project page: the light of the Selected work card, over the whole card. The
-   project's colour fills it, as it does behind the preview on home, and a pale light, like the plain
-   card that colour fades into there, travels around it. A deeper one goes the other way at its own
+/* The light behind Selected work on home and the big preview on a project page. The project's colour
+   fills it, and a pale light, like the plain card, travels around it. A deeper one goes the other way at its own
    pace, so the pattern keeps changing. They keep to the edges, because the project's window covers
    the middle. Each is blurred once and then only rotates. */
 .art-glow {
@@ -702,255 +629,25 @@ html.intro .tile h1 > :nth-child(n + 5) {
   transition: transform 0.45s var(--ease);
 }
 
-/* ─── Work card: 3D roller ───────────────────────────────────────────────── */
-.drum {
-  position: relative;
-  flex: 1 1 50%;
-  /* Wider than the names, which line up with the card's text, so the focus ring has room around them */
-  margin-inline: -0.75rem;
-  perspective: 1200px;
-  cursor: grab;
-  /* The wheel only shows where the page doesn't scroll, so a touch drag is all its own. */
-  touch-action: pinch-zoom;
-  outline: none;
-  user-select: none;
-  -webkit-mask-image: linear-gradient(transparent, #000 24%, #000 76%, transparent);
-  mask-image: linear-gradient(transparent, #000 24%, #000 76%, transparent);
-}
-.drum:active {
-  cursor: grabbing;
-}
-/* The place of the centred name, only seen as the keyboard's focus ring */
-.band {
-  position: absolute;
-  left: 2px;
-  right: 2px;
-  top: 50%;
-  height: var(--rh, 4rem);
-  transform: translateY(-50%);
-  border-radius: 1.1rem;
-}
-.drum:focus-visible .band {
-  box-shadow: 0 0 0 2px var(--ring);
-}
-.cyl {
-  position: absolute;
-  inset: 0;
-  transform-style: preserve-3d;
-}
-.face {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  height: var(--rh, 4rem);
-  margin-top: calc(var(--rh, 4rem) / -2);
-  display: flex;
-  align-items: center;
-  padding-inline: 0.75rem;
-  backface-visibility: hidden;
-  cursor: pointer;
-  color: var(--muted-foreground);
-  text-decoration: none;
-  transition: color 0.25s;
-  /* Each title is a link; a drag must turn the wheel, not pick the link up. */
-  -webkit-user-drag: none;
-  -webkit-touch-callout: none;
-}
-.face.on {
-  color: var(--foreground);
-}
-/* As big as the headline on the About card */
-.face .t {
-  font-size: 2.9rem;
-  font-weight: 600;
-  letter-spacing: -0.045em;
-  line-height: 1.15;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-/* Reaches past the window on every side, so its shadow isn't cut off. The windows fade at the top
-   and bottom as they roll. */
-.reel {
-  --reel-fade: linear-gradient(transparent, #000 0.75rem, #000 calc(100% - 1.75rem), transparent 100%);
-  position: relative;
-  flex: 1 1 0%;
-  min-height: 0;
-  margin: -0.75rem -1.75rem -1.75rem;
-  overflow: hidden;
-  perspective: 1000px;
-  -webkit-mask-image: var(--reel-fade);
-  mask-image: var(--reel-fade);
-  touch-action: pinch-zoom;
-  -webkit-user-select: none;
-  user-select: none;
-  cursor: pointer;
-}
-.reel:active {
-  cursor: grabbing;
-}
-.rface {
-  position: absolute;
-  /* The reel's margins, so the window lines up with the card's text */
-  inset: 0.75rem 1.75rem 1.75rem;
-  backface-visibility: hidden;
-}
-.rface .mk,
 .stage .mk {
   transition: transform 0.7s var(--ease);
-}
-.stage .mk {
   padding: 9% 11% 0;
   transform-origin: 50% 100%;
 }
-/* On home the glow is the backdrop: each window sits straight on it, whole, with a soft shadow */
-:is(.rface, .shelf-art) .mk {
-  padding: 0;
-}
-:is(.rface, .shelf-art) :is(.win, .phone) {
-  border: 1px solid rgb(0 0 0 / 0.06);
-  border-radius: 0.75rem;
-  box-shadow:
-    0 1px 2px rgb(0 0 0 / 0.05),
-    0 1rem 1.75rem -0.75rem rgb(0 0 0 / 0.28);
-}
-:is(.rface, .shelf-art) .phone {
-  border-radius: 1.5rem;
-  overflow: hidden;
-}
-/* The preview with a short description under it */
-.wk {
-  position: relative;
-  display: flex;
-  flex: 1 1 44%;
-  flex-direction: column;
-  min-height: 0;
-  margin-top: 0.75rem;
-}
-.wk .cap {
-  position: relative;
-  z-index: 1;
-  margin-top: 1.1rem;
-}
-/* Always two lines tall, so the preview keeps its size as the wheel turns */
-.cap-d {
-  display: grid;
-  align-items: center;
-  min-height: 2lh;
-  font-size: max(1rem, 13px);
-  font-weight: 500;
-  line-height: 1.4;
-  text-wrap: pretty;
-}
-:is(.wk, .nx):hover :is(.rface, .stage) .mk {
+.nx:hover .stage .mk {
   transform: scale(1.035);
 }
 /* The arrow buttons answer like the pills: a lighter fill and a nudged arrow on hover, a press on click. */
-:is(.wk, .nx, .pt-next):hover .cap-go {
+:is(.nx, .pt-next):hover .cap-go {
   opacity: 0.88;
 }
-:is(.wk, .nx, .pt-next):hover .cap-go svg {
+:is(.nx, .pt-next):hover .cap-go svg {
   transform: translateX(0.15rem);
 }
-:is(.wk .cap, .nx, .pt-next):active .cap-go {
+:is(.nx, .pt-next):active .cap-go {
   transform: scale(0.97);
   transition-duration: 0.1s;
 }
-.cap:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 4px;
-}
-
-/* ─── Work card: shelf ───────────────────────────────────────────────────── */
-/* Where the home page scrolls, the projects are a row of cards instead of the roller, with the
-   next one showing at the edge (work-shelf.tsx). The compact rules below switch between them. */
-.shelf {
-  display: none;
-  flex: 1 1 auto;
-  flex-direction: column;
-  min-height: 0;
-  margin-top: 1.1rem;
-}
-/* Runs to the card's edges (its side padding on compact layouts is 1.5rem), so the next project
-   is cut off by the card itself. */
-.shelf-track {
-  display: flex;
-  flex: 1 1 auto;
-  gap: 0.75rem;
-  min-height: 0;
-  margin: 0 -1.5rem;
-  padding: 0 1.5rem;
-  scroll-padding-inline: 1.5rem;
-  list-style: none;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-}
-.shelf-track::-webkit-scrollbar {
-  display: none;
-}
-.shelf-track > li {
-  display: flex;
-  flex: 0 0 84%;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
-}
-.shelf-track a {
-  display: flex;
-  flex: 1 1 0%;
-  flex-direction: column;
-  min-width: 0;
-  color: var(--foreground);
-  text-decoration: none;
-  border-radius: 0.75rem;
-  -webkit-tap-highlight-color: transparent;
-}
-.shelf-track a:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: -2px;
-}
-.shelf-art {
-  position: relative;
-  flex: none;
-  /* Wide, like the pages in it */
-  aspect-ratio: 4 / 3;
-  transition: transform 0.45s var(--ease);
-}
-/* A phone lines up with its name, so it shows at the edge when it's the next card */
-.shelf-art .mk {
-  justify-items: start;
-}
-.shelf-track a:active .shelf-art {
-  transform: scale(0.98);
-}
-.shelf-track b {
-  margin-top: 1rem;
-  font-size: 1.5rem;
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1.15;
-}
-/* Sits on the glow, so it's darker than other grey text. */
-.shelf-track a > span {
-  min-height: 2lh;
-  margin-top: 0.3rem;
-  font-size: max(1rem, 13px);
-  font-weight: 500;
-  line-height: 1.4;
-  text-wrap: pretty;
-  color: color-mix(in oklab, var(--foreground) 86%, transparent);
-}
-.shelf .q-dots {
-  flex: none;
-  justify-content: center;
-  margin: 0.6rem 0 -0.75rem;
-}
-.shelf .q-dots button:not([aria-current="true"])::before {
-  background: color-mix(in oklab, var(--foreground) 50%, transparent);
-}
-
 /* ─── Project page (/work/[slug]) ────────────────────────────────────────── */
 /* Pill: the one filled button for each page's main action */
 .pill {
@@ -1131,6 +828,536 @@ html.intro .tile h1 > :nth-child(n + 5) {
   height: 1rem;
 }
 
+/* ─── Home cards ─────────────────────────────────────────────────────────── */
+/* Set the way Apple sets a card: one message each, black running into grey in the same sentence, no
+   rules inside the cards, and five text sizes, each with its own tracking (tighter as it grows).
+   The px floors keep the small text readable where a card is small. */
+.home {
+  --big: 3.5rem;
+  --title: 2.1rem;
+  --lead: 1.6rem;
+  --body: max(1.2rem, 13.5px);
+  --small: max(1rem, 12px);
+}
+.home .tile {
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.85rem;
+}
+.h-big {
+  font-size: var(--big);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+}
+.h-title {
+  font-size: var(--title);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+/* A statement: the point in black, the rest of it in grey, in one run of text */
+.h-lead {
+  font-size: var(--lead);
+  font-weight: 600;
+  line-height: 1.22;
+  letter-spacing: -0.028em;
+  color: var(--muted-foreground);
+}
+.h-lead > * {
+  display: inline;
+  font: inherit;
+  letter-spacing: inherit;
+}
+.h-lead :is(h2, h3) {
+  color: var(--foreground);
+}
+.h-body {
+  font-size: var(--body);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.016em;
+  text-wrap: pretty;
+}
+.h-small {
+  font-size: var(--small);
+  line-height: 1.35;
+  letter-spacing: -0.008em;
+  color: var(--muted-foreground);
+}
+.h-small b {
+  font-weight: 600;
+  color: var(--foreground);
+}
+/* Apple's second action: words and a chevron, beside the filled button */
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1rem;
+  min-height: 2.25rem;
+  border-radius: 0.35rem;
+  font-size: var(--body);
+  font-weight: 500;
+  letter-spacing: -0.016em;
+  color: var(--foreground);
+  text-decoration: none;
+}
+.more svg {
+  width: 1.1em;
+  height: 1.1em;
+  transition: transform 0.25s var(--ease);
+}
+.more:hover svg {
+  transform: translateX(0.15rem);
+}
+.more:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+.home .pill,
+.actions .more {
+  font-size: max(1.05rem, 14px);
+}
+.pill.dl:hover svg {
+  transform: translateY(0.12rem);
+}
+@media (pointer: fine) {
+  .home .pill {
+    height: max(2.75rem, 34px);
+  }
+}
+@media (pointer: coarse) {
+  .more {
+    min-height: 44px;
+  }
+}
+
+/* You */
+.home #intro {
+  gap: 0.75rem;
+}
+.pitch {
+  container-type: inline-size;
+}
+.pitch h1 {
+  /* two lines in every layout */
+  font-size: min(var(--big), 14.6cqi);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+.pitch > p {
+  margin-top: 0.85rem;
+  font-size: var(--body);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.016em;
+  text-wrap: balance;
+}
+.pitch > p span {
+  display: block;
+  color: var(--muted-foreground);
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 1.35rem;
+  margin-top: 1.25rem;
+}
+
+/* Selected work: the open project's light fills the card and fades out toward the names */
+#work {
+  position: relative;
+  isolation: isolate;
+  transition: --glow 0.9s var(--ease);
+}
+.work-light {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  container-type: size;
+}
+/* The plain card, fading out over the light. (A mask on the moving light would be redrawn every
+   frame.) On phones the preview comes first, so the light is behind it, at the top. */
+.work-light::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(var(--background) 4%, transparent 26%, transparent 34%, var(--background) 62%);
+}
+.work-in {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-height: 0;
+}
+.work-list {
+  order: 1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.work-list h3 {
+  font: inherit;
+}
+.work-list h3 button {
+  width: 100%;
+  padding: 0.38rem 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--lead);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.028em;
+  text-align: left;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  transition: color 0.25s;
+}
+.work-list .on h3 button {
+  color: var(--foreground);
+  cursor: default;
+}
+@media (hover: hover) {
+  .work-list h3 button:hover {
+    color: var(--foreground);
+  }
+}
+.work-list h3 button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 0.35rem;
+}
+.work-open {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.45s var(--ease),
+    opacity 0.2s;
+}
+.work-list .on .work-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows 0.45s var(--ease),
+    opacity 0.35s 0.1s;
+}
+.work-open > div {
+  min-height: 0;
+  overflow: hidden;
+}
+.work-open p {
+  color: var(--muted-foreground);
+}
+.work-open .pill {
+  margin: 0.9rem 0 0.8rem;
+  padding-inline: 1.35rem;
+}
+/* The focus ring goes inside: the list item clips what it opens */
+.work-open .pill:focus-visible {
+  outline-offset: -4px;
+  outline-color: var(--background);
+}
+.work-show {
+  display: grid;
+  flex: 1;
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+}
+.work-panel {
+  position: relative;
+  grid-area: 1 / 1;
+  min-height: 0;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(0.75rem) scale(0.985);
+  transition:
+    opacity 0.3s ease-out,
+    transform 0.5s var(--ease),
+    visibility 0s 0.3s;
+}
+.work-panel.on {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+/* The page fills its side of the card, whole, straight on the light */
+.work-panel .mk {
+  padding: 0;
+  color: inherit;
+  text-decoration: none;
+}
+.work-panel .win {
+  border-radius: 1.1rem;
+}
+/* The preview is tall, so more of the page shows */
+.work-panel .mk-more {
+  display: flex;
+}
+.work-panel .phone {
+  border-bottom: 1px solid var(--border);
+  border-radius: 1.5rem;
+  overflow: hidden;
+}
+
+/* Experience */
+.stat {
+  color: var(--muted-foreground);
+}
+.stat span {
+  display: block;
+  margin: -0.08em 0 0.06em -0.05em;
+  font-size: 2.75em;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  color: var(--foreground);
+}
+.jobs {
+  display: grid;
+  gap: 1.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.jobs .h-small {
+  margin-bottom: 0.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Quotes */
+#quotes {
+  position: relative;
+}
+.quotes {
+  display: grid;
+  flex: 1;
+}
+.quotes figure {
+  display: flex;
+  grid-area: 1 / 1;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.4rem;
+  margin: 0;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 0.25s var(--ease),
+    visibility 0s 0.25s;
+}
+.quotes figure.on {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.35s var(--ease) 0.12s;
+}
+.quotes blockquote {
+  margin: 0;
+  /* the opening mark hangs in the margin */
+  text-indent: -0.42em;
+  font-size: var(--title);
+  font-weight: 600;
+  line-height: 1.14;
+  letter-spacing: -0.035em;
+  text-wrap: pretty;
+}
+.quotes figcaption {
+  display: grid;
+  /* clear of the dots */
+  padding-right: 5.5rem;
+}
+.dots {
+  position: absolute;
+  right: 1.2rem;
+  bottom: 1.35rem;
+  display: flex;
+}
+.dots button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+@media (pointer: coarse) {
+  .dots button {
+    height: 44px;
+    margin-block: -4px;
+  }
+}
+.dots button::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--foreground);
+  opacity: 0.22;
+  transition: opacity 0.2s;
+}
+.dots button:hover::before {
+  opacity: 0.5;
+}
+.dots button[aria-pressed="true"]::before {
+  opacity: 1;
+}
+.dots button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+
+/* Contact */
+.reach {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.mail {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.mail a {
+  font-size: var(--body);
+  font-weight: 500;
+  letter-spacing: -0.016em;
+  color: var(--foreground);
+  text-decoration: none;
+  text-underline-offset: 0.22em;
+}
+.mail a:hover {
+  text-decoration: underline;
+}
+.mail button {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+.mail button:hover {
+  background: var(--muted);
+  color: var(--foreground);
+}
+.mail button svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+.mail :is(a, button):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 0.35rem;
+}
+@media (pointer: coarse) {
+  .mail :is(a, button) {
+    min-width: 44px;
+    min-height: 44px;
+    align-content: center;
+  }
+}
+/* The way to /contact: a silver edge turning round a dark button, dark in both themes */
+.orb {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 5.25rem;
+  height: 5.25rem;
+  border-radius: 50%;
+  isolation: isolate;
+  background: #171717;
+  color: #fafafa;
+  transition: transform 0.35s var(--ease);
+}
+.orb svg {
+  width: 1.9rem;
+  height: 1.9rem;
+  transition: transform 0.35s var(--ease);
+}
+.orb:hover {
+  transform: scale(1.05);
+}
+.orb:hover svg {
+  transform: translate(0.12rem, -0.12rem);
+}
+.orb:active {
+  transform: scale(0.96);
+}
+.orb:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+/* The silver sheet turns under the dark face. Only its transform moves, so it isn't redrawn. */
+.orb::before,
+.orb::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 50%;
+}
+.orb::before {
+  background: conic-gradient(#3a3a3a, #fafafa 18%, #7a7a7a 34%, #2a2a2a 52%, #e4e4e4 70%, #5a5a5a 86%, #3a3a3a);
+  animation: orb-turn 9s linear infinite;
+}
+.orb::after {
+  inset: 0.2rem;
+  background: #171717;
+}
+@keyframes orb-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* The cards that scroll beside the first two on wide screens; elsewhere, plain cards of the page */
+.home-cards {
+  display: contents;
+}
+/* Two columns and up: the list on the left, the preview on the right */
+@media (min-width: 700px) and (max-width: 900px), (min-width: 700px) and (orientation: portrait), (min-width: 700px) and (max-width: 1200px) and (max-height: 500px), (min-width: 700px) and (max-height: 33em), (orientation: landscape) and (min-width: 1201px) and (min-height: 33.01em), (orientation: landscape) and (min-width: 901px) and (min-height: 501px) and (min-height: 33.01em) {
+  .work-light::after {
+    background: linear-gradient(to right, var(--background) 12%, color-mix(in oklab, var(--background) 65%, transparent) 34%, transparent 62%);
+  }
+  .work-in {
+    display: grid;
+    grid-template-columns: minmax(0, 16.5rem) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 2rem;
+  }
+  .work-list {
+    align-self: end;
+  }
+  /* The tallest an open item gets, so the list keeps its height and its foot */
+  .work-list .on .work-open > div {
+    min-height: 9.6rem;
+  }
+  .work-show {
+    grid-area: 1 / 2 / span 2;
+  }
+  /* Drawn a little larger, to suit the bigger preview */
+  .work-panel .win {
+    zoom: 1.3;
+  }
+}
+/* Phones: names as tall as a fingertip */
+@media (max-width: 699px) {
+  .work-list h3 button {
+    min-height: 44px;
+  }
+}
+
 /* ─── Split view (/work/[slug]) ──────────────────────────────────────────── */
 /* The project column, beside the title card. On phones it is simply the page. */
 .pdoc {
@@ -1140,30 +1367,60 @@ html.intro .tile h1 > :nth-child(n + 5) {
 }
 /* wide: not compact */
 @media (orientation: landscape) and (min-width: 1201px) and (min-height: 33.01em), (orientation: landscape) and (min-width: 901px) and (min-height: 501px) and (min-height: 33.01em) {
-  /* On ultrawide screens, or a window across two screens, the bento keeps its shape: at most
-     2.2 times as wide as it is tall, centred on the page colour. 16:9 and 16:10 screens are
-     below that, so they fill the window as before. */
+  /* Every bento is three columns by two rows. A box takes the room there is for it, but keeps its
+     shape: between square and 5:4. What's left of a wide or a tall window goes around the grid. */
   main[data-bento] {
-    max-width: calc(100dvh * 2.2);
-    margin-inline: auto;
+    --gap: calc(var(--spacing) * 2.5);
+    --free: calc((100dvh - var(--gap) * 3) / 2);
+    --col: min((100vw - var(--gap) * 4) / 3, var(--free) * 1.25);
+    --row: min(var(--free), var(--col));
+    /* What is left above and below in a tall window */
+    --edge: calc((100dvh - var(--row) * 2 - var(--gap)) / 2);
+    grid-template-columns: repeat(3, var(--col));
+    grid-template-rows: repeat(2, var(--row));
+    place-content: center;
+    padding-block: 0;
   }
-  /* Home: the cards are in a recruiter's order in the source (see page.tsx), so they are placed
-     here: intro over contact on the left, Experience over About in the middle, the work on the
-     right. */
+  :is(#contact-intro, #contact-form, #lost-intro, #lost-work) {
+    grid-row: 1 / -1;
+  }
+  /* Home: you and About stay on the left; the rest scrolls beside them. */
   #intro {
     grid-area: 1 / 1;
   }
-  #contact {
+  #about {
     grid-area: 2 / 1;
   }
+  .home-cards {
+    /* Holds the hidden labels inside it, or they'd stretch the page */
+    position: relative;
+    display: grid;
+    grid-area: 1 / 2 / span 2 / span 2;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    /* The work is two rows less a strip, which lets the next cards show there is more */
+    grid-template-rows: calc(var(--row) * 2 + var(--gap) - 4.55rem);
+    grid-auto-rows: var(--row);
+    gap: var(--gap);
+    align-content: start;
+  }
+  #work {
+    grid-column: span 2;
+  }
   #experience {
-    grid-area: 1 / 2;
+    grid-row: span 2;
   }
-  #about {
-    grid-area: 2 / 2;
+  /* The column beside the cards that stay, on home and on a project page. It scrolls to the window's
+     top and bottom edges, not to a line inside the page. */
+  .home-cards,
+  .pdoc {
+    margin-block: calc(var(--edge) * -1);
+    padding-block: var(--edge);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
   }
-  main > #wt {
-    grid-area: 1 / 3 / span 2;
+  :is(.home-cards, .pdoc)::-webkit-scrollbar {
+    display: none;
   }
   #p-title {
     grid-column: 1;
@@ -1174,26 +1431,15 @@ html.intro .tile h1 > :nth-child(n + 5) {
     grid-column: 2 / -1;
     grid-row: 1 / -1;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    /* A row of the home grid: the window less the page padding and one gap, halved. */
-    --home-row: calc((100dvh - var(--spacing) * 7.5) / 2);
     /* Rows fit their cards. The column is taller than the window, so the grid has no free space
        to grow rows into: a minimum on the row would hold every card at it, cutting text off. */
     grid-auto-rows: max-content;
     align-content: start;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: none;
-    /* Scroll to the window's top and bottom edges, not to a line inside the page padding */
-    margin-block: calc(var(--spacing) * -2.5);
-    padding-block: calc(var(--spacing) * 2.5);
-  }
-  .pdoc::-webkit-scrollbar {
-    display: none;
   }
   /* Cards come in the home page's sizes: one cell, two cells tall, or two by two. Each is at least
      that size, so every two rows fill the window; a card whose content needs more room grows. */
   :where(.pdoc) > .tile {
-    min-height: var(--home-row);
+    min-height: var(--row);
   }
   /* Your role beside the results, the preview under them, then the case study beside the details
      and quote */
@@ -1205,7 +1451,7 @@ html.intro .tile h1 > :nth-child(n + 5) {
   }
   #p-preview {
     grid-area: 2 / 1 / span 2 / span 2;
-    min-height: calc(var(--home-row) * 2 + var(--spacing) * 2.5);
+    min-height: calc(var(--row) * 2 + var(--gap));
   }
   #p-story {
     grid-area: 4 / 1 / span 2;
@@ -1220,10 +1466,8 @@ html.intro .tile h1 > :nth-child(n + 5) {
   #p-next {
     display: none;
   }
-  /* Text cards on the one-screen home scroll inside themselves rather than cut text off, if a
-     large text setting makes them overflow. */
-  #intro,
-  :is(#experience, #about) {
+  /* The two that stay scroll inside themselves rather than cut text off, if they ever overflow. */
+  :is(#intro, #about) {
     overflow-y: auto;
     scrollbar-width: none;
   }
@@ -1236,110 +1480,9 @@ html.intro .tile h1 > :nth-child(n + 5) {
   }
 }
 
-/* ─── Contact card ───────────────────────────────────────────────────────── */
-/* ─── Contact (home card + /contact page) ────────────────────────────────── */
+/* ─── Sound button + /contact page ───────────────────────────────────────── */
 :root {
   --ease: cubic-bezier(0.23, 1, 0.32, 1);
-}
-/* The big bubble button on the home card */
-.cta {
-  position: relative;
-  height: min(13rem, 100%);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  /* Dark in both themes, under the shader's glowing ring (cta-shader.tsx). */
-  background: #171717;
-  color: hsl(0 0% 98%);
-  text-decoration: none;
-  box-shadow:
-    0 0 0 0.6rem var(--background),
-    0 0 0 calc(0.6rem + 1px) var(--border);
-  transition: transform 0.45s var(--ease);
-  transition: transform 0.6s linear(0, 0.29 7%, 0.84 20%, 1.07 33%, 1.1 40%, 1.04 52%, 0.99 66%, 1);
-}
-/* The Paper shader fills the circle under the label; the plain fill shows until it starts. */
-@keyframes cta-fx-in {
-  from {
-    opacity: 0;
-  }
-}
-.cta-fx {
-  animation: cta-fx-in 0.6s ease-out;
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  overflow: hidden;
-  pointer-events: none;
-}
-/* The words show at rest. On hover or keyboard focus they fade out and a large
-   arrow slides up into their place. Touch screens keep the words.
-   .cta-mag carries the arrow toward the mouse (use-magnetic.ts sets its `translate`). */
-.cta-label,
-.cta-mag {
-  grid-area: 1 / 1;
-  position: relative;
-}
-.cta-mag {
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-}
-.cta-label {
-  font-size: 1.6rem;
-  font-weight: 500;
-  letter-spacing: -0.03em;
-  transition:
-    opacity 0.18s ease-out,
-    transform 0.3s var(--ease),
-    filter 0.18s ease-out;
-}
-.cta-arrow {
-  width: 3rem;
-  height: 3rem;
-  opacity: 0;
-  transform: translate(-0.6rem, 0.6rem) scale(0.7);
-  filter: blur(4px);
-  transition:
-    opacity 0.18s ease-out,
-    transform 0.3s var(--ease),
-    filter 0.18s ease-out;
-}
-.cta:focus-visible .cta-label {
-  opacity: 0;
-  transform: scale(0.92);
-  filter: blur(4px);
-}
-.cta:focus-visible .cta-arrow {
-  opacity: 1;
-  transform: none;
-  filter: none;
-  transition-delay: 0.05s;
-}
-@media (hover: hover) and (pointer: fine) {
-  .cta:hover {
-    transform: scale(1.04);
-  }
-  .cta:hover .cta-label {
-    opacity: 0;
-    transform: scale(0.92);
-    filter: blur(4px);
-  }
-  .cta:hover .cta-arrow {
-    opacity: 1;
-    transform: none;
-    filter: none;
-    transition-delay: 0.05s;
-  }
-}
-.cta:active {
-  transform: scale(0.97);
-  transition-duration: 0.15s;
-}
-.cta:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 0.9rem;
 }
 /* Sound on/off, top right of the intro card. */
 .snd {
@@ -1642,50 +1785,6 @@ html.intro .tile h1 > :nth-child(n + 5) {
 }
 .q figcaption span {
   color: var(--muted-foreground);
-}
-/* Page dots under the work cards on phones, as on iPhone. The current one stretches into a short pill. */
-.q-dots {
-  display: flex;
-  margin-left: -0.45rem;
-}
-/* Every dot keeps the same cell, so none move when the current one changes. */
-.q-dots button {
-  display: grid;
-  place-items: center;
-  width: 1.6rem;
-  height: 1.5rem;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
-.q-dots button::before {
-  content: "";
-  width: 0.45rem;
-  height: 0.45rem;
-  border-radius: 999px;
-  background: color-mix(in oklab, var(--foreground) 22%, transparent);
-  transition:
-    width 0.4s var(--ease),
-    background-color 0.25s;
-}
-.q-dots button:hover::before {
-  background: color-mix(in oklab, var(--foreground) 45%, transparent);
-}
-.q-dots button[aria-current="true"]::before {
-  width: 1.1rem;
-  background: var(--foreground);
-}
-.q-dots button:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: -2px;
-  border-radius: 999px;
-}
-@media (pointer: coarse) {
-  .q-dots button {
-    width: 28px;
-    height: 44px;
-  }
 }
 /* The three panes share one grid cell and cross-fade. On phones the cell, and the card, grow to the tallest. */
 .panes {
@@ -2239,8 +2338,12 @@ textarea.in {
 
 /* ─── Compact: same cards, one column, desktop proportions kept ─────────── */
 @media (max-width: 900px), (orientation: portrait), (max-width: 1200px) and (max-height: 500px), (max-height: 33em) {
+  /* One column: a box and the 0.625rem either side of it */
   html {
-    font-size: clamp(11.5px, 3.3vw, 15px);
+    font-size: max(12px, 100vw / 31.25);
+  }
+  html:has(main.home) {
+    font-size: max(0.625rem, 100vw / 31.25);
   }
   body {
     height: auto;
@@ -2249,32 +2352,17 @@ textarea.in {
   main {
     padding: 0.625rem;
     gap: 0.625rem;
-    max-width: 34rem;
-    margin-inline: auto;
   }
   .tile {
     padding: 1.6rem 1.5rem;
     --sq: 1.5rem;
   }
-  /* The page scrolls here, so the projects are cards to swipe rather than a wheel. */
-  .drum,
-  .wk {
-    display: none;
+  /* Home: a box is 30 by 28rem at every width, and a tall one two of those */
+  main.home {
+    grid-auto-rows: minmax(28rem, auto);
   }
-  .shelf {
-    display: flex;
-  }
-  /* The light starts behind the cards, to leave the heading on the plain card. */
-  .wt-glow {
-    --gt: calc(var(--wk-t, 4rem) + 1.5rem);
-  }
-  /* small tiles stay square; the work tile is as tall as its cards */
-  #intro,
-  #experience,
-  #about,
-  #contact {
-    aspect-ratio: 1 / 1;
-    flex: none;
+  :is(#work, #experience) {
+    grid-row: span 2;
   }
   #contact-intro {
     order: 1;
@@ -2293,7 +2381,6 @@ textarea.in {
     margin: 0 -0.75rem;
     padding: 0.75rem;
   }
-  /* Set like the swipe cards on home */
   .lost-name b {
     font-size: 1.5rem;
     line-height: 1.15;
@@ -2314,9 +2401,6 @@ textarea.in {
   .say-xl {
     font-size: clamp(3rem, 13vw, 4.6rem);
   }
-  #intro h1 {
-    font-size: clamp(2.5rem, 11vw, 3.6rem);
-  }
   /* project page: title, preview, role, results, case study, details, quote, next */
   #p-title,
   #p-preview,
@@ -2336,68 +2420,22 @@ textarea.in {
 }
 
 /* ─── Compact and 700px wide or more (tablets, phones held sideways): two columns ─ */
-/* Home: the intro, Experience and About on the left; Selected work and Let's talk on the
-   right, so the cards read down each column in the page's own order. Contact and the 404 page put
-   their two cards side by side, and a project page pairs its title card with your role. No card
-   is two columns wide and only one row tall, here or on wide screens. */
+/* Home: you beside About, Selected work two by two, then Experience beside the quotes and
+   contact. Contact and the 404 page put their two cards side by side, and a project page pairs its
+   title card with your role. No card is two columns wide and only one row tall, here or on wide
+   screens. */
 @media (min-width: 700px) and (max-width: 900px), (min-width: 700px) and (orientation: portrait), (min-width: 700px) and (max-width: 1200px) and (max-height: 500px), (min-width: 700px) and (max-height: 33em) {
   html {
-    font-size: clamp(15px, calc(7.6px + 0.9vw), 22px);
+    font-size: max(13px, 100vw / 61.875);
+  }
+  html:has(main.home) {
+    font-size: max(0.625rem, 100vw / 61.875);
   }
   main {
-    max-width: none;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  /* Keyboard focus and screen readers read down the left column, then the right (Chrome and Edge;
-     Safari and Firefox keep the source order) */
-  main:has(> #intro) {
-    reading-flow: grid-columns;
-    /* Equal rows, set by Selected work's height: each of the other cards fills one */
-    grid-auto-rows: 1fr;
-  }
-  #intro {
-    grid-column: 1;
-    grid-row: 1;
-  }
-  #experience {
-    grid-column: 1;
-    grid-row: 2;
-  }
-  #about {
-    grid-column: 1;
-    grid-row: 3;
-  }
-  :is(#intro, #experience, #about, #contact) {
-    aspect-ratio: auto;
-  }
-  #wt {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    /* Two squares tall (a column is half the window, less the gutters), or taller to meet the
-       cards beside it. */
-    min-height: calc(100vw - 1.875rem);
-  }
-  /* The card is tall here: the projects sit in pairs, one above the other, with a dot for each pair */
-  .shelf-track {
-    display: grid;
-    grid-template-rows: repeat(2, auto);
-    grid-auto-columns: 84%;
-    grid-auto-flow: column;
-    align-content: space-evenly;
-  }
-  .shelf .q-dots button:nth-child(even) {
-    display: none;
-  }
-  .shelf .q-dots button[data-pair]::before {
-    width: 1.1rem;
-    background: var(--foreground);
-  }
-  #contact {
-    grid-column: 2;
-    grid-row: 3;
-  }
-  #intro h1 {
-    font-size: clamp(2.4rem, 5.2vw, 3.6rem);
+  #work {
+    grid-column: 1 / -1;
   }
   .say-xl {
     font-size: clamp(2.4rem, 5.2vw, 3.6rem);
@@ -2463,38 +2501,6 @@ textarea.in {
   }
 }
 
-/* Upright screens 720px wide and up, from iPads to monitors turned on their side, are tall enough for the home page to fit one screen, as it does on a desktop. */
-@media (min-width: 720px) and (orientation: portrait) and (min-height: 1100px) {
-  main {
-    min-height: 100dvh;
-  }
-  main:has(> #intro) {
-    height: 100dvh;
-    grid-template-rows: repeat(3, minmax(0, 1fr));
-  }
-  #wt {
-    min-height: 0;
-  }
-  /* Home doesn't scroll here, so the wheel is back. */
-  .drum {
-    display: block;
-  }
-  .wk {
-    display: flex;
-  }
-  .shelf {
-    display: none;
-  }
-  .wt-glow {
-    --gt: calc(var(--wk-t, 55%) - 1.5rem);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .wt-glow::before {
-    animation: none;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

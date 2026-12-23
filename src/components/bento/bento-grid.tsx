@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
-import { arrive, nav, wheelPos, type View } from "@/lib/work-nav";
+import { arrive, nav, type View } from "@/lib/work-nav";
 import { dropScripted, enterTiles, refocus, shownDoc } from "./bento-motion";
 
 /** Removes `intro` once its CSS animations have played, so later views don't replay them. */
@@ -51,9 +51,8 @@ export function BentoGrid({
           nav.docPending = performance.now();
         }
       } else if (from === "project") {
-        // The wheel, or the project's card where the shelf shows instead.
-        const drum = main.querySelector<HTMLElement>(".drum");
-        refocus(drum?.checkVisibility() ? drum : main.querySelectorAll<HTMLElement>(".shelf a")[wheelPos.get()]);
+        // Selected work, on the project that was open.
+        refocus(main.querySelector<HTMLElement>(".work-list .on button"));
       }
     }
     // First load: the cards on screen are already inflating from the HTML (or shown as they are,

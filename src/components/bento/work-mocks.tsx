@@ -248,7 +248,7 @@ function BoardMock() {
                 <Blk w="40%" bg={INK} />
                 <Blk w=".8rem" h=".5rem" r="99px" />
               </div>
-              {Array.from({ length: 6 }, (_, i) => (
+              {Array.from({ length: 11 }, (_, i) => (
                 <div
                   key={i}
                   className={i < n ? "bx" : "bx mk-more"}
@@ -333,7 +333,7 @@ function NotesMock() {
           {[0, 1, 2, 3].map(note)}
           {/* More notes in the big preview */}
           <div className="mk-more" style={{ flexDirection: "column", gap: ".2rem" }}>
-            {[4, 5, 6, 7, 8].map(note)}
+            {[4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].map(note)}
           </div>
         </div>
         <div style={{ padding: ".7rem .75rem", display: "flex", flexDirection: "column", gap: ".35rem", minHeight: 0 }}>
@@ -368,6 +368,14 @@ function NotesMock() {
           {/* The rest of the note in the big preview */}
           <div className="mk-more" style={{ flexDirection: "column", gap: ".35rem", marginTop: ".3rem" }}>
             {[90, 85, 95, 70, 88, 40].map((w, i) => (
+              <Blk key={i} w={`${w}%`} />
+            ))}
+            {/* A chart pasted into the note, then the text goes on */}
+            <div className="bx" style={{ height: "7rem", margin: ".35rem 0", padding: ".6rem .6rem 0" }}>
+              <Spark pts={[22, 34, 28, 46, 40, 58, 52, 74, 88]} />
+            </div>
+            <Blk w="45%" h=".5rem" bg={INK} style={{ marginBottom: ".1rem" }} />
+            {[92, 80, 95, 87, 55, 0, 90, 94, 78, 85, 35].map((w, i) => (
               <Blk key={i} w={`${w}%`} />
             ))}
           </div>
@@ -509,7 +517,8 @@ function TileArt() {
 
 /**
  * A landing page: the nav with a sign-up button, then the headline and buttons beside the product
- * (`art`). The big preview adds the page further down: logos, three features and a band of figures.
+ * (`art`). The big preview adds the page further down: logos, three features, a band of figures,
+ * a second feature and a row of cards.
  */
 function LandingMock({ art }: { art: "card" | "tiles" }) {
   return (
@@ -580,13 +589,41 @@ function LandingMock({ art }: { art: "card" | "tiles" }) {
               </div>
             ))}
           </div>
+          {/* A second feature, the other way round, then a row of cards that runs off the page */}
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: ".9rem", alignItems: "center" }}>
+            {art === "card" ? (
+              <div className="bx" style={{ height: "8.5rem", padding: ".6rem .6rem 0" }}>
+                <Blk w="35%" bg={MID} />
+                <div style={{ flex: 1, minHeight: 0 }}>
+                  <Spark pts={[18, 30, 26, 44, 40, 60, 56, 78]} />
+                </div>
+              </div>
+            ) : (
+              <i style={{ height: "8.5rem", borderRadius: ".4rem", background: `linear-gradient(200deg, ${tint(24)}, ${tint(60)})` }} />
+            )}
+            <div style={{ display: "flex", flexDirection: "column", gap: ".35rem" }}>
+              <Blk w="85%" h=".55rem" bg={INK} />
+              <Blk w="60%" h=".55rem" bg={INK} />
+              <Blk w="92%" style={{ marginTop: ".15rem" }} />
+              <Blk w="80%" />
+              <Blk w="50%" />
+            </div>
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: ".5rem" }}>
+            {[45, 18, 32].map((k, i) => (
+              <div key={i} style={{ display: "flex", flexDirection: "column", gap: ".35rem" }}>
+                <i style={{ height: "9rem", borderRadius: ".4rem", background: tint(k) }} />
+                <Blk w="65%" bg={MID} />
+                <Blk w="85%" />
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </div>
   );
 }
 
-/** Stand-in preview for a project until real screenshots are added. */
 /** A real screenshot in the same browser window, cropped from the top. */
 function ShotMock({ src }: { src: string }) {
   return (

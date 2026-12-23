@@ -1,13 +1,16 @@
-import { place, profile } from "@/content/site";
+import { ArrowDown, ChevronRight } from "lucide-react";
+import { about, place, profile } from "@/content/site";
+import { BentoLink } from "./bento-link";
 import { SoundToggle } from "./sound-toggle";
 import { Tile } from "./tile";
 
+/** Who you are and what you want, with the two things a recruiter needs next: the resume and contact. */
 export function IntroCard() {
   const words = profile.headline.split(/\s+/);
   return (
-    <Tile id="intro" className="justify-between">
+    <Tile id="intro">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3.5">
           {/* A plain <img>: the static export serves images as they are, so next/image would only
               add script. */}
           <img
@@ -17,22 +20,19 @@ export function IntroCard() {
             height={320}
             fetchPriority="high"
             decoding="async"
-            className="size-[4.75rem] shrink-0 rounded-full bg-muted object-cover"
+            className="size-[3.4rem] shrink-0 rounded-full bg-muted object-cover"
           />
-          <div className="leading-tight">
-            <div className="text-[1.3rem] font-medium tracking-[-0.02em]">{profile.name}</div>
-            <div className="text-[length:max(1rem,12px)] text-muted-foreground">{profile.role}</div>
-          </div>
+          <p className="h-small">
+            <b>{profile.name}</b>
+            <br />
+            {profile.role}
+          </p>
         </div>
         <SoundToggle />
       </div>
-      <div className="@container">
-        {/* Each word sits in a mask so the intro animation can raise it into place. In a short
-            window the headline is sized to stay on two lines, so the card doesn't have to scroll. */}
-        <h1
-          className="max-w-[34rem] text-[3.35rem] font-semibold leading-[0.98] tracking-[-0.045em] [@media(max-height:49em)_and_(min-width:901px)]:text-[min(3.35rem,14.6cqi)]"
-          aria-label={profile.headline}
-        >
+      <div className="pitch">
+        {/* Each word sits in a mask so the intro animation can raise it into place. */}
+        <h1 aria-label={profile.headline}>
           {words.map((w, i) => (
             <span key={i} aria-hidden="true">
               <span className="wd">
@@ -42,16 +42,24 @@ export function IntroCard() {
             </span>
           ))}
         </h1>
-        {/* Set like the line on the Experience card: what matters in black, then in grey where you
-            are and your time zone. A no-break space keeps the dot off a line start.
-            In a short window the grey part runs on after the black, like the contact page's headings,
-            so the card doesn't have to scroll. */}
-        <p className="mt-5 text-balance text-[1.3rem] font-medium leading-snug tracking-[-0.02em] [@media(max-height:36em)_and_(min-width:901px)]:mt-2 [@media(max-height:49em)_and_(min-width:901px)]:text-[min(1.3rem,6cqi)]">
+        {/* A no-break space keeps the dot off a line start. */}
+        <p>
           {profile.status}.{" "}
-          <span className="block text-muted-foreground [@media(max-height:40em)_and_(min-width:901px)]:inline">
+          <span>
             {place}&nbsp;· {profile.zone}.
           </span>
         </p>
+        <div className="actions">
+          <a className="pill dl" href={about.resume} download={about.resumeName}>
+            Resume
+            <ArrowDown strokeWidth={2} aria-hidden="true" />
+            <span className="sr-only"> (PDF download)</span>
+          </a>
+          <BentoLink href="/contact/" className="more">
+            Let&apos;s talk
+            <ChevronRight strokeWidth={2.25} aria-hidden="true" />
+          </BentoLink>
+        </div>
       </div>
     </Tile>
   );

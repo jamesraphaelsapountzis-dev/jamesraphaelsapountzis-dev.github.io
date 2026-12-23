@@ -5,6 +5,8 @@ import { BentoGrid } from "@/components/bento/bento-grid";
 import { ContactCard } from "@/components/bento/contact-card";
 import { ExperienceCard } from "@/components/bento/experience-card";
 import { IntroCard } from "@/components/bento/intro-card";
+import { QuotesCard } from "@/components/bento/quotes-card";
+import { ScrollCards } from "@/components/bento/scroll-cards";
 import { WorkCard } from "@/components/bento/work-card";
 import { JsonLd } from "@/components/json-ld";
 import { homeData } from "@/lib/structured-data";
@@ -15,16 +17,19 @@ export const metadata: Metadata = {
 
 export default function Home() {
   return (
-    <BentoGrid view="home">
+    <BentoGrid view="home" className="home">
       <JsonLd data={homeData} />
-      {/* Source order is the phone's order, and the tab order, in the order a recruiter checks:
-          who, the experience, the work, the background with the resume, then a way to get in
-          touch. Wider layouts place the cards by grid position (globals.css). */}
+      {/* One order everywhere, for the eye, the phone and the Tab key: who you are, what you make,
+          where you did it, what clients say, then how to reach you. On laptops the first two stay
+          on the left while the rest scroll beside them. */}
       <IntroCard />
-      <ExperienceCard />
-      <WorkCard />
       <AboutCard />
-      <ContactCard />
+      <ScrollCards>
+        <WorkCard />
+        <ExperienceCard />
+        <QuotesCard />
+        <ContactCard />
+      </ScrollCards>
     </BentoGrid>
   );
 }

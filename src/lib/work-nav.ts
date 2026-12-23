@@ -1,6 +1,6 @@
 /**
  * State shared by the bento views. Next keeps visited pages mounted but hidden; this keeps the
- * home page's wheel on the last open project, and tells each view where the visitor came from,
+ * home page's Selected work on the last open project, and tells each view where the visitor came from,
  * to pick the right transition.
  */
 /** Which page a bento belongs to; "lost" is the 404 and error pages. */
@@ -9,6 +9,8 @@ export type View = "home" | "project" | "contact" | "lost";
 export const nav = {
   /** Where the home page was scrolled (on scrolling layouts), restored when coming back to it. */
   homeScroll: 0,
+  /** The same for the home cards that scroll beside the two that stay (on laptops and up). */
+  homeColumn: 0,
   /** A leaving transition is playing; further clicks wait for it. */
   busy: false,
   /** When the split view arrived from home before its project column had loaded (0 if not). */
@@ -50,11 +52,11 @@ export function arrive(view: View): View | null {
   return last.from;
 }
 
-/* The project centred on the home page's wheel: the last one turned to, or opened. */
-let wheel = 0;
-export const wheelPos = {
-  get: () => wheel,
+/* The project open in the home page's Selected work: the last one picked there, or read. */
+let current = 0;
+export const workPos = {
+  get: () => current,
   set: (i: number) => {
-    wheel = i;
+    current = i;
   },
 };

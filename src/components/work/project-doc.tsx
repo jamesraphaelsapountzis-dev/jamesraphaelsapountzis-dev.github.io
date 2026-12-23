@@ -4,7 +4,8 @@ import { useRouter } from "next/navigation";
 import { useLayoutEffect, useRef } from "react";
 import { arriveSwitch, dropScripted, enterTiles, refocus } from "@/components/bento/bento-motion";
 import { goTo } from "@/components/bento/view-link";
-import { docArrived, nav, takeDocPending, wheelPos } from "@/lib/work-nav";
+import { scrollColumnByKey } from "@/lib/column-keys";
+import { docArrived, nav, takeDocPending, workPos } from "@/lib/work-nav";
 
 /**
  * The project column of the split view. On desktop it scrolls on its own beside the title card;
@@ -26,7 +27,7 @@ export function ProjectDoc({
   useLayoutEffect(() => {
     const doc = ref.current;
     if (!doc) return;
-    wheelPos.set(index);
+    workPos.set(index);
     // Arriving from another page, the grid's entrance covers this column; if it loaded after
     // the grid did, it inflates its own cards now. From another project, it rises in (dropping
     // the fade it left with, if it was shown before).
@@ -46,24 +47,8 @@ export function ProjectDoc({
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented) return;
       if (e.key === "Escape") return goTo(router, "home", "/");
-      // The title card has the focus when a project opens, but it doesn't scroll: the keys that
-      // scroll a page move the column from there too. (Inside the column, the browser does it.)
-      if (e.metaKey || e.ctrlKey || e.altKey || doc.contains(document.activeElement)) return;
-      if (doc.scrollHeight <= doc.clientHeight) return;
-      const space = e.key === " " && !document.activeElement?.matches("a, button");
-      const by = {
-        ArrowDown: 60,
-        ArrowUp: -60,
-        PageDown: doc.clientHeight * 0.85,
-        PageUp: doc.clientHeight * -0.85,
-        Home: -doc.scrollHeight,
-        End: doc.scrollHeight,
-        " ": space ? doc.clientHeight * (e.shiftKey ? -0.85 : 0.85) : 0,
-      }[e.key];
-      if (!by) return;
-      e.preventDefault();
-      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      doc.scrollBy({ top: by, behavior: still ? "instant" : "smooth" });
+      // The title card has the focus when a project opens, but it doesn't scroll.
+      scrollColumnByKey(e, doc);
     };
     addEventListener("keydown", onKey);
     return () => {
